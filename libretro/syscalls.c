@@ -119,9 +119,11 @@ int _open_r(struct _reent *reent, const char* name, int flags, int mode)
         HCreate(0,0,pname,'????','TEXT');
     }
 
-    OSErr err = HOpenDF(0,0,pname,fsRdWrPerm,&ref);
+    // Use the permission asked for: fsRdWrPerm fails on a CD or a
+    // locked disk, so reading a file there would fail.
+    OSErr err = HOpenDF(0,0,pname,permission,&ref);
     if(err == paramErr)
-        err = HOpen(0,0,pname,fsRdWrPerm,&ref);
+        err = HOpen(0,0,pname,permission,&ref);
 
     if(err)
         return -1;    // TODO: errno
