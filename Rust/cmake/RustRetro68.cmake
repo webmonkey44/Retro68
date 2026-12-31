@@ -58,7 +58,8 @@ if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
         string(APPEND RUST_FLAGS " -Clinker-plugin-lto --emit=llvm-bc,link")
     else()
         message(WARNING "RustRetro68: no m68k-apple-macos-llc in ${RUST_TC_BIN};"
-            " using rustc's own LLVM, which has known m68k miscompiles."
+            " using rustc's own LLVM, which has known m68k miscompiles"
+            " (calls into C can lose values: programs may crash)."
             " Build the toolchain with --rust to get it.")
     endif()
 endif()

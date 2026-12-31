@@ -7,8 +7,8 @@ the C side (main, libc, RetroConsole, the Toolbox) stays as it is.
 
 Status (2026-12-31): 68k only, and not working yet.
 
-- The sample builds and starts on a Mac Plus, a Mac II and the 68k
-  emulator of Mac OS 9. Rust code runs: calls, the heap, plain output.
+- With the patched llc the sample runs to the end on the 68k emulator
+  of Mac OS 9 (2026-12-31): heap, format!, output, Toolbox calls.
 - LLVM m68k backend bugs found so far (LLVM 23.1.7; all silent unless
   noted). Retro68's own llc (build-toolchain.bash --rust) has the fixes
   in llvm-patches/; rustc's own LLVM does not.
@@ -24,6 +24,9 @@ Status (2026-12-31): 68k only, and not working yet.
      flags the branch tests. Patch 0001.
   6. A narrowed AND/ADD/... node had no CCR result; llc with
      assertions stops (core::unicode). Patch 0002.
+  7. D2 was kept across calls, but GCC (and so all of Retro68's C
+     code) treats D2 as scratch. Calls into C lost values: write()
+     returned junk and output came out garbled. Patch 0004.
 - With the patches, Rust's core, alloc and compiler_builtins compile to
   68000 code with no 68020 instructions, and the qemu test (heap,
   String, format!) passes on the 68000, 68020 and 68040.
@@ -41,7 +44,9 @@ Status (2026-12-31): 68k only, and not working yet.
 and a toolchain built with `build-toolchain.bash --rust`, which adds
 toolchain/bin/m68k-apple-macos-llc (LLVM 23.1.7 with our m68k fixes).
 Without it RustRetro68.cmake warns and falls back to rustc's own LLVM,
-whose m68k bugs are listed above.
+whose m68k bugs are listed above. Bug 7 has no workaround there: any
+Rust code that calls C may lose a value. Use the fallback only to try
+the build, not to run programs.
 
 core and alloc are built from source for the Mac (-Zbuild-std).
 There is no std.

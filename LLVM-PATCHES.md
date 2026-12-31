@@ -19,6 +19,8 @@ Current patches (see each patch's message for details):
 - 0002: narrowed arithmetic nodes had no CCR result (assertion).
 - 0003: no 68020 instructions on a 68000 (checked multiply, tail jumps);
   16-bit checked multiplies reported no overflow.
+- 0004: D2 is call clobbered, as in GCC; LLVM kept values in D2 across
+  calls into GCC-built code and lost them.
 
 The m68k backend is still experimental upstream. More fixes will follow
 as Rust code finds them; each comes with an LLVM lit test and a run of the
