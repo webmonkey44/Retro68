@@ -5,6 +5,9 @@ version = 4
 [[package]]
 name = "macos-rt"
 version = "0.1.0"
+dependencies = [
+ "macos-sys",
+]
 
 [[package]]
 name = "macos-sys"

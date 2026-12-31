@@ -5,3 +5,4 @@ edition = "2021"
 description = "Runtime for Rust on Classic Mac OS through Retro68: print, heap, panic"
 
 [dependencies]
+macos-sys = { path = "../macos-sys" }

@@ -11,9 +11,12 @@ install(DIRECTORY ../multiversal/defs DESTINATION rust/multiversal)
 install(FILES ../multiversal/COPYING DESTINATION rust/multiversal)
 
 option(RETRO68_BUILD_RUST_SAMPLES
-    "Build Samples/HelloRust and RustWindow (needs a nightly Rust with rust-src)" OFF)
+    "Build Samples/HelloRust and the Rust* samples (needs a nightly Rust with rust-src)" OFF)
 if(RETRO68_BUILD_RUST_SAMPLES AND CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
     list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
     add_subdirectory(../Samples/HelloRust ${CMAKE_CURRENT_BINARY_DIR}/HelloRust)
-    add_subdirectory(../Samples/RustWindow ${CMAKE_CURRENT_BINARY_DIR}/RustWindow)
+    foreach(s RustWindow RustDialog RustLauncher RustMPWTool RustRaytracer
+            RustSystemExtension RustWDEF)
+        add_subdirectory(../Samples/${s} ${CMAKE_CURRENT_BINARY_DIR}/${s})
+    endforeach()
 endif()

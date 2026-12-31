@@ -28,9 +28,119 @@ long mrt_SetADBInfo(ADBSetInfoBlock * a0, long a1)
     return (long)SetADBInfo(a0, (INTEGER)a1);
 }
 
+long mrt_FSOpen(ConstStringPtr a0, long a1, INTEGER * a2)
+{
+    return (long)FSOpen(a0, (INTEGER)a1, a2);
+}
+
+long mrt_OpenRF(ConstStringPtr a0, long a1, INTEGER * a2)
+{
+    return (long)OpenRF(a0, (INTEGER)a1, a2);
+}
+
+long mrt_OpenDF(ConstStringPtr a0, long a1, INTEGER * a2)
+{
+    return (long)OpenDF(a0, (INTEGER)a1, a2);
+}
+
+long mrt_FSRead(long a0, LONGINT * a1, void * a2)
+{
+    return (long)FSRead((INTEGER)a0, a1, a2);
+}
+
+long mrt_FSWrite(long a0, LONGINT * a1, const void * a2)
+{
+    return (long)FSWrite((INTEGER)a0, a1, a2);
+}
+
+long mrt_GetFPos(long a0, LONGINT * a1)
+{
+    return (long)GetFPos((INTEGER)a0, a1);
+}
+
+long mrt_SetFPos(long a0, long a1, long a2)
+{
+    return (long)SetFPos((INTEGER)a0, (INTEGER)a1, (LONGINT)a2);
+}
+
+long mrt_GetEOF(long a0, LONGINT * a1)
+{
+    return (long)GetEOF((INTEGER)a0, a1);
+}
+
+long mrt_SetEOF(long a0, long a1)
+{
+    return (long)SetEOF((INTEGER)a0, (LONGINT)a1);
+}
+
+long mrt_FSClose(long a0)
+{
+    return (long)FSClose((INTEGER)a0);
+}
+
+long mrt_Create(ConstStringPtr a0, long a1, long a2, long a3)
+{
+    return (long)Create(a0, (INTEGER)a1, (OSType)a2, (OSType)a3);
+}
+
+long mrt_FSDelete(ConstStringPtr a0, long a1)
+{
+    return (long)FSDelete(a0, (INTEGER)a1);
+}
+
+long mrt_GetFInfo(ConstStringPtr a0, long a1, FInfo * a2)
+{
+    return (long)GetFInfo(a0, (INTEGER)a1, a2);
+}
+
+long mrt_HGetFInfo(long a0, long a1, ConstStringPtr a2, FInfo * a3)
+{
+    return (long)HGetFInfo((INTEGER)a0, (LONGINT)a1, a2, a3);
+}
+
+long mrt_SetFInfo(ConstStringPtr a0, long a1, FInfo * a2)
+{
+    return (long)SetFInfo(a0, (INTEGER)a1, a2);
+}
+
+long mrt_Rename(ConstStringPtr a0, long a1, ConstStringPtr a2)
+{
+    return (long)Rename(a0, (INTEGER)a1, a2);
+}
+
 void mrt_FInitQueue(void)
 {
     FInitQueue();
+}
+
+long mrt_GetVRefNum(long a0, INTEGER * a1)
+{
+    return (long)GetVRefNum((INTEGER)a0, a1);
+}
+
+long mrt_GetVol(StringPtr a0, INTEGER * a1)
+{
+    return (long)GetVol(a0, a1);
+}
+
+long mrt_SetVol(ConstStringPtr a0, long a1)
+{
+    return (long)SetVol(a0, (INTEGER)a1);
+}
+
+long mrt_FlushVol(ConstStringPtr a0, long a1)
+{
+    return (long)FlushVol(a0, (INTEGER)a1);
+}
+
+long mrt_UnmountVol(ConstStringPtr a0, long a1)
+{
+    return (long)UnmountVol(a0, (INTEGER)a1);
+}
+
+long mrt_Eject(ConstStringPtr a0, long a1)
+{
+    return (long)Eject(a0, (INTEGER)a1);
 }
 
 long mrt_PBOpenSync(ParmBlkPtr a0)
@@ -758,6 +868,41 @@ void mrt_HCreateResFile(long a0, long a1, ConstStringPtr a2)
     HCreateResFile((INTEGER)a0, (LONGINT)a1, a2);
 }
 
+long mrt_HCreate(long a0, long a1, ConstStringPtr a2, long a3, long a4)
+{
+    return (long)HCreate((INTEGER)a0, (LONGINT)a1, a2, (OSType)a3, (OSType)a4);
+}
+
+long mrt_HOpenRF(long a0, long a1, ConstStringPtr a2, long a3, INTEGER * a4)
+{
+    return (long)HOpenRF((INTEGER)a0, (LONGINT)a1, a2, (SignedByte)a3, a4);
+}
+
+long mrt_HOpen(long a0, long a1, ConstStringPtr a2, long a3, INTEGER * a4)
+{
+    return (long)HOpen((INTEGER)a0, (LONGINT)a1, a2, (SignedByte)a3, a4);
+}
+
+long mrt_HOpenDF(long a0, long a1, ConstStringPtr a2, long a3, INTEGER * a4)
+{
+    return (long)HOpenDF((INTEGER)a0, (LONGINT)a1, a2, (SignedByte)a3, a4);
+}
+
+long mrt_HRename(long a0, long a1, ConstStringPtr a2, ConstStringPtr a3)
+{
+    return (long)HRename((INTEGER)a0, (LONGINT)a1, a2, a3);
+}
+
+long mrt_HDelete(long a0, long a1, ConstStringPtr a2)
+{
+    return (long)HDelete((INTEGER)a0, (LONGINT)a1, a2);
+}
+
+long mrt_GetWDInfo(long a0, INTEGER * a1, LONGINT * a2, LONGINT * a3)
+{
+    return (long)GetWDInfo((INTEGER)a0, a1, a2, a3);
+}
+
 long mrt_FindFolder(long a0, long a1, long a2, int16_t * a3, int32_t * a4)
 {
     return (long)FindFolder((int16_t)a0, (OSType)a1, (Boolean)a2, a3, a4);
@@ -1121,6 +1266,11 @@ long mrt_AESetObjectCallbacks(ProcPtr a0, ProcPtr a1, ProcPtr a2, ProcPtr a3, Pr
 void mrt_NumToString(long a0, StringPtr a1)
 {
     NumToString((LONGINT)a0, a1);
+}
+
+void mrt_StringToNum(ConstStringPtr a0, LONGINT * a1)
+{
+    StringToNum(a0, a1);
 }
 
 void mrt_CopyBits(BitMap * a0, BitMap * a1, const Rect * a2, const Rect * a3, long a4, RgnHandle a5)
@@ -3108,6 +3258,26 @@ long mrt_PBKillIOAsync(ParmBlkPtr a0)
     return (long)PBKillIOAsync(a0);
 }
 
+long mrt_OpenDriver(ConstStringPtr a0, INTEGER * a1)
+{
+    return (long)OpenDriver(a0, a1);
+}
+
+long mrt_CloseDriver(long a0)
+{
+    return (long)CloseDriver((INTEGER)a0);
+}
+
+long mrt_Control(long a0, long a1, const void * a2)
+{
+    return (long)Control((INTEGER)a0, (INTEGER)a1, a2);
+}
+
+long mrt_Status(long a0, long a1, Ptr a2)
+{
+    return (long)Status((INTEGER)a0, (INTEGER)a1, a2);
+}
+
 void mrt_TESetText(Ptr a0, long a1, TEHandle a2)
 {
     TESetText(a0, (LONGINT)a1, a2);
@@ -4413,9 +4583,19 @@ long mrt_FlushFonts(void)
     return (long)FlushFonts();
 }
 
+long mrt_Gestalt(long a0, LONGINT * a1)
+{
+    return (long)Gestalt((OSType)a0, a1);
+}
+
 long mrt_NewGestalt(long a0, SelectorFunctionUPP a1)
 {
     return (long)NewGestalt((OSType)a0, a1);
+}
+
+long mrt_ReplaceGestalt(long a0, SelectorFunctionUPP a1, SelectorFunctionUPP * a2)
+{
+    return (long)ReplaceGestalt((OSType)a0, a1, a2);
 }
 
 void mrt_DrawMenuBar(void)
@@ -5228,6 +5408,16 @@ long mrt_FreeMemSys(void)
     return (long)FreeMemSys();
 }
 
+long mrt_MaxMem(Size * a0)
+{
+    return (long)MaxMem(a0);
+}
+
+long mrt_MaxMemSys(Size * a0)
+{
+    return (long)MaxMemSys(a0);
+}
+
 long mrt_CompactMem(long a0)
 {
     return (long)CompactMem((Size)a0);
@@ -5266,6 +5456,11 @@ long mrt_MaxBlock(void)
 long mrt_MaxBlockSys(void)
 {
     return (long)MaxBlockSys();
+}
+
+void mrt_PurgeSpace(Size * a0, Size * a1)
+{
+    PurgeSpace(a0, a1);
 }
 
 long mrt_HGetState(Handle a0)
@@ -5533,6 +5728,16 @@ long mrt_SlotVRemove(VBLTaskPtr a0, long a1)
     return (long)SlotVRemove(a0, (INTEGER)a1);
 }
 
+long mrt_HandToHand(Handle * a0)
+{
+    return (long)HandToHand(a0);
+}
+
+long mrt_PtrToHand(const void * a0, Handle * a1, long a2)
+{
+    return (long)PtrToHand(a0, a1, (LONGINT)a2);
+}
+
 long mrt_PtrToXHand(const void * a0, Handle a1, long a2)
 {
     return (long)PtrToXHand(a0, a1, (LONGINT)a2);
@@ -5548,6 +5753,11 @@ long mrt_PtrAndHand(const void * a0, Handle a1, long a2)
     return (long)PtrAndHand(a0, a1, (LONGINT)a2);
 }
 
+long mrt_EqualString(ConstStringPtr a0, ConstStringPtr a1, long a2, long a3)
+{
+    return (long)EqualString(a0, a1, (Boolean)a2, (Boolean)a3);
+}
+
 long mrt_ReadDateTime(ULONGINT * a0)
 {
     return (long)ReadDateTime(a0);
@@ -5556,6 +5766,11 @@ long mrt_ReadDateTime(ULONGINT * a0)
 long mrt_SetDateTime(long a0)
 {
     return (long)SetDateTime((ULONGINT)a0);
+}
+
+void mrt_DateToSeconds(DateTimeRec * a0, ULONGINT * a1)
+{
+    DateToSeconds(a0, a1);
 }
 
 void mrt_SecondsToDate(long a0, DateTimeRec * a1)
@@ -5581,6 +5796,11 @@ void mrt_Enqueue(QElemPtr a0, QHdrPtr a1)
 long mrt_Dequeue(QElemPtr a0, QHdrPtr a1)
 {
     return (long)Dequeue(a0, a1);
+}
+
+long mrt_NGetTrapAddress(long a0, long a1)
+{
+    return (long)NGetTrapAddress((uint16_t)a0, (TrapType)a1);
 }
 
 long mrt_GetTrapAddress(long a0)
@@ -5623,6 +5843,11 @@ void mrt_SetToolTrapAddress(ProcPtr a0, long a1)
     SetToolTrapAddress(a0, (uint16_t)a1);
 }
 
+void mrt_Delay(long a0, LONGINT * a1)
+{
+    Delay((LONGINT)a0, a1);
+}
+
 void mrt_SysBeep(long a0)
 {
     SysBeep((INTEGER)a0);
@@ -5631,6 +5856,11 @@ void mrt_SysBeep(long a0)
 long mrt_SysEnvirons(long a0, SysEnvRecPtr a1)
 {
     return (long)SysEnvirons((INTEGER)a0, a1);
+}
+
+void mrt_SwapMMUMode(Byte * a0)
+{
+    SwapMMUMode(a0);
 }
 
 long mrt_StripAddress(Ptr a0)
@@ -6383,6 +6613,21 @@ void mrt_ExitToShell(void)
     ExitToShell();
 }
 
+void mrt_CountAppFiles(INTEGER * a0, INTEGER * a1)
+{
+    CountAppFiles(a0, a1);
+}
+
+void mrt_GetAppFiles(long a0, AppFile * a1)
+{
+    GetAppFiles((INTEGER)a0, a1);
+}
+
+void mrt_ClrAppFiles(long a0)
+{
+    ClrAppFiles((INTEGER)a0);
+}
+
 void mrt_GetAppParms(StringPtr a0, INTEGER * a1, Handle * a2)
 {
     GetAppParms(a0, a1, a2);
@@ -6391,6 +6636,41 @@ void mrt_GetAppParms(StringPtr a0, INTEGER * a1, Handle * a2)
 void mrt_UnloadSeg(void * a0)
 {
     UnloadSeg(a0);
+}
+
+long mrt_SerReset(long a0, long a1)
+{
+    return (long)SerReset((INTEGER)a0, (INTEGER)a1);
+}
+
+long mrt_SerSetBuf(long a0, Ptr a1, long a2)
+{
+    return (long)SerSetBuf((INTEGER)a0, a1, (INTEGER)a2);
+}
+
+long mrt_SerHShake(long a0, const SerShk * a1)
+{
+    return (long)SerHShake((INTEGER)a0, a1);
+}
+
+long mrt_SerSetBrk(long a0)
+{
+    return (long)SerSetBrk((INTEGER)a0);
+}
+
+long mrt_SerClrBrk(long a0)
+{
+    return (long)SerClrBrk((INTEGER)a0);
+}
+
+long mrt_SerGetBuf(long a0, LONGINT * a1)
+{
+    return (long)SerGetBuf((INTEGER)a0, a1);
+}
+
+long mrt_SerStatus(long a0, SerStaRec * a1)
+{
+    return (long)SerStatus((INTEGER)a0, a1);
 }
 
 void mrt_ShutDwnPower(void)
@@ -6701,6 +6981,11 @@ void mrt_SetString(StringHandle a0, ConstStringPtr a1)
 long mrt_GetString(long a0)
 {
     return (long)GetString((INTEGER)a0);
+}
+
+void mrt_GetIndString(StringPtr a0, long a1, long a2)
+{
+    GetIndString(a0, (INTEGER)a1, (INTEGER)a2);
 }
 
 long mrt_Munger(Handle a0, long a1, Ptr a2, long a3, Ptr a4, long a5)

@@ -5846,7 +5846,29 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetIndADB(adbp: *mut ADBDataBlock, index: INTEGER) -> OSErr { mrt::mrt_GetIndADB(adbp, index as i32) as OSErr }
 #[inline] pub unsafe fn GetADBInfo(adbp: *mut ADBDataBlock, address: INTEGER) -> OSErr { mrt::mrt_GetADBInfo(adbp, address as i32) as OSErr }
 #[inline] pub unsafe fn SetADBInfo(adbp: *mut ADBSetInfoBlock, address: INTEGER) -> OSErr { mrt::mrt_SetADBInfo(adbp, address as i32) as OSErr }
+#[inline] pub unsafe fn FSOpen(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_FSOpen(filen, vrn as i32, rn) as OSErr }
+#[inline] pub unsafe fn OpenRF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenRF(filen, vrn as i32, rn) as OSErr }
+#[inline] pub unsafe fn OpenDF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenDF(filen, vrn as i32, rn) as OSErr }
+#[inline] pub unsafe fn FSRead(rn: INTEGER, count: *mut LONGINT, buffp: *mut c_void) -> OSErr { mrt::mrt_FSRead(rn as i32, count, buffp) as OSErr }
+#[inline] pub unsafe fn FSWrite(rn: INTEGER, count: *mut LONGINT, buffp: *const c_void) -> OSErr { mrt::mrt_FSWrite(rn as i32, count, buffp) as OSErr }
+#[inline] pub unsafe fn GetFPos(rn: INTEGER, filep: *mut LONGINT) -> OSErr { mrt::mrt_GetFPos(rn as i32, filep) as OSErr }
+#[inline] pub unsafe fn SetFPos(rn: INTEGER, posmode: INTEGER, possoff: LONGINT) -> OSErr { mrt::mrt_SetFPos(rn as i32, posmode as i32, possoff as i32) as OSErr }
+#[inline] pub unsafe fn GetEOF(rn: INTEGER, eof: *mut LONGINT) -> OSErr { mrt::mrt_GetEOF(rn as i32, eof) as OSErr }
+#[inline] pub unsafe fn SetEOF(rn: INTEGER, eof: LONGINT) -> OSErr { mrt::mrt_SetEOF(rn as i32, eof as i32) as OSErr }
+#[inline] pub unsafe fn FSClose(rn: INTEGER) -> OSErr { mrt::mrt_FSClose(rn as i32) as OSErr }
+#[inline] pub unsafe fn Create(filen: ConstStringPtr, vrn: INTEGER, creator: OSType, filtyp: OSType) -> OSErr { mrt::mrt_Create(filen, vrn as i32, creator as i32, filtyp as i32) as OSErr }
+#[inline] pub unsafe fn FSDelete(filen: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_FSDelete(filen, vrn as i32) as OSErr }
+#[inline] pub unsafe fn GetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_GetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
+#[inline] pub unsafe fn HGetFInfo(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_HGetFInfo(vref as i32, dirid as i32, name, fndrinfo) as OSErr }
+#[inline] pub unsafe fn SetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_SetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
+#[inline] pub unsafe fn Rename(filen: ConstStringPtr, vrn: INTEGER, newf: ConstStringPtr) -> OSErr { mrt::mrt_Rename(filen, vrn as i32, newf) as OSErr }
 #[inline] pub unsafe fn FInitQueue() { mrt::mrt_FInitQueue() }
+#[inline] pub unsafe fn GetVRefNum(prn: INTEGER, vrn: *mut INTEGER) -> OSErr { mrt::mrt_GetVRefNum(prn as i32, vrn) as OSErr }
+#[inline] pub unsafe fn GetVol(voln: StringPtr, vrn: *mut INTEGER) -> OSErr { mrt::mrt_GetVol(voln, vrn) as OSErr }
+#[inline] pub unsafe fn SetVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_SetVol(voln, vrn as i32) as OSErr }
+#[inline] pub unsafe fn FlushVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_FlushVol(voln, vrn as i32) as OSErr }
+#[inline] pub unsafe fn UnmountVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_UnmountVol(voln, vrn as i32) as OSErr }
+#[inline] pub unsafe fn Eject(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_Eject(voln, vrn as i32) as OSErr }
 #[inline] pub unsafe fn PBOpenSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenSync(pb) as OSErr }
 #[inline] pub unsafe fn PBOpenAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenSync(pb) as OSErr }
@@ -5992,6 +6014,13 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn FSpOpenResFile(spec: FSSpecPtr, perms: SignedByte) -> INTEGER { mrt::mrt_FSpOpenResFile(spec, perms as i32) as INTEGER }
 #[inline] pub unsafe fn HOpenResFile(vref: INTEGER, dirid: LONGINT, file_name: ConstStringPtr, perm: SignedByte) -> INTEGER { mrt::mrt_HOpenResFile(vref as i32, dirid as i32, file_name, perm as i32) as INTEGER }
 #[inline] pub unsafe fn HCreateResFile(vrefnum: INTEGER, parid: LONGINT, name: ConstStringPtr) { mrt::mrt_HCreateResFile(vrefnum as i32, parid as i32, name) }
+#[inline] pub unsafe fn HCreate(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, creator: OSType, type_: OSType) -> OSErr { mrt::mrt_HCreate(vref as i32, dirid as i32, name, creator as i32, type_ as i32) as OSErr }
+#[inline] pub unsafe fn HOpenRF(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, perm: SignedByte, refp: *mut INTEGER) -> OSErr { mrt::mrt_HOpenRF(vref as i32, dirid as i32, name, perm as i32, refp) as OSErr }
+#[inline] pub unsafe fn HOpen(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, perm: SignedByte, refp: *mut INTEGER) -> OSErr { mrt::mrt_HOpen(vref as i32, dirid as i32, name, perm as i32, refp) as OSErr }
+#[inline] pub unsafe fn HOpenDF(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, perm: SignedByte, refp: *mut INTEGER) -> OSErr { mrt::mrt_HOpenDF(vref as i32, dirid as i32, name, perm as i32, refp) as OSErr }
+#[inline] pub unsafe fn HRename(vref: INTEGER, dirid: LONGINT, src: ConstStringPtr, dst: ConstStringPtr) -> OSErr { mrt::mrt_HRename(vref as i32, dirid as i32, src, dst) as OSErr }
+#[inline] pub unsafe fn HDelete(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr) -> OSErr { mrt::mrt_HDelete(vref as i32, dirid as i32, name) as OSErr }
+#[inline] pub unsafe fn GetWDInfo(wd: INTEGER, vrefp: *mut INTEGER, dirp: *mut LONGINT, procp: *mut LONGINT) -> OSErr { mrt::mrt_GetWDInfo(wd as i32, vrefp, dirp, procp) as OSErr }
 #[inline] pub unsafe fn FindFolder(vRefNum: i16, folderType: OSType, createFolder: Boolean, foundVRefNum: *mut i16, foundDirID: *mut i32) -> OSErr { mrt::mrt_FindFolder(vRefNum as i32, folderType as i32, createFolder as i32, foundVRefNum, foundDirID) as OSErr }
 #[inline] pub unsafe fn NewAlias(fromFile: FSSpecPtr, target: FSSpecPtr, alias: *mut AliasHandle) -> OSErr { mrt::mrt_NewAlias(fromFile, target, alias) as OSErr }
 #[inline] pub unsafe fn NewAliasMinimal(target: FSSpecPtr, alias: *mut AliasHandle) -> OSErr { mrt::mrt_NewAliasMinimal(target, alias) as OSErr }
@@ -6065,6 +6094,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn AECallObjectAccessor(desiredClass: DescType, containerToken: *mut AEDesc, containerClass: DescType, keyForm: DescType, keyData: *mut AEDesc, theToken: *mut AEDesc) -> OSErr { mrt::mrt_AECallObjectAccessor(desiredClass as i32, containerToken, containerClass as i32, keyForm as i32, keyData, theToken) as OSErr }
 #[inline] pub unsafe fn AESetObjectCallbacks(myCompareProc: ProcPtr, myCountProc: ProcPtr, myDisposeTokenProc: ProcPtr, myGetMarkTokenProc: ProcPtr, myMarkProc: ProcPtr, myAdjustMarksProc: ProcPtr, myGetErrDescProc: ProcPtr) -> OSErr { mrt::mrt_AESetObjectCallbacks(myCompareProc, myCountProc, myDisposeTokenProc, myGetMarkTokenProc, myMarkProc, myAdjustMarksProc, myGetErrDescProc) as OSErr }
 #[inline] pub unsafe fn NumToString(l: LONGINT, s: StringPtr) { mrt::mrt_NumToString(l as i32, s) }
+#[inline] pub unsafe fn StringToNum(s: ConstStringPtr, lp: *mut LONGINT) { mrt::mrt_StringToNum(s, lp) }
 #[inline] pub unsafe fn CopyBits(src_bitmap: *mut BitMap, dst_bitmap: *mut BitMap, src_rect: *const Rect, dst_rect: *const Rect, mode: INTEGER, mask_: RgnHandle) { mrt::mrt_CopyBits(src_bitmap, dst_bitmap, src_rect, dst_rect, mode as i32, mask_) }
 #[inline] pub unsafe fn ScrollRect(rp: *mut Rect, dh: INTEGER, dv: INTEGER, updatergn: RgnHandle) { mrt::mrt_ScrollRect(rp, dh as i32, dv as i32, updatergn) }
 #[inline] pub unsafe fn ForeColor(c: LONGINT) { mrt::mrt_ForeColor(c as i32) }
@@ -6462,6 +6492,10 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PBStatusAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBStatusAsync(pbp) as OSErr }
 #[inline] pub unsafe fn PBKillIOSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOSync(pbp) as OSErr }
 #[inline] pub unsafe fn PBKillIOAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOAsync(pbp) as OSErr }
+#[inline] pub unsafe fn OpenDriver(name: ConstStringPtr, rnp: *mut INTEGER) -> OSErr { mrt::mrt_OpenDriver(name, rnp) as OSErr }
+#[inline] pub unsafe fn CloseDriver(rn: INTEGER) -> OSErr { mrt::mrt_CloseDriver(rn as i32) as OSErr }
+#[inline] pub unsafe fn Control(rn: INTEGER, code: INTEGER, param: *const c_void) -> OSErr { mrt::mrt_Control(rn as i32, code as i32, param) as OSErr }
+#[inline] pub unsafe fn Status(rn: INTEGER, code: INTEGER, param: Ptr) -> OSErr { mrt::mrt_Status(rn as i32, code as i32, param) as OSErr }
 #[inline] pub unsafe fn TESetText(p: Ptr, ln: LONGINT, teh: TEHandle) { mrt::mrt_TESetText(p, ln as i32, teh) }
 #[inline] pub unsafe fn TEGetText(teh: TEHandle) -> CharsHandle { mrt::mrt_TEGetText(teh) as u32 as usize as CharsHandle }
 #[inline] pub unsafe fn TESetAlignment(j: INTEGER, teh: TEHandle) { mrt::mrt_TESetAlignment(j as i32, teh) }
@@ -6723,7 +6757,9 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SetPreserveGlyph(preserve_glyph: Boolean) { mrt::mrt_SetPreserveGlyph(preserve_glyph as i32) }
 #[inline] pub unsafe fn GetPreserveGlyph() -> Boolean { mrt::mrt_GetPreserveGlyph() as Boolean }
 #[inline] pub unsafe fn FlushFonts() -> OSErr { mrt::mrt_FlushFonts() as OSErr }
+#[inline] pub unsafe fn Gestalt(selector: OSType, responsep: *mut LONGINT) -> OSErr { mrt::mrt_Gestalt(selector as i32, responsep) as OSErr }
 #[inline] pub unsafe fn NewGestalt(selector: OSType, selFunc: SelectorFunctionUPP) -> OSErr { mrt::mrt_NewGestalt(selector as i32, selFunc) as OSErr }
+#[inline] pub unsafe fn ReplaceGestalt(selector: OSType, selFunc: SelectorFunctionUPP, oldSelFuncp: *mut SelectorFunctionUPP) -> OSErr { mrt::mrt_ReplaceGestalt(selector as i32, selFunc, oldSelFuncp) as OSErr }
 #[inline] pub unsafe fn DrawMenuBar() { mrt::mrt_DrawMenuBar() }
 #[inline] pub unsafe fn ClearMenuBar() { mrt::mrt_ClearMenuBar() }
 #[inline] pub unsafe fn InitMenus() { mrt::mrt_InitMenus() }
@@ -6886,6 +6922,8 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn NewPtrSysClear(size: Size) -> Ptr { mrt::mrt_NewPtrSysClear(size as i32) as u32 as usize as Ptr }
 #[inline] pub unsafe fn FreeMem() -> i32 { mrt::mrt_FreeMem() as i32 }
 #[inline] pub unsafe fn FreeMemSys() -> i32 { mrt::mrt_FreeMemSys() as i32 }
+#[inline] pub unsafe fn MaxMem(growp: *mut Size) -> Size { mrt::mrt_MaxMem(growp) as Size }
+#[inline] pub unsafe fn MaxMemSys(growp: *mut Size) -> Size { mrt::mrt_MaxMemSys(growp) as Size }
 #[inline] pub unsafe fn CompactMem(sizeneeded: Size) -> Size { mrt::mrt_CompactMem(sizeneeded as i32) as Size }
 #[inline] pub unsafe fn CompactMemSys(sizeneeded: Size) -> Size { mrt::mrt_CompactMemSys(sizeneeded as i32) as Size }
 #[inline] pub unsafe fn ReserveMem(needed: Size) { mrt::mrt_ReserveMem(needed as i32) }
@@ -6894,6 +6932,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PurgeMemSys(needed: Size) { mrt::mrt_PurgeMemSys(needed as i32) }
 #[inline] pub unsafe fn MaxBlock() -> Size { mrt::mrt_MaxBlock() as Size }
 #[inline] pub unsafe fn MaxBlockSys() -> Size { mrt::mrt_MaxBlockSys() as Size }
+#[inline] pub unsafe fn PurgeSpace(totalp: *mut Size, contigp: *mut Size) { mrt::mrt_PurgeSpace(totalp, contigp) }
 #[inline] pub unsafe fn HGetState(h: Handle) -> SignedByte { mrt::mrt_HGetState(h) as SignedByte }
 #[inline] pub unsafe fn HSetState(h: Handle, flags: SignedByte) { mrt::mrt_HSetState(h, flags as i32) }
 #[inline] pub unsafe fn HLock(h: Handle) { mrt::mrt_HLock(h) }
@@ -6947,16 +6986,21 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn VRemove(vtaskp: VBLTaskPtr) -> OSErr { mrt::mrt_VRemove(vtaskp) as OSErr }
 #[inline] pub unsafe fn SlotVInstall(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVInstall(vtaskp, slot as i32) as OSErr }
 #[inline] pub unsafe fn SlotVRemove(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVRemove(vtaskp, slot as i32) as OSErr }
+#[inline] pub unsafe fn HandToHand(h: *mut Handle) -> OSErr { mrt::mrt_HandToHand(h) as OSErr }
+#[inline] pub unsafe fn PtrToHand(p: *const c_void, h: *mut Handle, s: LONGINT) -> OSErr { mrt::mrt_PtrToHand(p, h, s as i32) as OSErr }
 #[inline] pub unsafe fn PtrToXHand(p: *const c_void, h: Handle, s: LONGINT) -> OSErr { mrt::mrt_PtrToXHand(p, h, s as i32) as OSErr }
 #[inline] pub unsafe fn HandAndHand(h1: Handle, h2: Handle) -> OSErr { mrt::mrt_HandAndHand(h1, h2) as OSErr }
 #[inline] pub unsafe fn PtrAndHand(p: *const c_void, h: Handle, s1: LONGINT) -> OSErr { mrt::mrt_PtrAndHand(p, h, s1 as i32) as OSErr }
+#[inline] pub unsafe fn EqualString(s1: ConstStringPtr, s2: ConstStringPtr, casesig: Boolean, diacsig: Boolean) -> Boolean { mrt::mrt_EqualString(s1, s2, casesig as i32, diacsig as i32) as Boolean }
 #[inline] pub unsafe fn ReadDateTime(secs: *mut ULONGINT) -> OSErr { mrt::mrt_ReadDateTime(secs) as OSErr }
 #[inline] pub unsafe fn SetDateTime(mactime: ULONGINT) -> OSErr { mrt::mrt_SetDateTime(mactime as i32) as OSErr }
+#[inline] pub unsafe fn DateToSeconds(d: *mut DateTimeRec, s: *mut ULONGINT) { mrt::mrt_DateToSeconds(d, s) }
 #[inline] pub unsafe fn SecondsToDate(mactime: ULONGINT, d: *mut DateTimeRec) { mrt::mrt_SecondsToDate(mactime as i32, d) }
 #[inline] pub unsafe fn InitUtil() -> OSErr { mrt::mrt_InitUtil() as OSErr }
 #[inline] pub unsafe fn WriteParam() -> OSErr { mrt::mrt_WriteParam() as OSErr }
 #[inline] pub unsafe fn Enqueue(e: QElemPtr, h: QHdrPtr) { mrt::mrt_Enqueue(e, h) }
 #[inline] pub unsafe fn Dequeue(e: QElemPtr, h: QHdrPtr) -> OSErr { mrt::mrt_Dequeue(e, h) as OSErr }
+#[inline] pub unsafe fn NGetTrapAddress(n: u16, ttype: TrapType) -> ProcPtr { mrt::mrt_NGetTrapAddress(n as i32, ttype as i32) as u32 as usize as ProcPtr }
 #[inline] pub unsafe fn GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
 #[inline] pub unsafe fn INVALID_GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_INVALID_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
 #[inline] pub unsafe fn GetOSTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetOSTrapAddress(n as i32) as u32 as usize as ProcPtr }
@@ -6965,8 +7009,10 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn INVALID_SetTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_INVALID_SetTrapAddress(addr, n as i32) }
 #[inline] pub unsafe fn SetOSTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetOSTrapAddress(addr, n as i32) }
 #[inline] pub unsafe fn SetToolTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetToolTrapAddress(addr, n as i32) }
+#[inline] pub unsafe fn Delay(n: LONGINT, ftp: *mut LONGINT) { mrt::mrt_Delay(n as i32, ftp) }
 #[inline] pub unsafe fn SysBeep(i: INTEGER) { mrt::mrt_SysBeep(i as i32) }
 #[inline] pub unsafe fn SysEnvirons(vers: INTEGER, p: SysEnvRecPtr) -> OSErr { mrt::mrt_SysEnvirons(vers as i32, p) as OSErr }
+#[inline] pub unsafe fn SwapMMUMode(bp: *mut Byte) { mrt::mrt_SwapMMUMode(bp) }
 #[inline] pub unsafe fn StripAddress(p: Ptr) -> Ptr { mrt::mrt_StripAddress(p) as u32 as usize as Ptr }
 #[inline] pub unsafe fn DebugStr(p: ConstStringPtr) { mrt::mrt_DebugStr(p) }
 #[inline] pub unsafe fn Debugger() { mrt::mrt_Debugger() }
@@ -7117,8 +7163,18 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn CharacterType(textbufp: Ptr, offset: INTEGER, script: ScriptCode) -> INTEGER { mrt::mrt_CharacterType(textbufp, offset as i32, script as i32) as INTEGER }
 #[inline] pub unsafe fn TransliterateText(srch: Handle, dsth: Handle, target: INTEGER, srcmask: LONGINT, script: ScriptCode) -> INTEGER { mrt::mrt_TransliterateText(srch, dsth, target as i32, srcmask as i32, script as i32) as INTEGER }
 #[inline] pub unsafe fn ExitToShell() { mrt::mrt_ExitToShell() }
+#[inline] pub unsafe fn CountAppFiles(messagep: *mut INTEGER, countp: *mut INTEGER) { mrt::mrt_CountAppFiles(messagep, countp) }
+#[inline] pub unsafe fn GetAppFiles(index: INTEGER, filep: *mut AppFile) { mrt::mrt_GetAppFiles(index as i32, filep) }
+#[inline] pub unsafe fn ClrAppFiles(index: INTEGER) { mrt::mrt_ClrAppFiles(index as i32) }
 #[inline] pub unsafe fn GetAppParms(namep: StringPtr, rnp: *mut INTEGER, aphandp: *mut Handle) { mrt::mrt_GetAppParms(namep, rnp, aphandp) }
 #[inline] pub unsafe fn UnloadSeg(addr: *mut c_void) { mrt::mrt_UnloadSeg(addr) }
+#[inline] pub unsafe fn SerReset(rn: INTEGER, config: INTEGER) -> OSErr { mrt::mrt_SerReset(rn as i32, config as i32) as OSErr }
+#[inline] pub unsafe fn SerSetBuf(rn: INTEGER, p: Ptr, len: INTEGER) -> OSErr { mrt::mrt_SerSetBuf(rn as i32, p, len as i32) as OSErr }
+#[inline] pub unsafe fn SerHShake(rn: INTEGER, flags: *const SerShk) -> OSErr { mrt::mrt_SerHShake(rn as i32, flags) as OSErr }
+#[inline] pub unsafe fn SerSetBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerSetBrk(rn as i32) as OSErr }
+#[inline] pub unsafe fn SerClrBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerClrBrk(rn as i32) as OSErr }
+#[inline] pub unsafe fn SerGetBuf(rn: INTEGER, lp: *mut LONGINT) -> OSErr { mrt::mrt_SerGetBuf(rn as i32, lp) as OSErr }
+#[inline] pub unsafe fn SerStatus(rn: INTEGER, serstap: *mut SerStaRec) -> OSErr { mrt::mrt_SerStatus(rn as i32, serstap) as OSErr }
 #[inline] pub unsafe fn ShutDwnPower() { mrt::mrt_ShutDwnPower() }
 #[inline] pub unsafe fn ShutDwnStart() { mrt::mrt_ShutDwnStart() }
 #[inline] pub unsafe fn ShutDwnInstall(shutdown_proc: ProcPtr, flags: i16) { mrt::mrt_ShutDwnInstall(shutdown_proc, flags as i32) }
@@ -7181,6 +7237,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn NewString(s: ConstStringPtr) -> StringHandle { mrt::mrt_NewString(s) as u32 as usize as StringHandle }
 #[inline] pub unsafe fn SetString(h: StringHandle, s: ConstStringPtr) { mrt::mrt_SetString(h, s) }
 #[inline] pub unsafe fn GetString(i: INTEGER) -> StringHandle { mrt::mrt_GetString(i as i32) as u32 as usize as StringHandle }
+#[inline] pub unsafe fn GetIndString(s: StringPtr, sid: INTEGER, index: INTEGER) { mrt::mrt_GetIndString(s, sid as i32, index as i32) }
 #[inline] pub unsafe fn Munger(h: Handle, off: LONGINT, p1: Ptr, len1: LONGINT, p2: Ptr, len2: LONGINT) -> LONGINT { mrt::mrt_Munger(h, off as i32, p1, len1 as i32, p2, len2 as i32) as LONGINT }
 #[inline] pub unsafe fn PackBits(sp: *mut Ptr, dp: *mut Ptr, len: INTEGER) { mrt::mrt_PackBits(sp, dp, len as i32) }
 #[inline] pub unsafe fn UnpackBits(sp: *mut Ptr, dp: *mut Ptr, len: INTEGER) { mrt::mrt_UnpackBits(sp, dp, len as i32) }
@@ -7522,7 +7579,29 @@ mod mrt {
     pub fn mrt_GetIndADB(a0: *mut ADBDataBlock, a1: i32) -> i32;
     pub fn mrt_GetADBInfo(a0: *mut ADBDataBlock, a1: i32) -> i32;
     pub fn mrt_SetADBInfo(a0: *mut ADBSetInfoBlock, a1: i32) -> i32;
+    pub fn mrt_FSOpen(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    pub fn mrt_OpenRF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    pub fn mrt_OpenDF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    pub fn mrt_FSRead(a0: i32, a1: *mut LONGINT, a2: *mut c_void) -> i32;
+    pub fn mrt_FSWrite(a0: i32, a1: *mut LONGINT, a2: *const c_void) -> i32;
+    pub fn mrt_GetFPos(a0: i32, a1: *mut LONGINT) -> i32;
+    pub fn mrt_SetFPos(a0: i32, a1: i32, a2: i32) -> i32;
+    pub fn mrt_GetEOF(a0: i32, a1: *mut LONGINT) -> i32;
+    pub fn mrt_SetEOF(a0: i32, a1: i32) -> i32;
+    pub fn mrt_FSClose(a0: i32) -> i32;
+    pub fn mrt_Create(a0: ConstStringPtr, a1: i32, a2: i32, a3: i32) -> i32;
+    pub fn mrt_FSDelete(a0: ConstStringPtr, a1: i32) -> i32;
+    pub fn mrt_GetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
+    pub fn mrt_HGetFInfo(a0: i32, a1: i32, a2: ConstStringPtr, a3: *mut FInfo) -> i32;
+    pub fn mrt_SetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
+    pub fn mrt_Rename(a0: ConstStringPtr, a1: i32, a2: ConstStringPtr) -> i32;
     pub fn mrt_FInitQueue();
+    pub fn mrt_GetVRefNum(a0: i32, a1: *mut INTEGER) -> i32;
+    pub fn mrt_GetVol(a0: StringPtr, a1: *mut INTEGER) -> i32;
+    pub fn mrt_SetVol(a0: ConstStringPtr, a1: i32) -> i32;
+    pub fn mrt_FlushVol(a0: ConstStringPtr, a1: i32) -> i32;
+    pub fn mrt_UnmountVol(a0: ConstStringPtr, a1: i32) -> i32;
+    pub fn mrt_Eject(a0: ConstStringPtr, a1: i32) -> i32;
     pub fn mrt_PBOpenSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBOpenAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenSync(a0: HParmBlkPtr) -> i32;
@@ -7668,6 +7747,13 @@ mod mrt {
     pub fn mrt_FSpOpenResFile(a0: FSSpecPtr, a1: i32) -> i32;
     pub fn mrt_HOpenResFile(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32) -> i32;
     pub fn mrt_HCreateResFile(a0: i32, a1: i32, a2: ConstStringPtr);
+    pub fn mrt_HCreate(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32, a4: i32) -> i32;
+    pub fn mrt_HOpenRF(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32, a4: *mut INTEGER) -> i32;
+    pub fn mrt_HOpen(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32, a4: *mut INTEGER) -> i32;
+    pub fn mrt_HOpenDF(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32, a4: *mut INTEGER) -> i32;
+    pub fn mrt_HRename(a0: i32, a1: i32, a2: ConstStringPtr, a3: ConstStringPtr) -> i32;
+    pub fn mrt_HDelete(a0: i32, a1: i32, a2: ConstStringPtr) -> i32;
+    pub fn mrt_GetWDInfo(a0: i32, a1: *mut INTEGER, a2: *mut LONGINT, a3: *mut LONGINT) -> i32;
     pub fn mrt_FindFolder(a0: i32, a1: i32, a2: i32, a3: *mut i16, a4: *mut i32) -> i32;
     pub fn mrt_NewAlias(a0: FSSpecPtr, a1: FSSpecPtr, a2: *mut AliasHandle) -> i32;
     pub fn mrt_NewAliasMinimal(a0: FSSpecPtr, a1: *mut AliasHandle) -> i32;
@@ -7741,6 +7827,7 @@ mod mrt {
     pub fn mrt_AECallObjectAccessor(a0: i32, a1: *mut AEDesc, a2: i32, a3: i32, a4: *mut AEDesc, a5: *mut AEDesc) -> i32;
     pub fn mrt_AESetObjectCallbacks(a0: ProcPtr, a1: ProcPtr, a2: ProcPtr, a3: ProcPtr, a4: ProcPtr, a5: ProcPtr, a6: ProcPtr) -> i32;
     pub fn mrt_NumToString(a0: i32, a1: StringPtr);
+    pub fn mrt_StringToNum(a0: ConstStringPtr, a1: *mut LONGINT);
     pub fn mrt_CopyBits(a0: *mut BitMap, a1: *mut BitMap, a2: *const Rect, a3: *const Rect, a4: i32, a5: RgnHandle);
     pub fn mrt_ScrollRect(a0: *mut Rect, a1: i32, a2: i32, a3: RgnHandle);
     pub fn mrt_ForeColor(a0: i32);
@@ -8138,6 +8225,10 @@ mod mrt {
     pub fn mrt_PBStatusAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBKillIOSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBKillIOAsync(a0: ParmBlkPtr) -> i32;
+    pub fn mrt_OpenDriver(a0: ConstStringPtr, a1: *mut INTEGER) -> i32;
+    pub fn mrt_CloseDriver(a0: i32) -> i32;
+    pub fn mrt_Control(a0: i32, a1: i32, a2: *const c_void) -> i32;
+    pub fn mrt_Status(a0: i32, a1: i32, a2: Ptr) -> i32;
     pub fn mrt_TESetText(a0: Ptr, a1: i32, a2: TEHandle);
     pub fn mrt_TEGetText(a0: TEHandle) -> i32;
     pub fn mrt_TESetAlignment(a0: i32, a1: TEHandle);
@@ -8399,7 +8490,9 @@ mod mrt {
     pub fn mrt_SetPreserveGlyph(a0: i32);
     pub fn mrt_GetPreserveGlyph() -> i32;
     pub fn mrt_FlushFonts() -> i32;
+    pub fn mrt_Gestalt(a0: i32, a1: *mut LONGINT) -> i32;
     pub fn mrt_NewGestalt(a0: i32, a1: SelectorFunctionUPP) -> i32;
+    pub fn mrt_ReplaceGestalt(a0: i32, a1: SelectorFunctionUPP, a2: *mut SelectorFunctionUPP) -> i32;
     pub fn mrt_DrawMenuBar();
     pub fn mrt_ClearMenuBar();
     pub fn mrt_InitMenus();
@@ -8562,6 +8655,8 @@ mod mrt {
     pub fn mrt_NewPtrSysClear(a0: i32) -> i32;
     pub fn mrt_FreeMem() -> i32;
     pub fn mrt_FreeMemSys() -> i32;
+    pub fn mrt_MaxMem(a0: *mut Size) -> i32;
+    pub fn mrt_MaxMemSys(a0: *mut Size) -> i32;
     pub fn mrt_CompactMem(a0: i32) -> i32;
     pub fn mrt_CompactMemSys(a0: i32) -> i32;
     pub fn mrt_ReserveMem(a0: i32);
@@ -8570,6 +8665,7 @@ mod mrt {
     pub fn mrt_PurgeMemSys(a0: i32);
     pub fn mrt_MaxBlock() -> i32;
     pub fn mrt_MaxBlockSys() -> i32;
+    pub fn mrt_PurgeSpace(a0: *mut Size, a1: *mut Size);
     pub fn mrt_HGetState(a0: Handle) -> i32;
     pub fn mrt_HSetState(a0: Handle, a1: i32);
     pub fn mrt_HLock(a0: Handle);
@@ -8623,16 +8719,21 @@ mod mrt {
     pub fn mrt_VRemove(a0: VBLTaskPtr) -> i32;
     pub fn mrt_SlotVInstall(a0: VBLTaskPtr, a1: i32) -> i32;
     pub fn mrt_SlotVRemove(a0: VBLTaskPtr, a1: i32) -> i32;
+    pub fn mrt_HandToHand(a0: *mut Handle) -> i32;
+    pub fn mrt_PtrToHand(a0: *const c_void, a1: *mut Handle, a2: i32) -> i32;
     pub fn mrt_PtrToXHand(a0: *const c_void, a1: Handle, a2: i32) -> i32;
     pub fn mrt_HandAndHand(a0: Handle, a1: Handle) -> i32;
     pub fn mrt_PtrAndHand(a0: *const c_void, a1: Handle, a2: i32) -> i32;
+    pub fn mrt_EqualString(a0: ConstStringPtr, a1: ConstStringPtr, a2: i32, a3: i32) -> i32;
     pub fn mrt_ReadDateTime(a0: *mut ULONGINT) -> i32;
     pub fn mrt_SetDateTime(a0: i32) -> i32;
+    pub fn mrt_DateToSeconds(a0: *mut DateTimeRec, a1: *mut ULONGINT);
     pub fn mrt_SecondsToDate(a0: i32, a1: *mut DateTimeRec);
     pub fn mrt_InitUtil() -> i32;
     pub fn mrt_WriteParam() -> i32;
     pub fn mrt_Enqueue(a0: QElemPtr, a1: QHdrPtr);
     pub fn mrt_Dequeue(a0: QElemPtr, a1: QHdrPtr) -> i32;
+    pub fn mrt_NGetTrapAddress(a0: i32, a1: i32) -> i32;
     pub fn mrt_GetTrapAddress(a0: i32) -> i32;
     pub fn mrt_INVALID_GetTrapAddress(a0: i32) -> i32;
     pub fn mrt_GetOSTrapAddress(a0: i32) -> i32;
@@ -8641,8 +8742,10 @@ mod mrt {
     pub fn mrt_INVALID_SetTrapAddress(a0: ProcPtr, a1: i32);
     pub fn mrt_SetOSTrapAddress(a0: ProcPtr, a1: i32);
     pub fn mrt_SetToolTrapAddress(a0: ProcPtr, a1: i32);
+    pub fn mrt_Delay(a0: i32, a1: *mut LONGINT);
     pub fn mrt_SysBeep(a0: i32);
     pub fn mrt_SysEnvirons(a0: i32, a1: SysEnvRecPtr) -> i32;
+    pub fn mrt_SwapMMUMode(a0: *mut Byte);
     pub fn mrt_StripAddress(a0: Ptr) -> i32;
     pub fn mrt_DebugStr(a0: ConstStringPtr);
     pub fn mrt_Debugger();
@@ -8793,8 +8896,18 @@ mod mrt {
     pub fn mrt_CharacterType(a0: Ptr, a1: i32, a2: i32) -> i32;
     pub fn mrt_TransliterateText(a0: Handle, a1: Handle, a2: i32, a3: i32, a4: i32) -> i32;
     pub fn mrt_ExitToShell();
+    pub fn mrt_CountAppFiles(a0: *mut INTEGER, a1: *mut INTEGER);
+    pub fn mrt_GetAppFiles(a0: i32, a1: *mut AppFile);
+    pub fn mrt_ClrAppFiles(a0: i32);
     pub fn mrt_GetAppParms(a0: StringPtr, a1: *mut INTEGER, a2: *mut Handle);
     pub fn mrt_UnloadSeg(a0: *mut c_void);
+    pub fn mrt_SerReset(a0: i32, a1: i32) -> i32;
+    pub fn mrt_SerSetBuf(a0: i32, a1: Ptr, a2: i32) -> i32;
+    pub fn mrt_SerHShake(a0: i32, a1: *const SerShk) -> i32;
+    pub fn mrt_SerSetBrk(a0: i32) -> i32;
+    pub fn mrt_SerClrBrk(a0: i32) -> i32;
+    pub fn mrt_SerGetBuf(a0: i32, a1: *mut LONGINT) -> i32;
+    pub fn mrt_SerStatus(a0: i32, a1: *mut SerStaRec) -> i32;
     pub fn mrt_ShutDwnPower();
     pub fn mrt_ShutDwnStart();
     pub fn mrt_ShutDwnInstall(a0: ProcPtr, a1: i32);
@@ -8857,6 +8970,7 @@ mod mrt {
     pub fn mrt_NewString(a0: ConstStringPtr) -> i32;
     pub fn mrt_SetString(a0: StringHandle, a1: ConstStringPtr);
     pub fn mrt_GetString(a0: i32) -> i32;
+    pub fn mrt_GetIndString(a0: StringPtr, a1: i32, a2: i32);
     pub fn mrt_Munger(a0: Handle, a1: i32, a2: Ptr, a3: i32, a4: Ptr, a5: i32) -> i32;
     pub fn mrt_PackBits(a0: *mut Ptr, a1: *mut Ptr, a2: i32);
     pub fn mrt_UnpackBits(a0: *mut Ptr, a1: *mut Ptr, a2: i32);

@@ -143,12 +143,15 @@ function(rust_staticlib name dir)
     add_dependencies(${name}_rust ${name}_cargo)
 endfunction()
 
-# rust_link(APP NAME) -- link the Rust library NAME into application APP.
+# rust_link(APP NAME [FLAT]) -- link the Rust library NAME into APP.
 # 68k: one code segment (--mac-single). Rust's read-only data holds
 # code addresses with offsets (vtables, panic locations); Elf2Mac's
 # segmented model only allows plain jump-table entries. --gc-sections
 # drops the parts of core and alloc that are not used.
+# FLAT: APP is a code resource (an INIT, WDEF...) linked with
+# -Wl,--mac-flat by its own CMakeLists; no segment option is added.
 function(rust_link app name)
+    cmake_parse_arguments(RL "FLAT" "" "" ${ARGN})
     target_link_libraries(${app} ${name}_rust)
     if(CMAKE_SYSTEM_NAME MATCHES Retro68)
         # rustc's own LLVM emits the 68020 MULU.L/MULS.L for checked
@@ -157,7 +160,11 @@ function(rust_link app name)
         if(NOT RUST_LLC)
             target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
         endif()
-        target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
+        if(RL_FLAT)
+            target_link_options(${app} PRIVATE -Wl,--gc-sections)
+        else()
+            target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
+        endif()
         # Toolbox glue for the macos-sys crate: one C function per trap.
         # It includes only the free Multiverse.h, which every toolchain
         # has, so it builds the same with either set of interfaces.

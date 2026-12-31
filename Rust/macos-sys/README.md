@@ -13,10 +13,12 @@ What is in it:
   on the 68k; every record with a known size is checked at compile time
 - constants (i32; u32 for four-character codes)
 - low-memory globals: `LMGetX()` / `LMSetX()`
-- all 1369 trap calls in Multiverse.h, as `unsafe fn` with the Toolbox
-  names
+- all 1369 trap calls in Multiverse.h, and the 57 Pascal routines of
+  libInterface that are not traps (Gestalt, FSRead, Eject...), as
+  `unsafe fn` with the Toolbox names
 - Pascal callbacks (see Limits)
-- `qd`, QuickDraw's globals, and `pstr!(b"...")` for Pascal strings
+- `qd`, QuickDraw's globals, `pstr!(b"...")` for Pascal strings and
+  `ostype(b"APPL")` for four-character codes
 
 How a call works: the Rust function calls a C function in
 glue/toolbox.c, which Retro68's GCC builds into the application
@@ -52,7 +54,6 @@ Limits:
   a time. Register-based and interrupt-time callbacks are not covered.
 - Floating point (SANE) calls are left out.
 - 68k only. PowerPC needs CFM calls into InterfaceLib instead.
-- Calls that are not traps (library routines) are not covered yet.
 - Calls whose types differ between the free and Apple sets (11
   types, 18 calls) are skipped in the Apple part.
 
@@ -63,6 +64,12 @@ changes D2.
 Regenerate after the definitions change:
 
     python3 gen.py ../../multiversal \
-        TOOLCHAIN/multiversal/CIncludes/Multiverse.h .
+        TOOLCHAIN/multiversal/CIncludes/Multiverse.h . \
+        TOOLCHAIN/multiversal/lib68k/libInterface.a \
+        TOOLCHAIN/universal/lib68k/libInterface.a
 
-Samples/RustWindow shows a window, QuickDraw and an event loop.
+A library routine is bound only when every libInterface.a given has
+it, so a program links with either set of interfaces.
+
+Samples/RustWindow shows a window, QuickDraw and an event loop; the
+Samples/Rust* ports of the C samples show the rest.

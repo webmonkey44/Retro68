@@ -36,6 +36,11 @@ mod apple {
 #[cfg(macos_sys_apple)]
 pub use apple::*;
 
+/// A four-character code (OSType, ResType): `ostype(b"APPL")`.
+pub const fn ostype(s: &[u8; 4]) -> OSType {
+    u32::from_be_bytes(*s) as OSType
+}
+
 /// A Pascal string from a byte string literal: `pstr!(b"Hello")`.
 #[macro_export]
 macro_rules! pstr {

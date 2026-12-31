@@ -33,13 +33,25 @@ Status (2026-12-31): 68k only, and not working yet.
 - Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
   Note qemu's m68000 model accepts some 68020-only code.
 - Toolbox bindings: macos-sys (generated from the free multiversal
-  definitions; all 1369 trap calls, types, constants, low-memory
-  globals, Pascal callbacks). Works with either set of interfaces;
-  with Apple's, the build also generates the calls only Apple's
-  headers have (build tree only, never committed). Samples/RustWindow, a
-  window with QuickDraw drawing, an event loop and a QuickDraw
-  bottleneck written in Rust, runs on Mac OS 9's
-  68k emulator. See macos-sys/README.md.
+  definitions; 1426 calls: the traps and the libInterface routines
+  such as Gestalt and FSRead; types, constants, low-memory globals,
+  Pascal callbacks). Works with either set of interfaces; with
+  Apple's, the build also generates the calls only Apple's headers
+  have (build tree only, never committed). See macos-sys/README.md.
+- Samples, all tested on Mac OS 9.1's 68k emulator:
+  - HelloRust: console output, heap, formatting.
+  - RustWindow: a window, QuickDraw, an event loop, a QuickDraw
+    bottleneck in Rust.
+  - Ports of the C samples: RustDialog, RustLauncher, RustMPWTool
+    (run in MPW 3.6), RustRaytracer, RustSystemExtension (an INIT;
+    shows its icon at startup) and RustWDEF (a window definition,
+    built into the application and as a code resource). Code
+    resources link with `rust_link(TARGET LIB FLAT)` and need a small
+    C entry (Pascal entry or RETRO68_RELOCATE).
+  - Not ported: NDRV and SharedLibrary (PowerPC only).
+  - RustRaytracer is about 20% slower than the C one (1367 against
+    1721 pixels a second): its sqrt is Newton steps with software
+    divisions.
 - PowerPC is not started. The plan: a target JSON for 32-bit XCOFF
   (llvm-target powerpc-ibm-aix, which is the PowerOpen ABI Mac OS
   uses), linked with Retro68's PowerPC ld and MakePEF.
@@ -97,7 +109,8 @@ link to. See Samples/HelloRust; build it in the tree with
 
 ## Merging
 
-Everything is in Rust/ and Samples/HelloRust. The only change outside
+Everything is in Rust/ and the Samples/Rust* and HelloRust folders.
+The ports reuse the C samples' .r files. The only change outside
 is add_subdirectory(Rust) in the top CMakeLists.txt. Nothing is built
 unless RETRO68_BUILD_RUST_SAMPLES is on; installing adds RustRetro68.cmake
 and the rust/ folder to each 68k, PowerPC and Carbon toolchain.

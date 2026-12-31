@@ -10,7 +10,7 @@ sense upstream are kept on their own branches, to be offered there later.
 The aim is one complete package for writing classic Mac software:
 
 - Retro68 itself (GCC, binutils, the libraries and tools below).
-- Rust for 68K Macs, experimental: Rust/ and Samples/HelloRust
+- Rust for 68K Macs, experimental: Rust/, Samples/HelloRust and Samples/Rust*
   (Rust/README.md).
 - LLVM 23.1.7 sources (llvm-project/), with our m68k fixes as separate
   patches (Rust/llvm-patches/, LLVM-PATCHES.md). LLVM's m68k backend is

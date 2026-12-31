@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """gen.py -- make the macos-sys Rust bindings and their C glue.
 
-    gen.py MULTIVERSAL_DIR MULTIVERSE_H OUT_DIR
+    gen.py MULTIVERSAL_DIR MULTIVERSE_H OUT_DIR [LIBINTERFACE.a...]
 
 MULTIVERSAL_DIR  Retro68's multiversal/ (the YAML API definitions)
 MULTIVERSE_H     the Multiverse.h that make-multiverse.rb wrote
                  (toolchain/multiversal/CIncludes/Multiverse.h)
 OUT_DIR          gets src/generated.rs and glue/toolbox.c
+LIBINTERFACE.a   Pascal routines that are not traps (Gestalt, FSRead,
+                 Eject...) are bound when every library given has them;
+                 give the free and Apple libInterface.a (NM= picks nm)
 
 Types, constants and low-memory globals come from the YAML. The calls
 come from the trap prototypes in Multiverse.h, so every variant and
@@ -20,6 +23,7 @@ glue: integers as long, records by pointer, results in D0.
 import glob
 import os
 import re
+import subprocess
 import sys
 
 import yaml
@@ -309,15 +313,34 @@ def parse_args(s):
     return res
 
 
-def header_protos(header):
+PLAIN = re.compile(r"^pascal\s+(.+?)\s*\b(\w+)\s*\((.*)\)\s*;\s*$")
+
+
+def lib_routines(libs):
+    """Pascal routines (upper-case symbols) defined in every library."""
+    nm = os.environ.get("NM", "m68k-apple-macos-nm")
+    found = None
+    for lib in libs:
+        out = subprocess.run([nm, "-g", "--defined-only", lib], check=True,
+                             capture_output=True, text=True).stdout
+        names = {f[2] for f in (l.split() for l in out.splitlines())
+                 if len(f) == 3 and f[1] == "T"}
+        found = names if found is None else found & names
+    return found or set()
+
+
+def header_protos(header, lib=frozenset()):
+    """Trap prototypes, and the Pascal routines that are not traps but
+    are in libInterface (lib: their upper-case names), such as Gestalt,
+    FSRead or Eject."""
     for line in open(header, encoding="latin-1"):
-        m = PROTO.match(line)
-        if m:
+        m = PROTO.match(line) or PLAIN.match(line)
+        if m and (m.re is PROTO or m.group(2).upper() in lib):
             yield m.group(1), m.group(2), m.group(3)
 
 
-def calls(g, header):
-    return calls_from(g, header_protos(header))
+def calls(g, header, lib=frozenset()):
+    return calls_from(g, header_protos(header, lib))
 
 
 def calls_from(g, protos):
@@ -515,12 +538,12 @@ def callbacks_from(g, protos):
 
 def main():
     mv, header, outdir = sys.argv[1:4]
+    lib = lib_routines(sys.argv[4:])
     d = Defs()
     d.load(mv)
     g = Gen(d)
-    g.value_names = {n for n, v in d.enums} | {
-        m.group(2) for m in map(PROTO.match, open(header, encoding="latin-1")) if m}
-    names, rfns, glue, skipped = calls(g, header)
+    g.value_names = {n for n, v in d.enums} | {p[1] for p in header_protos(header, lib)}
+    names, rfns, glue, skipped = calls(g, header, lib)
     cbr, cbe, cbg = callbacks(g, header)
     g.types()
     g.consts(names)

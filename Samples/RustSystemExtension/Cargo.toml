@@ -1,0 +1,20 @@
+[package]
+name = "rustinit"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["staticlib"]
+
+# No macos-rt: an INIT has no console and should not use the heap.
+[dependencies]
+macos-sys = { path = "../../Rust/macos-sys" }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+
+[profile.dev]
+panic = "abort"
