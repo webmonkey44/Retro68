@@ -52,7 +52,7 @@ yet.
     built into the application and as a code resource). Code
     resources link with `rust_link(TARGET LIB FLAT)` and need a small
     C entry (Pascal entry or RETRO68_RELOCATE).
-  - Not ported: NDRV and SharedLibrary (PowerPC only).
+  - NDRV and SharedLibrary are PowerPC only: see below.
   - RustRaytracer is about 20% slower than the C one (1367 against
     1721 pixels a second): its sqrt is Newton steps with software
     divisions.
@@ -80,7 +80,16 @@ PowerPC (2027-01-01):
   RustRaytracer. RustRaytracer: 107329 pixels a second, C 122019
   (12% slower, the sqrt again). RustMPWTool, RustSystemExtension and
   RustWDEF stay 68k: those are 68k code on a PowerPC Mac too.
-- Not yet: Carbon, PowerPC shared libraries (NDRV, SharedLibrary).
+- CFM fragments: RustSharedLibrary (an import library in Rust and an
+  application that imports from it) and RustNDRV (a native driver;
+  its TheDriverDescription is byte for byte the C sample's). Tested
+  on Mac OS 9.1: the application calls the library; the driver,
+  loaded as a fragment by a test program, answers every DoDriverIO
+  command as the C one does.
+- `rust_link(TARGET LIB NO_GLUE)` leaves out the Toolbox glue, for
+  code that uses only macos-sys's types and constants. Drivers need
+  it: the glue makes the fragment import InterfaceLib.
+- Not yet: Carbon.
 
 ## Needs
 

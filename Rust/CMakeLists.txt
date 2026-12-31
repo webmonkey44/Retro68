@@ -19,6 +19,9 @@ if(RETRO68_BUILD_RUST_SAMPLES AND CMAKE_SYSTEM_NAME MATCHES "^Retro68$|^RetroPPC
     # MPW tools, INITs and WDEFs are 68k code even on a PowerPC Mac.
     if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
         list(APPEND samples RustMPWTool RustSystemExtension RustWDEF)
+    else()
+        # CFM fragments: a shared library, a native driver.
+        list(APPEND samples RustSharedLibrary RustNDRV)
     endif()
     foreach(s ${samples})
         add_subdirectory(../Samples/${s} ${CMAKE_CURRENT_BINARY_DIR}/${s})

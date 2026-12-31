@@ -165,8 +165,11 @@ endfunction()
 # drops the parts of core and alloc that are not used.
 # FLAT: APP is a code resource (an INIT, WDEF...) linked with
 # -Wl,--mac-flat by its own CMakeLists; no segment option is added.
+# NO_GLUE: leave out macos-sys's Toolbox glue; for code that uses only
+# its types and constants. A PowerPC driver needs this: the glue would
+# make the fragment import InterfaceLib, which drivers cannot.
 function(rust_link app name)
-    cmake_parse_arguments(RL "FLAT" "" "" ${ARGN})
+    cmake_parse_arguments(RL "FLAT;NO_GLUE" "" "" ${ARGN})
     target_link_libraries(${app} ${name}_rust)
     if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
         # rustc's own LLVM emits the 68020 MULU.L/MULS.L for checked
@@ -192,6 +195,9 @@ function(rust_link app name)
     # the program does not use (68k apps are not built this way).
     # Multiverse.h's CFM part has old-style declarations ("f()"), which
     # Retro68's own build turns into errors.
+    if(RL_NO_GLUE)
+        return()
+    endif()
     set(glue ${RUST_RETRO68_DIR}/macos-sys/glue/toolbox.c)
     target_sources(${app} PRIVATE ${glue})
     set_source_files_properties(${glue} PROPERTIES
