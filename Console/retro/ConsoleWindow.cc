@@ -30,6 +30,21 @@
 #include <functional>
 #include <OSUtils.h>
 #include <Traps.h>
+#include <Menus.h>
+#include <Windows.h>
+#include <Devices.h>
+
+// Events the console does not handle itself -- menu bar clicks, Cmd-keys,
+// desk accessory windows -- go to this hook first. It returns nonzero if it
+// handled the event. A program with menus sets it to its menu handler.
+extern "C" int (*retro_console_event_hook)(EventRecord *event);
+int (*retro_console_event_hook)(EventRecord *event) = NULL;
+
+// Called on every pass of the input wait loop, so a program can do
+// background work (a network server, say) while the console waits for
+// a key. Keep it short: typing waits for it.
+extern "C" void (*retro_console_idle_hook)(void);
+void (*retro_console_idle_hook)(void) = NULL;
 
 using namespace std;
 using namespace retro;
@@ -109,10 +124,14 @@ char ConsoleWindow::WaitNextChar()
         #endif
         SystemTask();
         Idle();
+        if(retro_console_idle_hook)
+            retro_console_idle_hook();
         while(!getEvent(&event))
         {
             SystemTask();
             Idle();
+            if(retro_console_idle_hook)
+                retro_console_idle_hook();
         }
 
         switch(event.what)
@@ -142,8 +161,21 @@ char ConsoleWindow::WaitNextChar()
                 }
                 break;
             case mouseDown:
+                if(retro_console_event_hook && retro_console_event_hook(&event))
+                    break;
                 switch(FindWindow(event.where, &eventWin))
                 {
+#if !TARGET_API_MAC_CARBON
+                    case inSysWindow:
+                        SystemClick(&event, eventWin);
+                        break;
+#endif
+                    case inMenuBar:
+                        // No handler: track the menu so the bar does not
+                        // look dead, then do nothing with the choice.
+                        MenuSelect(event.where);
+                        HiliteMenu(0);
+                        break;
                     case inDrag:
                         DragWindow(eventWin, event.where, boundsPtr);
                         break;
@@ -160,6 +192,19 @@ char ConsoleWindow::WaitNextChar()
                                 exit(0);
                         }
                         break;
+                }
+                break;
+            case keyDown:
+            case autoKey:
+                // Cmd-keys are menu shortcuts, not typed characters.
+                if(event.modifiers & cmdKey)
+                {
+                    if(retro_console_event_hook && retro_console_event_hook(&event))
+                        ;
+                    else if((event.message & charCodeMask) == 'q' ||
+                            (event.message & charCodeMask) == 'Q')
+                        exit(0);
+                    event.what = nullEvent;     // do not return it as input
                 }
                 break;
         }
