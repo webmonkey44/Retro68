@@ -111,6 +111,14 @@ function(rust_link app name)
             target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
         endif()
         target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
+        # Toolbox glue for the macos-sys crate: one C function per trap.
+        # It includes only the free Multiverse.h, which every toolchain
+        # has, so it builds the same with either set of interfaces.
+        # --gc-sections drops the calls the program does not use.
+        set(glue ${RUST_RETRO68_DIR}/macos-sys/glue/toolbox.c)
+        target_sources(${app} PRIVATE ${glue})
+        set_source_files_properties(${glue} PROPERTIES
+            INCLUDE_DIRECTORIES ${RUST_TC_BIN}/../multiversal/CIncludes)
     else()
         target_link_options(${app} PRIVATE -Wl,--gc-sections)
     endif()

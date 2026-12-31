@@ -1,0 +1,467 @@
+#!/usr/bin/env python3
+"""gen.py -- make the macos-sys Rust bindings and their C glue.
+
+    gen.py MULTIVERSAL_DIR MULTIVERSE_H OUT_DIR
+
+MULTIVERSAL_DIR  Retro68's multiversal/ (the YAML API definitions)
+MULTIVERSE_H     the Multiverse.h that make-multiverse.rb wrote
+                 (toolchain/multiversal/CIncludes/Multiverse.h)
+OUT_DIR          gets src/generated.rs and glue/toolbox.c
+
+Types, constants and low-memory globals come from the YAML. The calls
+come from the trap prototypes in Multiverse.h, so every variant and
+dispatcher call the C headers have is here too.
+
+Each call goes through a small C function (glue/toolbox.c) built by
+Retro68's GCC: the trap itself, Pascal calling and register traps stay
+with the C headers. Only 32-bit values cross between Rust and the
+glue: integers as long, records by pointer, results in D0.
+"""
+import glob
+import os
+import re
+import sys
+
+import yaml
+
+PRIM = {
+    "int8_t": "i8", "uint8_t": "u8", "int16_t": "i16", "uint16_t": "u16",
+    "int32_t": "i32", "uint32_t": "u32", "int64_t": "i64", "uint64_t": "u64",
+    "char": "i8", "signed char": "i8", "unsigned char": "u8",
+    "short": "i16", "unsigned short": "u16",
+    "int": "i32", "unsigned": "u32", "unsigned int": "u32",
+    "long": "i32", "unsigned long": "u32",
+    "long long": "i64", "unsigned long long": "u64",
+    "bool": "u8", "size_t": "u32",
+}
+FLOAT = {"float", "double", "long double", "Float32", "Float64",
+         "double_t", "float_t"}
+WIDE = {"i64", "u64"}
+KEYWORDS = set("""as break const continue crate else enum extern false fn for
+if impl in let loop match mod move mut pub ref return self Self static struct
+super trait true type unsafe use where while async await dyn abstract become
+box do final macro override priv typeof unsized virtual yield try gen union
+""".split())
+
+
+def ident(n):
+    return n + "_" if n in KEYWORDS else n
+
+
+class Defs:
+    def __init__(self):
+        self.typedefs = {}      # name -> C type string
+        self.records = {}       # name -> dict(kind, members, size, align)
+        self.funptrs = set()
+        self.enums = []         # (name, value expr)
+        self.enum_types = set()
+        self.lowmem = []        # (name, address, type)
+        self.commons = {}
+
+    def load(self, d):
+        for f in sorted(glob.glob(os.path.join(d, "defs", "*.yaml"))):
+            for e in yaml.safe_load(open(f)) or []:
+                if str(e.get("only-for", "")).lower() == "executor":
+                    continue
+                if str(e.get("api", "")).lower() == "carbon":
+                    continue            # the classic form is the one we use
+                kind = [k for k in e if k not in ("only-for", "not-for", "api")][0]
+                v = e[kind]
+                if kind == "typedef":
+                    self.typedefs[v["name"]] = v["type"]
+                elif kind in ("struct", "union"):
+                    if v.get("name"):
+                        self.records[v["name"]] = dict(kind=kind, members=v.get("members"),
+                                                       size=v.get("size"), align=v.get("align"))
+                elif kind == "funptr":
+                    self.funptrs.add(v["name"])
+                elif kind == "enum":
+                    if v.get("name"):
+                        self.enum_types.add(v["name"])
+                    for x in v.get("values") or []:
+                        if "value" in x:
+                            self.enums.append((x["name"], x["value"]))
+                elif kind == "lowmem":
+                    self.lowmem.append((v["name"], v["address"], v["type"]))
+                elif kind == "common":
+                    self.commons[v["name"]] = v["members"]
+
+
+def parse_type(t):
+    """'const Rect*' -> (base 'Rect', const, ptrs 1, arrays [])"""
+    t = t.strip()
+    arrays = [int(x, 0) if re.match(r"^(0x)?[0-9a-fA-F]+$", x) else x
+              for x in re.findall(r"\[([^\]]*)\]", t)]
+    t = re.sub(r"\[[^\]]*\]", "", t).strip()
+    ptrs = t.count("*")
+    t = t.replace("*", " ")
+    words = t.split()
+    const = "const" in words
+    words = [w for w in words if w not in ("const", "volatile", "struct", "union", "enum")]
+    return " ".join(words), const, ptrs, arrays
+
+
+class Gen:
+    def __init__(self, defs):
+        self.d = defs
+        self.out = []
+        self.nested = []
+        self.ok_types = {}
+
+    # --- what a type name finally is ------------------------------------
+    def resolve(self, base, seen=()):
+        """-> ('prim', rust) | ('ptr',) | ('rec', name) | ('array',) |
+        ('float',) | ('void',) | None"""
+        if base == "void":
+            return ("void",)
+        if base in PRIM:
+            return ("prim", PRIM[base])
+        if base in FLOAT:
+            return ("float",)
+        if base in self.d.funptrs or base == "ProcPtr":
+            return ("ptr",)
+        if base in self.d.enum_types:
+            return ("prim", "i32")
+        if base in self.d.records:
+            return ("rec", base)
+        if base in self.d.typedefs and base not in seen:
+            b, c, p, a = parse_type(self.d.typedefs[base])
+            if p:
+                return ("ptr",)
+            if a:
+                return ("array",)
+            return self.resolve(b, seen + (base,))
+        return None
+
+    def known(self, base):
+        return base == "void" or self.resolve(base) is not None
+
+    def rust_type(self, t):
+        base, const, ptrs, arrays = parse_type(t)
+        if base == "void" and ptrs:
+            r = "c_void"
+        elif base in PRIM:
+            r = PRIM[base]
+        elif self.known(base):
+            r = base
+        else:
+            return None
+        if self.resolve(base) == ("float",) and not ptrs:
+            return None
+        for i in range(ptrs):
+            r = ("*const " if const and i == 0 else "*mut ") + r
+        for n in reversed(arrays):
+            if not isinstance(n, int):
+                return None
+            r = "[%s; %d]" % (r, n)
+        return r
+
+    # --- types ------------------------------------------------------------
+    def members(self, owner, ms):
+        res = []
+        for i, m in enumerate(ms or []):
+            if "common" in m:
+                res += self.members(owner, self.d.commons.get(m["common"], []))
+                continue
+            name = ident(m.get("name") or "u%d" % i)
+            for kind in ("union", "struct"):
+                if kind in m:
+                    sub = "%s_%s" % (owner, name.rstrip("_"))
+                    self.nested.append((sub, kind, m[kind]))
+                    res.append((name, sub))
+                    break
+            else:
+                rt = self.rust_type(m["type"])
+                if rt is None:
+                    return None
+                res.append((name, rt))
+        return res
+
+    def record(self, name, kind, ms, size, align):
+        fields = self.members(name, ms)
+        o = self.out
+        if fields is None or not ms:
+            n = size or 0
+            o.append("#[repr(C)]\n#[derive(Copy, Clone)]\npub struct %s { _opaque: [u8; %d] }\n" % (name, n))
+            return
+        # 68k records never align past 2 bytes (GCC's Mac layout); Rust
+        # aligns 64-bit fields to 4. "power" records are PowerPC ones.
+        rep = "C" if align == "power" else "C, packed(2)"
+        o.append("#[repr(%s)]\n#[derive(Copy, Clone)]\npub %s %s {" % (rep, kind, name))
+        for f, t in fields:
+            o.append("    pub %s: %s," % (f, t))
+        o.append("}")
+        if size and align != "power":
+            o.append("const _: () = assert!(core::mem::size_of::<%s>() == %d);" % (name, size))
+        o.append("")
+
+    def types(self):
+        o = self.out
+        o.append("// ---- types ----\n")
+        for name, t in sorted(self.d.typedefs.items()):
+            base, const, ptrs, arrays = parse_type(t)
+            if name in self.d.records or name in PRIM:
+                continue
+            if name == base and not ptrs and not arrays:
+                continue
+            if name in self.d.funptrs:
+                continue
+            rt = self.rust_type(t)
+            if rt is None:
+                rt = "c_void" if not ptrs else None
+                if rt is None:
+                    continue
+            if self.resolve(base) == ("float",) and not ptrs:
+                continue
+            o.append("pub type %s = %s;" % (name, rt))
+        for name in sorted(self.d.funptrs | {"ProcPtr"}):
+            if name not in self.d.typedefs:
+                o.append("pub type %s = *const c_void;  // a Pascal routine" % name)
+        for name in sorted(self.d.enum_types):
+            if name not in self.d.typedefs and name not in self.d.records:
+                o.append("pub type %s = i32;" % name)
+        o.append("")
+        for name, r in sorted(self.d.records.items()):
+            self.record(name, r["kind"], r["members"], r["size"], r["align"])
+        while self.nested:
+            name, kind, ms = self.nested.pop(0)
+            self.record(name, kind, ms, None, None)
+
+    # --- constants ----------------------------------------------------------
+    def consts(self, taken):
+        o = self.out
+        o.append("// ---- constants ----\n")
+        vals = {}
+        for name, v in self.d.enums:
+            s = str(v).strip()
+            m = re.match(r"""^["']*'(.{4})'["']*$""", s)
+            if m:
+                b = m.group(1).encode("latin-1")
+                if len(b) == 4:
+                    vals[name] = ("u32", int.from_bytes(b, "big"))
+                continue
+            expr = re.sub(r"\b(0x[0-9a-fA-F]+|\d+)[uUlL]+\b", r"\1", s)
+            if not re.match(r"^[\w\s<>|&+\-*()~x]+$", expr):
+                continue
+            try:
+                val = eval(expr, {"__builtins__": {}}, {k: x[1] for k, x in vals.items()})
+            except Exception:
+                continue
+            if isinstance(val, int):
+                vals[name] = ("i32", val)
+        for name, (t, val) in vals.items():
+            if name in taken:
+                continue
+            if t == "i32":
+                if not -2**31 <= val < 2**32:
+                    continue
+                if val >= 2**31:
+                    val -= 2**32
+            o.append("pub const %s: %s = %d;" % (name, t, val))
+        o.append("")
+
+    # --- low memory ---------------------------------------------------------
+    def lowmem(self, taken):
+        o = self.out
+        o.append("// ---- low-memory globals ----\n")
+        for name, addr, t in self.d.lowmem:
+            rt = self.rust_type(t)
+            if rt is None:
+                continue
+            a = addr if isinstance(addr, int) else int(str(addr), 0)
+            g, s = "LMGet" + name, "LMSet" + name
+            if g in taken or s in taken:
+                continue
+            if rt.startswith("["):
+                o.append("#[inline] pub fn LM%sAddr() -> *mut %s { 0x%X as *mut %s }" % (name, rt, a, rt))
+                continue
+            o.append("#[inline] pub unsafe fn %s() -> %s { core::ptr::read_volatile(0x%X as *const %s) }"
+                     % (g, rt, a, rt))
+            o.append("#[inline] pub unsafe fn %s(v: %s) { core::ptr::write_volatile(0x%X as *mut %s, v) }"
+                     % (s, rt, a, rt))
+        o.append("")
+
+
+PROTO = re.compile(r"^pascal\s+(.+?)\s*\b(\w+)\s*\((.*)\)\s*M68K_INLINE\((.*)\)\s*;\s*$")
+
+
+QUALIFIERS = {"", "const", "unsigned", "signed", "const unsigned", "volatile",
+              "struct", "const struct"}
+
+
+def parse_args(s):
+    s = s.strip()
+    if s in ("", "void"):
+        return []
+    res = []
+    for i, a in enumerate(s.split(",")):
+        a = a.strip()
+        m = re.match(r"^(.*?)(\w+)\s*((?:\[[^\]]*\])*)$", a)
+        rest = m.group(1).strip() if m else ""
+        if not m or a.endswith("*") or rest in QUALIFIERS:
+            res.append((a, "a%d" % i))      # no parameter name given
+        else:
+            res.append((rest + m.group(3), m.group(2)))
+    return res
+
+
+def calls(g, header):
+    """-> list of (name, ret, args, rust lines, c lines)"""
+    rust, glue, names, skipped = [], [], set(), []
+    for line in open(header, encoding="latin-1"):
+        m = PROTO.match(line)
+        if not m:
+            continue
+        ret, name, argstr = m.group(1), m.group(2), m.group(3)
+        if name in names or "..." in argstr or "(*" in argstr:
+            continue
+        args = parse_args(argstr)
+        if args is None:
+            skipped.append(name)
+            continue
+        r = make_call(g, name, ret.strip(), args)
+        if r is None:
+            skipped.append(name)
+            continue
+        names.add(name)
+        rust.append(r[0])
+        glue.append(r[1])
+    return names, rust, glue, skipped
+
+
+def classify(g, t):
+    base, const, ptrs, arrays = parse_type(t)
+    if ptrs or arrays:
+        rt = g.rust_type(t) if not arrays else None
+        if arrays:  # an array parameter is a pointer in C
+            el = g.rust_type(re.sub(r"\[[^\]]*\]", "", t, count=1))
+            if el is None:
+                return None
+            return ("ptr", "*mut " + el)
+        return None if rt is None else ("ptr", rt)
+    r = g.resolve(base)
+    if r is None or r == ("float",):
+        return None
+    if r == ("void",):
+        return ("void", "()")
+    if r[0] == "ptr":
+        return ("ptr", base)
+    if r[0] == "array":
+        b, c, p, a = parse_type(g.d.typedefs[base])
+        el = g.rust_type(b)
+        return None if el is None else ("ptr", "*mut " + el)
+    if r[0] == "prim":
+        if r[1] in WIDE:
+            return ("rec", base if base not in PRIM else r[1])
+        return ("int", base if base not in PRIM else r[1])
+    if r[0] == "rec":
+        return ("rec", base)
+    return None
+
+
+def make_call(g, name, ret, args):
+    rk = classify(g, ret)
+    if rk is None:
+        return None
+    cparams, ccall, rparams, rext, rcall = [], [], [], [], []
+    seen = set()
+    for i, (t, n) in enumerate(args):
+        k = classify(g, t)
+        if k is None or k[0] == "void":
+            return None
+        given = n
+        n = "a%d" % i
+        rn = n if re.match(r"^a\d+$", given) else ident(given)
+        if rn in seen or rn in ("mrt", "out"):
+            rn = n
+        elif rn in g.value_names:           # a constant or call of that name
+            rn += "_"
+        seen.add(rn)
+        if k[0] == "int":
+            cparams.append("long %s" % n)
+            ccall.append("(%s)%s" % (t, n))
+            rparams.append("%s: %s" % (rn, k[1]))
+            rext.append("%s: i32" % n)
+            rcall.append("%s as i32" % rn)
+        elif k[0] == "ptr":
+            ct = re.sub(r"\[[^\]]*\]", "*", t, count=1) if "[" in t else t
+            cparams.append("%s %s" % (ct, n))
+            ccall.append(n)
+            rparams.append("%s: %s" % (rn, k[1]))
+            rext.append("%s: %s" % (n, k[1]))
+            rcall.append(rn)
+        else:  # a record (or 64-bit value) by value: by pointer here
+            ct = t.replace("const ", "").strip()
+            cparams.append("const %s *%s" % (ct, n))
+            ccall.append("*%s" % n)
+            rparams.append("%s: %s" % (rn, k[1]))
+            rext.append("%s: *const %s" % (n, k[1]))
+            rcall.append("&%s" % rn)
+    call = "%s(%s)" % (name, ", ".join(ccall))
+    gname = "mrt_" + name
+    if rk[0] == "void":
+        cret, body, rret = "void", "    %s;" % call, ""
+        rbody = "mrt::%s(%s)" % (gname, ", ".join(rcall))
+        rextret = ""
+    elif rk[0] == "int":
+        cret, body = "long", "    return (long)%s;" % call
+        rret = " -> %s" % rk[1]
+        rextret = " -> i32"
+        rbody = "mrt::%s(%s) as %s" % (gname, ", ".join(rcall), rk[1])
+    elif rk[0] == "ptr":
+        cret, body = "long", "    return (long)%s;" % call
+        rret = " -> %s" % rk[1]
+        rextret = " -> i32"
+        rbody = "mrt::%s(%s) as u32 as usize as %s" % (gname, ", ".join(rcall), rk[1])
+    else:  # record result: through an out pointer
+        cparams.append("%s *out" % ret)
+        cret, body = "void", "    *out = %s;" % call
+        rret = " -> %s" % rk[1]
+        rextret = ""
+        rext.append("out: *mut %s" % rk[1])
+        rbody = ("let mut out = core::mem::MaybeUninit::<%s>::uninit(); "
+                 "mrt::%s(%s); out.assume_init()"
+                 % (rk[1], gname, ", ".join(rcall + ["out.as_mut_ptr()"])))
+    c = "%s %s(%s)\n{\n%s\n}\n" % (cret, gname, ", ".join(cparams) or "void", body)
+    ext = "    pub fn %s(%s)%s;" % (gname, ", ".join(rext), rextret)
+    r = ("#[inline] pub unsafe fn %s(%s)%s { %s }" % (name, ", ".join(rparams), rret, rbody), ext)
+    return r, c
+
+
+def main():
+    mv, header, outdir = sys.argv[1:4]
+    d = Defs()
+    d.load(mv)
+    g = Gen(d)
+    g.value_names = {n for n, v in d.enums} | {
+        m.group(2) for m in map(PROTO.match, open(header, encoding="latin-1")) if m}
+    names, rfns, glue, skipped = calls(g, header)
+    g.types()
+    g.consts(names)
+    g.lowmem(names)
+    os.makedirs(os.path.join(outdir, "src"), exist_ok=True)
+    os.makedirs(os.path.join(outdir, "glue"), exist_ok=True)
+    with open(os.path.join(outdir, "src", "generated.rs"), "w") as f:
+        f.write("// Generated by gen.py from Retro68's multiversal definitions. Do not edit.\n")
+        f.write("#![allow(non_snake_case, non_camel_case_types, non_upper_case_globals, dead_code)]\n")
+        f.write("#![allow(clippy::all)]\n")
+        f.write("use core::ffi::c_void;\n\n")
+        f.write("\n".join(g.out))
+        f.write("\n// ---- calls ----\n\n")
+        f.write("\n".join(x[0] for x in rfns))
+        f.write("\n\nmod mrt {\n    use super::*;\n    extern \"C\" {\n")
+        f.write("\n".join(x[1] for x in rfns))
+        f.write("\n    }\n}\n")
+    with open(os.path.join(outdir, "glue", "toolbox.c"), "w") as f:
+        f.write("/* Generated by gen.py from Multiverse.h. Do not edit.\n"
+                " * One C function per Toolbox call for the Rust bindings: the trap,\n"
+                " * Pascal calling and register traps stay with the C header. */\n")
+        f.write("#include \"Multiverse.h\"\n\n")
+        f.write("\n".join(glue))
+    print("calls %d, skipped %d" % (len(names), len(skipped)))
+    if os.environ.get("GEN_VERBOSE"):
+        print("skipped:", " ".join(skipped))
+
+
+if __name__ == "__main__":
+    main()

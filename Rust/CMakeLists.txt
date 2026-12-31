@@ -3,13 +3,14 @@
 # include(RustRetro68). Nothing here is built unless asked for.
 
 install(FILES cmake/RustRetro68.cmake DESTINATION cmake)
-install(DIRECTORY macos-rt DESTINATION rust PATTERN target EXCLUDE)
+install(DIRECTORY macos-rt macos-sys DESTINATION rust PATTERN target EXCLUDE)
 install(PROGRAMS hide-builtins.sh rust-llc.sh DESTINATION rust)
 install(DIRECTORY rt DESTINATION rust)
 
 option(RETRO68_BUILD_RUST_SAMPLES
-    "Build Samples/HelloRust (needs a nightly Rust with rust-src)" OFF)
+    "Build Samples/HelloRust and RustWindow (needs a nightly Rust with rust-src)" OFF)
 if(RETRO68_BUILD_RUST_SAMPLES AND CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
     list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
     add_subdirectory(../Samples/HelloRust ${CMAKE_CURRENT_BINARY_DIR}/HelloRust)
+    add_subdirectory(../Samples/RustWindow ${CMAKE_CURRENT_BINARY_DIR}/RustWindow)
 endif()

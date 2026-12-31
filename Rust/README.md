@@ -32,6 +32,11 @@ Status (2026-12-31): 68k only, and not working yet.
   String, format!) passes on the 68000, 68020 and 68040.
 - Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
   Note qemu's m68000 model accepts some 68020-only code.
+- Toolbox bindings: macos-sys (generated from the free multiversal
+  definitions; all 1369 trap calls, types, constants, low-memory
+  globals). Works with either set of interfaces. Samples/RustWindow, a
+  window with QuickDraw drawing and an event loop, runs on Mac OS 9's
+  68k emulator. See macos-sys/README.md.
 - PowerPC is not started. The plan: a target JSON for 32-bit XCOFF
   (llvm-target powerpc-ibm-aix, which is the PowerOpen ABI Mac OS
   uses), linked with Retro68's PowerPC ld and MakePEF.
