@@ -462,7 +462,13 @@ void mkpef(const std::string& inFn, const std::string& outFn)
     textSectionHeader.totalLength = textSize;
     textSectionHeader.unpackedLength = textSize;
     textSectionHeader.containerLength = textSize;
-    textSectionHeader.containerOffset = sizeof(PEFContainerHeader) + 3*sizeof(PEFSectionHeader);
+    // The code section starts on a 4 KB page in the file. With virtual memory on,
+    // the Code Fragment Manager file-maps code only when it is page-aligned; otherwise
+    // it copies all of it into the application heap, which the SIZE resource
+    // does not allow for.
+    const int headerSize = sizeof(PEFContainerHeader) + 3*sizeof(PEFSectionHeader);
+    const int textOffset = (headerSize + 4095) & ~4095;
+    textSectionHeader.containerOffset = textOffset;
     textSectionHeader.sectionKind = kPEFCodeSection;
     textSectionHeader.shareKind = kPEFGlobalShare;
     textSectionHeader.alignment = 2;
@@ -473,7 +479,7 @@ void mkpef(const std::string& inFn, const std::string& outFn)
     dataSectionHeader.totalLength = dataSize + get(xcoffSections[".bss"].s_size);
     dataSectionHeader.unpackedLength = dataSize;
     dataSectionHeader.containerLength = dataSize;
-    dataSectionHeader.containerOffset = sizeof(PEFContainerHeader) + 3*sizeof(PEFSectionHeader) + textSize;
+    dataSectionHeader.containerOffset = textOffset + textSize;
     dataSectionHeader.sectionKind = kPEFUnpackedDataSection;
     dataSectionHeader.shareKind = kPEFProcessShare;
     dataSectionHeader.alignment = 2;
@@ -513,8 +519,7 @@ void mkpef(const std::string& inFn, const std::string& outFn)
     loaderSectionHeader.totalLength = 0;
     loaderSectionHeader.unpackedLength = 0;
     loaderSectionHeader.containerLength = loaderInfoHeader.exportHashOffset + exports.size();
-    loaderSectionHeader.containerOffset = sizeof(PEFContainerHeader) + 3*sizeof(PEFSectionHeader)
-                                            + textSize + dataSize;
+    loaderSectionHeader.containerOffset = textOffset + textSize + dataSize;
     loaderSectionHeader.sectionKind = kPEFLoaderSection;
     loaderSectionHeader.shareKind = kPEFGlobalShare;
     loaderSectionHeader.alignment = 2;
@@ -533,6 +538,8 @@ void mkpef(const std::string& inFn, const std::string& outFn)
     out.write((char*)&loaderSectionHeader, sizeof(loaderSectionHeader));
     if(verboseFlag)
         std::cerr << "done.\nCopying text and data..." << std::flush;
+    for(int i = headerSize; i < textOffset; i++)
+        out.put(0);
     {
         char *buf = new char[textSize];
         
