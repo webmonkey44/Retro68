@@ -34,7 +34,9 @@ Status (2026-12-31): 68k only, and not working yet.
   Note qemu's m68000 model accepts some 68020-only code.
 - Toolbox bindings: macos-sys (generated from the free multiversal
   definitions; all 1369 trap calls, types, constants, low-memory
-  globals, Pascal callbacks). Works with either set of interfaces. Samples/RustWindow, a
+  globals, Pascal callbacks). Works with either set of interfaces;
+  with Apple's, the build also generates the calls only Apple's
+  headers have (build tree only, never committed). Samples/RustWindow, a
   window with QuickDraw drawing, an event loop and a QuickDraw
   bottleneck written in Rust, runs on Mac OS 9's
   68k emulator. See macos-sys/README.md.

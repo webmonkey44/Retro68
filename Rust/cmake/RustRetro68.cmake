@@ -64,6 +64,52 @@ if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
     endif()
 endif()
 
+# Apple's Universal Interfaces have many calls the free definitions do
+# not (Appearance, Navigation, QuickTime...). When the toolchain has
+# those headers, gen_apple.py makes macos-sys bindings for them in the
+# build tree; they are never written to the source tree.
+option(RUST_MACOS_SYS_APPLE "macos-sys: add the calls only Apple's interfaces have" ON)
+set(RUST_EXTRA_ENV)
+set(RUST_APPLE_INC ${RUST_TC_BIN}/../universal/CIncludes)
+if(CMAKE_SYSTEM_NAME MATCHES Retro68 AND RUST_MACOS_SYS_APPLE
+        AND EXISTS ${RUST_APPLE_INC}/ConditionalMacros.h)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    set(gen ${RUST_RETRO68_DIR}/macos-sys/gen_apple.py)
+    if(EXISTS ${RUST_RETRO68_DIR}/../multiversal/defs)
+        set(mv ${RUST_RETRO68_DIR}/../multiversal)     # source tree
+    else()
+        set(mv ${RUST_RETRO68_DIR}/multiversal)        # installed
+    endif()
+    set(out ${CMAKE_BINARY_DIR}/macos-sys-apple)
+    if(Python3_FOUND)
+        execute_process(COMMAND ${Python3_EXECUTABLE} -c "import yaml"
+            RESULT_VARIABLE noyaml OUTPUT_QUIET ERROR_QUIET)
+    endif()
+    if(NOT Python3_FOUND OR noyaml)
+        message(WARNING "RustRetro68: Python 3 with PyYAML is needed for the"
+            " Apple-only macos-sys calls; building without them.")
+    else()
+        if(NOT EXISTS ${out}/apple.rs OR ${gen} IS_NEWER_THAN ${out}/apple.rs
+                OR ${RUST_RETRO68_DIR}/macos-sys/src/generated.rs IS_NEWER_THAN ${out}/apple.rs)
+            message(STATUS "RustRetro68: macos-sys calls from Apple's interfaces...")
+            execute_process(COMMAND ${Python3_EXECUTABLE} ${gen} ${mv}
+                    ${RUST_TC_BIN}/../multiversal/CIncludes/Multiverse.h
+                    ${RUST_APPLE_INC} ${CMAKE_C_COMPILER} ${out}
+                RESULT_VARIABLE rc)
+            if(rc)
+                file(REMOVE ${out}/apple.rs)
+                message(WARNING "RustRetro68: gen_apple.py failed; building without"
+                    " the Apple-only macos-sys calls.")
+            endif()
+        endif()
+        if(EXISTS ${out}/apple.rs)
+            string(APPEND RUST_FLAGS " --cfg macos_sys_apple")
+            set(RUST_EXTRA_ENV MACOS_SYS_APPLE_RS=${out}/apple.rs)
+            set(RUST_APPLE_GLUE ${out}/apple_glue.c)
+        endif()
+    endif()
+endif()
+
 function(rust_staticlib name dir)
     set(tdir ${CMAKE_CURRENT_BINARY_DIR}/cargo)
     set(raw ${tdir}/${RUST_TARGET_NAME}/release/lib${name}.a)
@@ -80,6 +126,7 @@ function(rust_staticlib name dir)
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${tdir}
             "RUSTFLAGS=${RUST_FLAGS}"
+            ${RUST_EXTRA_ENV}
             cargo +nightly build --release
                 --target ${RUST_TARGET}
                 -Zbuild-std=core,alloc
@@ -117,8 +164,17 @@ function(rust_link app name)
         # --gc-sections drops the calls the program does not use.
         set(glue ${RUST_RETRO68_DIR}/macos-sys/glue/toolbox.c)
         target_sources(${app} PRIVATE ${glue})
+        # One section per function, so --gc-sections can drop the calls
+        # the program does not use (68k apps are not built this way).
         set_source_files_properties(${glue} PROPERTIES
-            INCLUDE_DIRECTORIES ${RUST_TC_BIN}/../multiversal/CIncludes)
+            INCLUDE_DIRECTORIES ${RUST_TC_BIN}/../multiversal/CIncludes
+            COMPILE_OPTIONS "-ffunction-sections;-fdata-sections")
+        if(RUST_APPLE_GLUE)
+            target_sources(${app} PRIVATE ${RUST_APPLE_GLUE})
+            set_source_files_properties(${RUST_APPLE_GLUE} PROPERTIES
+                INCLUDE_DIRECTORIES ${RUST_APPLE_INC}
+                COMPILE_OPTIONS "-w;-ffunction-sections;-fdata-sections")
+        endif()
     else()
         target_link_options(${app} PRIVATE -Wl,--gc-sections)
     endif()

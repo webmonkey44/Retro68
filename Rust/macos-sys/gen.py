@@ -142,11 +142,15 @@ class Gen:
             r = "c_void"
         elif base in PRIM:
             r = PRIM[base]
+        elif base in ("float", "Float32"):
+            r = "f32"
+        elif base in ("double", "Float64", "double_t"):
+            r = "f64"
         elif self.known(base):
             r = base
         else:
             return None
-        if self.resolve(base) == ("float",) and not ptrs:
+        if self.resolve(base) == ("float",) and not ptrs and r not in ("f32", "f64"):
             return None
         for i in range(ptrs):
             r = ("*const " if const and i == 0 else "*mut ") + r
@@ -305,14 +309,21 @@ def parse_args(s):
     return res
 
 
-def calls(g, header):
-    """-> list of (name, ret, args, rust lines, c lines)"""
-    rust, glue, names, skipped = [], [], set(), []
+def header_protos(header):
     for line in open(header, encoding="latin-1"):
         m = PROTO.match(line)
-        if not m:
-            continue
-        ret, name, argstr = m.group(1), m.group(2), m.group(3)
+        if m:
+            yield m.group(1), m.group(2), m.group(3)
+
+
+def calls(g, header):
+    return calls_from(g, header_protos(header))
+
+
+def calls_from(g, protos):
+    """protos: (return type, name, argument text) -> names, rust, glue, skipped"""
+    rust, glue, names, skipped = [], [], set(), []
+    for ret, name, argstr in protos:
         if name in names or "..." in argstr or "(*" in argstr:
             continue
         args = parse_args(argstr)
@@ -438,12 +449,17 @@ def callbacks(g, header):
     calls a C-convention function in a slot; the Rust setter fills the
     slot and returns the trampoline, which is what the Toolbox gets.
     One function per type at a time."""
+    def protos():
+        for line in open(header, encoding="latin-1"):
+            m = CBTYPE.match(line.strip())
+            if m:
+                yield m.group(1).strip(), m.group(2), m.group(3)
+    return callbacks_from(g, protos())
+
+
+def callbacks_from(g, protos):
     rust, ext, glue, done = [], [], [], set()
-    for line in open(header, encoding="latin-1"):
-        m = CBTYPE.match(line.strip())
-        if not m:
-            continue
-        ret, name, argstr = m.group(1).strip(), m.group(2), m.group(3)
+    for ret, name, argstr in protos:
         if name in done or "..." in argstr:
             continue
         args = parse_args(argstr)

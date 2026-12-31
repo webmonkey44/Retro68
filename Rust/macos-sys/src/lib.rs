@@ -22,6 +22,20 @@
 mod generated;
 pub use generated::*;
 
+// What only Apple's Universal Interfaces have: generated at build time
+// by gen_apple.py when the toolchain has those headers (RustRetro68.cmake
+// sets the cfg and MACOS_SYS_APPLE_RS). Never part of the source tree.
+#[cfg(macos_sys_apple)]
+#[allow(non_snake_case, non_camel_case_types, non_upper_case_globals, dead_code,
+        unused_imports, clippy::all)]
+mod apple {
+    use crate::generated::*;
+    use core::ffi::c_void;
+    include!(env!("MACOS_SYS_APPLE_RS"));
+}
+#[cfg(macos_sys_apple)]
+pub use apple::*;
+
 /// A Pascal string from a byte string literal: `pstr!(b"Hello")`.
 #[macro_export]
 macro_rules! pstr {

@@ -7,3 +7,6 @@ license = "MIT"
 
 [lib]
 path = "src/lib.rs"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(macos_sys_apple)'] }

@@ -26,6 +26,22 @@ the same whether the toolchain uses the free or Apple's interfaces.
 Only 32-bit values cross: integers as long, records by pointer, results
 in D0. --gc-sections drops the calls a program does not use.
 
+Apple's interfaces: when the toolchain has them
+(toolchain/universal/CIncludes, from build-toolchain.bash with Apple's
+headers), RustRetro68.cmake also runs `gen_apple.py` at configure time.
+It adds what only Apple's headers have (Appearance, Open Transport,
+Navigation Services... about 3300 calls) to the same `macos_sys`
+names. The output (apple.rs, apple_glue.c) goes to the build tree only;
+it is derived from Apple's headers, so never commit or ship it.
+Record sizes come from GCC (sizeof), so each Rust record is checked
+against the C layout; a record that does not match becomes opaque.
+Turn it off with -DRUST_MACOS_SYS_APPLE=OFF. Needs Python 3 with
+PyYAML. Without Apple's headers you get the free set only.
+
+Code size: Retro68 builds 68k applications without
+-ffunction-sections, so `rust_link` compiles the glue files with it.
+Unused calls are then dropped; Samples/RustWindow is 6.6 KB.
+
 Limits:
 
 - Callbacks: for each of the 50 Pascal callback types (filters, action
@@ -37,6 +53,8 @@ Limits:
 - Floating point (SANE) calls are left out.
 - 68k only. PowerPC needs CFM calls into InterfaceLib instead.
 - Calls that are not traps (library routines) are not covered yet.
+- Calls whose types differ between the free and Apple sets (11
+  types, 18 calls) are skipped in the Apple part.
 
 Needs Retro68's patched llc (build-toolchain.bash --rust): rustc's own
 LLVM keeps values in D2 across calls and the glue, like all GCC code,

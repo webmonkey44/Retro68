@@ -6,6 +6,9 @@ install(FILES cmake/RustRetro68.cmake DESTINATION cmake)
 install(DIRECTORY macos-rt macos-sys DESTINATION rust PATTERN target EXCLUDE)
 install(PROGRAMS hide-builtins.sh rust-llc.sh DESTINATION rust)
 install(DIRECTORY rt DESTINATION rust)
+# the free definitions, for gen_apple.py at build time (MIT, see COPYING)
+install(DIRECTORY ../multiversal/defs DESTINATION rust/multiversal)
+install(FILES ../multiversal/COPYING DESTINATION rust/multiversal)
 
 option(RETRO68_BUILD_RUST_SAMPLES
     "Build Samples/HelloRust and RustWindow (needs a nightly Rust with rust-src)" OFF)
