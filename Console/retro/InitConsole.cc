@@ -50,10 +50,17 @@ void retro::InitConsole()
     Console::currentInstance = (Console*) -1;
 
 #if !TARGET_API_MAC_CARBON
-    InitGraf(&qd.thePort);
-    InitFonts();
-    InitWindows();
-    InitMenus();
+    // Skip the Toolbox init if the program has done it already (qd.thePort
+    // is zero until InitGraf). Calling InitWindows or InitMenus a second
+    // time is not supported; the second InitMenus throws away the
+    // program's menu bar.
+    if(qd.thePort == NULL)
+    {
+        InitGraf(&qd.thePort);
+        InitFonts();
+        InitWindows();
+        InitMenus();
+    }
 
     Rect r = qd.screenBits.bounds;
 #else
