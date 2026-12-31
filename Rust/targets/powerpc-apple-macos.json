@@ -1,0 +1,21 @@
+{
+  "arch": "powerpc",
+  "archive-format": "aix_big",
+  "binary-format": "xcoff",
+  "code-model": "small",
+  "cpu": "ppc",
+  "data-layout": "E-m:a-p:32:32-Fi32-i64:64-n32-f64:32:64",
+  "is-like-aix": true,
+  "llvm-target": "powerpc-ibm-aix",
+  "max-atomic-width": 32,
+  "metadata": {
+    "description": "Classic Mac OS on PowerPC (CFM): 32-bit XCOFF for Retro68's ld and MakePEF"
+  },
+  "os": "none",
+  "panic-strategy": "abort",
+  "relocation-model": "pic",
+  "target-c-int-width": 32,
+  "target-endian": "big",
+  "target-pointer-width": 32,
+  "vendor": "retro68"
+}

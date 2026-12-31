@@ -516,13 +516,24 @@ def callbacks_from(g, protos):
             sret, body, rret = "void", "    %s;" % call, ""
         else:
             sret, body, rret = "long", "    return (%s)%s;" % (ret, call), " -> i32"
+        # On PowerPC (CFM) the Toolbox wants a routine descriptor, not a
+        # bare code pointer: it would run that as 68k code. New<X>UPP
+        # makes one; it is made once and kept.
+        base = name[:-len("ProcPtr")] if name.endswith("ProcPtr") else name
         glue.append("static %s (*mrt_cb_%s)(%s);\n"
                     "static pascal %s mrt_tramp_%s(%s)\n{\n%s\n}\n"
                     "long mrt_cbset_%s(%s (*f)(%s))\n{\n    mrt_cb_%s = f;\n"
-                    "    return (long)mrt_tramp_%s;\n}\n"
+                    "#if TARGET_RT_MAC_CFM && defined(New%sUPP)\n"
+                    "    static void *upp;\n"
+                    "    if (!upp) upp = (void *)New%sUPP(mrt_tramp_%s);\n"
+                    "    return (long)upp;\n"
+                    "#else\n"
+                    "    return (long)mrt_tramp_%s;\n"
+                    "#endif\n}\n"
                     % (sret, name, ", ".join(slotpar) or "void",
                        ret, name, ", ".join(cpar) or "void", body,
-                       name, sret, ", ".join(slotpar) or "void", name, name))
+                       name, sret, ", ".join(slotpar) or "void", name,
+                       base, base, name, name))
         fn = "%sFn" % name
         if not g.known(name):
             rust.append("pub type %s = ProcPtr;  // a Pascal routine" % name)

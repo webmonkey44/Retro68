@@ -5,7 +5,7 @@
 #   rust_staticlib(NAME CRATE_DIR)   ->  library target NAME_rust
 #   rust_link(APP NAME)
 #
-# Experimental, 68k only so far: see Rust/README.md.
+# Experimental, 68k and PowerPC (not Carbon yet): see Rust/README.md.
 # cargo runs every build (it is quick when nothing changed). core and
 # alloc are built from source for the Mac target (-Zbuild-std), so a
 # nightly toolchain with rust-src is needed.
@@ -18,8 +18,15 @@ else()
     set(RUST_RETRO68_DIR ${CMAKE_CURRENT_LIST_DIR}/../rust)
 endif()
 
-if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
-    message(FATAL_ERROR "RustRetro68: PowerPC is not supported yet (68k only)")
+if(CMAKE_SYSTEM_NAME MATCHES "RetroCarbon")
+    message(FATAL_ERROR "RustRetro68: Carbon is not supported yet (68k and PowerPC only)")
+elseif(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+    # 32-bit XCOFF with the AIX (PowerOpen) calling convention, which is
+    # what Mac OS uses; Retro68's ld links it and MakePEF makes the PEF.
+    # rustc's LLVM does this well; no llc of our own is needed.
+    set(RUST_TARGET ${RUST_RETRO68_DIR}/targets/powerpc-apple-macos.json)
+    set(RUST_TARGET_NAME powerpc-apple-macos)
+    set(RUST_FLAGS "")
 elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
     set(RUST_TARGET m68k-unknown-none-elf)
     set(RUST_TARGET_NAME m68k-unknown-none-elf)
@@ -49,8 +56,8 @@ execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
 # rust-llc.sh makes the machine code. Without it rustc's own LLVM is
 # used, which miscompiles (wrong stack addresses, flags, 68020 code on a
 # 68000); that path is only kept for trying things out.
-find_program(RUST_LLC m68k-apple-macos-llc HINTS ${RUST_TC_BIN} NO_DEFAULT_PATH)
 if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
+    find_program(RUST_LLC m68k-apple-macos-llc HINTS ${RUST_TC_BIN} NO_DEFAULT_PATH)
     if(RUST_LLC)
         set(RUST_LLC_FLAGS -O2 -mcpu=M68000 -mattr=+reserve-a5
             -relocation-model=static -code-model=large
@@ -122,6 +129,16 @@ function(rust_staticlib name dir)
             ${RUST_LLC} ${RUST_TC_PREFIX}ar ${raw} ${tdir} ${mid}
             ${RUST_LLC_FLAGS})
     endif()
+    # 68k: compiler_builtins' copies of C library symbols are made
+    # local, so newlib's win. PowerPC: not needed (no clashes), and
+    # objcopy breaks XCOFF archives; the archive is used as it is.
+    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+        set(hide_step ${CMAKE_COMMAND} -E copy ${mid} ${lib})
+    else()
+        set(hide_step ${RUST_RETRO68_DIR}/hide-builtins.sh
+            ${RUST_TC_PREFIX} ${mid} ${lib}
+            ${RUST_LIBC} ${RUST_LIBGCC} ${RUST_LIBRETRO})
+    endif()
     add_custom_target(${name}_cargo ALL
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${tdir}
@@ -132,9 +149,7 @@ function(rust_staticlib name dir)
                 -Zbuild-std=core,alloc
                 -Zjson-target-spec
         ${llc_step}
-        COMMAND ${RUST_RETRO68_DIR}/hide-builtins.sh
-            ${RUST_TC_PREFIX} ${mid} ${lib}
-            ${RUST_LIBC} ${RUST_LIBGCC} ${RUST_LIBRETRO}
+        COMMAND ${hide_step}
         WORKING_DIRECTORY ${dir}
         BYPRODUCTS ${lib}
         USES_TERMINAL)
@@ -153,7 +168,7 @@ endfunction()
 function(rust_link app name)
     cmake_parse_arguments(RL "FLAT" "" "" ${ARGN})
     target_link_libraries(${app} ${name}_rust)
-    if(CMAKE_SYSTEM_NAME MATCHES Retro68)
+    if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
         # rustc's own LLVM emits the 68020 MULU.L/MULS.L for checked
         # multiplies even for a 68000; this runs them there. Retro68's
         # llc does not emit them.
@@ -165,24 +180,27 @@ function(rust_link app name)
         else()
             target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
         endif()
-        # Toolbox glue for the macos-sys crate: one C function per trap.
-        # It includes only the free Multiverse.h, which every toolchain
-        # has, so it builds the same with either set of interfaces.
-        # --gc-sections drops the calls the program does not use.
-        set(glue ${RUST_RETRO68_DIR}/macos-sys/glue/toolbox.c)
-        target_sources(${app} PRIVATE ${glue})
-        # One section per function, so --gc-sections can drop the calls
-        # the program does not use (68k apps are not built this way).
-        set_source_files_properties(${glue} PROPERTIES
-            INCLUDE_DIRECTORIES ${RUST_TC_BIN}/../multiversal/CIncludes
-            COMPILE_OPTIONS "-ffunction-sections;-fdata-sections")
-        if(RUST_APPLE_GLUE)
-            target_sources(${app} PRIVATE ${RUST_APPLE_GLUE})
-            set_source_files_properties(${RUST_APPLE_GLUE} PROPERTIES
-                INCLUDE_DIRECTORIES ${RUST_APPLE_INC}
-                COMPILE_OPTIONS "-w;-ffunction-sections;-fdata-sections")
-        endif()
-    else()
-        target_link_options(${app} PRIVATE -Wl,--gc-sections)
+    endif()
+    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+        target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/ppc-aix-names.c)
+    endif()
+    # Toolbox glue for the macos-sys crate: one C function per call.
+    # It includes only the free Multiverse.h, which every toolchain
+    # has, so it builds the same with either set of interfaces. On
+    # PowerPC the same file calls InterfaceLib.
+    # One section per function, so --gc-sections can drop the calls
+    # the program does not use (68k apps are not built this way).
+    # Multiverse.h's CFM part has old-style declarations ("f()"), which
+    # Retro68's own build turns into errors.
+    set(glue ${RUST_RETRO68_DIR}/macos-sys/glue/toolbox.c)
+    target_sources(${app} PRIVATE ${glue})
+    set_source_files_properties(${glue} PROPERTIES
+        INCLUDE_DIRECTORIES ${RUST_TC_BIN}/../multiversal/CIncludes
+        COMPILE_OPTIONS "-ffunction-sections;-fdata-sections;-Wno-strict-prototypes")
+    if(RUST_APPLE_GLUE)
+        target_sources(${app} PRIVATE ${RUST_APPLE_GLUE})
+        set_source_files_properties(${RUST_APPLE_GLUE} PROPERTIES
+            INCLUDE_DIRECTORIES ${RUST_APPLE_INC}
+            COMPILE_OPTIONS "-w;-ffunction-sections;-fdata-sections")
     endif()
 endfunction()

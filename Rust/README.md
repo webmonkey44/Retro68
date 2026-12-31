@@ -1,11 +1,15 @@
 # Rust for Retro68 (experimental)
 
 Write the program, or parts of it, in Rust; build and link it with
-Retro68's own tools. Rust compiles to a static library with LLVM's
-M68k backend. Retro68's ld, Elf2Mac and Rez make the application, and
-the C side (main, libc, RetroConsole, the Toolbox) stays as it is.
+Retro68's own tools. Rust compiles to a static library: with LLVM's
+M68k backend for 68k, and as 32-bit XCOFF for PowerPC. Retro68's ld,
+Elf2Mac or MakePEF, and Rez make the application, and the C side
+(main, libc, RetroConsole, the Toolbox) stays as it is.
 
-Status (2026-12-31): 68k only, and not working yet.
+Status (2027-01-01): experimental. 68k and PowerPC work; Carbon not
+yet.
+
+68k:
 
 - With the patched llc the sample runs to the end on the 68k emulator
   of Mac OS 9 (2026-12-31): heap, format!, output, Toolbox calls.
@@ -52,9 +56,31 @@ Status (2026-12-31): 68k only, and not working yet.
   - RustRaytracer is about 20% slower than the C one (1367 against
     1721 pixels a second): its sqrt is Newton steps with software
     divisions.
-- PowerPC is not started. The plan: a target JSON for 32-bit XCOFF
-  (llvm-target powerpc-ibm-aix, which is the PowerOpen ABI Mac OS
-  uses), linked with Retro68's PowerPC ld and MakePEF.
+PowerPC (2027-01-01):
+
+- Target targets/powerpc-apple-macos.json: llvm-target powerpc-ibm-aix,
+  32-bit XCOFF, AIX big archives. AIX's calling convention is the
+  PowerOpen one Mac OS uses, so Retro68's ld and MakePEF take the
+  objects as they are. rustc's own LLVM is used; no patches needed.
+- Built with the same cmake calls: rust_staticlib and rust_link pick
+  the target from the toolchain file (retroppc.toolchain.cmake).
+- LLVM calls memmove and bzero by their AIX names (___memmove,
+  ___bzero); rt/ppc-aix-names.c forwards them to newlib.
+- Structs by value: rustc passes every struct argument by pointer on
+  32-bit PowerPC (the SysV rule), but Mac OS passes small ones in
+  registers. Returning structs agrees. macos-sys passes records to its
+  C glue by pointer, so it is not affected; in your own extern "C"
+  calls, pass a 4-byte struct as u32 and an 8-byte one as u64
+  (big-endian: first field in the high bits).
+- macos-sys: the same glue file, compiled for PowerPC, calls
+  InterfaceLib. Callbacks get a routine descriptor (New<X>UPP), as the
+  PowerPC Toolbox needs.
+- Samples, tested on Mac OS 9.1 (qemu, PowerPC): HelloRust,
+  RustWindow, RustDialog (user item callback), RustLauncher and
+  RustRaytracer. RustRaytracer: 107329 pixels a second, C 122019
+  (12% slower, the sqrt again). RustMPWTool, RustSystemExtension and
+  RustWDEF stay 68k: those are 68k code on a PowerPC Mac too.
+- Not yet: Carbon, PowerPC shared libraries (NDRV, SharedLibrary).
 
 ## Needs
 

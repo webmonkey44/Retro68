@@ -10,7 +10,7 @@ sense upstream are kept on their own branches, to be offered there later.
 The aim is one complete package for writing classic Mac software:
 
 - Retro68 itself (GCC, binutils, the libraries and tools below).
-- Rust for 68K Macs, experimental: Rust/, Samples/HelloRust and Samples/Rust*
+- Rust for 68K and PowerPC Macs, experimental: Rust/, Samples/HelloRust and Samples/Rust*
   (Rust/README.md).
 - LLVM 23.1.7 sources (llvm-project/), with our m68k fixes as separate
   patches (Rust/llvm-patches/, LLVM-PATCHES.md). LLVM's m68k backend is
@@ -47,7 +47,7 @@ To get the latest changes, use
     git submodule update
 
 
-Rust (optional, 68K, experimental): install the nightly toolchain with
+Rust (optional, 68K and PowerPC, experimental): install the nightly toolchain with
 rust-src and add `--rust` to build-toolchain.bash, which also builds the
 m68k llc with our LLVM fixes (LLVM-PATCHES.md). See Rust/README.md.
 

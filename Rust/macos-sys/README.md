@@ -53,11 +53,14 @@ Limits:
   integers arrive as i32, records by pointer. One function per type at
   a time. Register-based and interrupt-time callbacks are not covered.
 - Floating point (SANE) calls are left out.
-- 68k only. PowerPC needs CFM calls into InterfaceLib instead.
+- 68k and PowerPC. On PowerPC the same glue calls InterfaceLib, and
+  XProcPtr_from returns a routine descriptor (New<X>UPP, made once).
+  Calls that exist only as 68k traps fail to link there if used.
+  The Apple-only part is 68k only for now.
 - Calls whose types differ between the free and Apple sets (11
   types, 18 calls) are skipped in the Apple part.
 
-Needs Retro68's patched llc (build-toolchain.bash --rust): rustc's own
+On 68k it needs Retro68's patched llc (build-toolchain.bash --rust): rustc's own
 LLVM keeps values in D2 across calls and the glue, like all GCC code,
 changes D2.
 
