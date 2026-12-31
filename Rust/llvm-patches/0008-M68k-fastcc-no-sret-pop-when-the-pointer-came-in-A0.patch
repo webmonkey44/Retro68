@@ -1,0 +1,99 @@
+From 6f4a68a692510183b7e35936c32b383d14c568b3 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 04:22:23 +0800
+Subject: [PATCH 8/8] [M68k] fastcc: no sret pop when the pointer came in A0
+
+Caller and callee decided from the sret flag alone that the hidden
+struct pointer was pushed, so the callee popped 4 bytes on return and
+the caller pushed them back. fastcc passes the pointer in A0. The
+callee's "pop" copied its return address over the caller's word at
+(%sp), which held a saved register in the case found (a BTreeMap walk
+in Rust at opt-level z crashed in memcpy).
+
+Only pop when the pointer was assigned a stack slot.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kISelLowering.cpp   | 12 +++++--
+ llvm/test/CodeGen/M68k/CConv/fastcc-sret.ll | 39 +++++++++++++++++++++
+ 2 files changed, 49 insertions(+), 2 deletions(-)
+ create mode 100644 llvm/test/CodeGen/M68k/CConv/fastcc-sret.ll
+
+diff --git a/llvm/lib/Target/M68k/M68kISelLowering.cpp b/llvm/lib/Target/M68k/M68kISelLowering.cpp
+index 500e6e496..c0a3bfa40 100644
+--- a/llvm/lib/Target/M68k/M68kISelLowering.cpp
++++ b/llvm/lib/Target/M68k/M68kISelLowering.cpp
+@@ -589,6 +589,11 @@ SDValue M68kTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
+                      *DAG.getContext());
+   CCInfo.AnalyzeCallOperands(Outs, CC_M68k);
+ 
++  // The callee pops the hidden struct pointer only if it was pushed:
++  // fastcc passes it in A0.
++  if (SR == StackStructReturn && !ArgLocs[0].isMemLoc())
++    SR = RegStructReturn;
++
+   // Get a count of how many bytes are to be pushed on the stack.
+   unsigned NumBytes = CCInfo.getAlignedCallFrameSize();
+   if (IsSibcall) {
+@@ -1054,8 +1059,11 @@ SDValue M68kTargetLowering::LowerFormalArguments(
+     MMFI->setBytesToPopOnReturn(StackSize); // Callee pops everything.
+   } else {
+     MMFI->setBytesToPopOnReturn(0); // Callee pops nothing.
+-    // If this is an sret function, the return should pop the hidden pointer.
+-    if (!canGuaranteeTCO(CCID) && argsAreStructReturn(Ins) == StackStructReturn)
++    // If this is an sret function, the return should pop the hidden
++    // pointer, if it was passed on the stack (not with fastcc, see
++    // LowerCall).
++    if (!canGuaranteeTCO(CCID) &&
++        argsAreStructReturn(Ins) == StackStructReturn && ArgLocs[0].isMemLoc())
+       MMFI->setBytesToPopOnReturn(4);
+   }
+ 
+diff --git a/llvm/test/CodeGen/M68k/CConv/fastcc-sret.ll b/llvm/test/CodeGen/M68k/CConv/fastcc-sret.ll
+new file mode 100644
+index 000000000..c15601227
+--- /dev/null
++++ b/llvm/test/CodeGen/M68k/CConv/fastcc-sret.ll
+@@ -0,0 +1,39 @@
++; RUN: llc < %s -mtriple=m68k -verify-machineinstrs | FileCheck %s
++
++; fastcc passes the sret pointer in %a0, yet the callee popped 4 bytes
++; on return as if it had been pushed, and the caller pushed them back
++; after the call. The "pop" copied the return address over the caller's
++; word at (%sp): a saved register in the case that showed it.
++
++%S = type { i32, i32, i32 }
++
++define fastcc void @callee(ptr sret(%S) %r, i32 %x) {
++; CHECK-LABEL: callee:
++; CHECK:       move.l %d0, (%a0)
++; CHECK-NEXT:  move.l %a0, %d0
++; CHECK-NEXT:  rts
++  store i32 %x, ptr %r
++  ret void
++}
++
++define i32 @caller(i32 %x) {
++; CHECK-LABEL: caller:
++; CHECK:       jsr callee
++; CHECK-NOT:   suba.l #4, %sp
++; CHECK:       rts
++  %r = alloca %S
++  call fastcc void @callee(ptr sret(%S) %r, i32 %x)
++  %v = load i32, ptr %r
++  ret i32 %v
++}
++
++; The C convention still pushes the pointer and the callee pops it.
++define void @ccallee(ptr sret(%S) %r, i32 %x) {
++; CHECK-LABEL: ccallee:
++; CHECK:       move.l (%sp), %a1
++; CHECK-NEXT:  adda.l #4, %sp
++; CHECK-NEXT:  move.l %a1, (%sp)
++; CHECK-NEXT:  rts
++  store i32 %x, ptr %r
++  ret void
++}
+-- 
+2.53.0
+

@@ -6,3 +6,6 @@ description = "Runtime for Rust on Classic Mac OS through Retro68: print, heap, 
 
 [dependencies]
 macos-sys = { path = "../macos-sys" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(macos_carbon)'] }

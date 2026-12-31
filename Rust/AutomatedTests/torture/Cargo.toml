@@ -1,0 +1,11 @@
+[package]
+name = "torture"
+version = "0.1.0"
+edition = "2021"
+description = "Rust aimed at the weak spots of LLVM's M68k backend"
+
+[lib]
+path = "src/lib.rs"
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }

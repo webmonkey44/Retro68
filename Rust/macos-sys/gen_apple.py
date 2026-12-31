@@ -491,7 +491,7 @@ class Layout:
 
 def free_names(generated_rs):
     types, values = set(), set()
-    for m in re.finditer(r"^(?:#\[inline\] )?pub (?:unsafe )?(type|struct|union|const|fn) (\w+)",
+    for m in re.finditer(r"^(?:#\[cfg\(.*?\)\] )?(?:#\[inline\] )?pub (?:unsafe )?(type|struct|union|const|fn) (\w+)",
                          open(generated_rs).read(), re.M):
         (types if m.group(1) in ("type", "struct", "union") else values).add(m.group(2))
     return types, values

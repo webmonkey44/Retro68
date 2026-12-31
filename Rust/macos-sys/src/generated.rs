@@ -5357,520 +5357,529 @@ pub const wInZoomOut: i32 = 6;
 
 // ---- low-memory globals ----
 
-#[inline] pub unsafe fn LMGetKbdLast() -> Byte { core::ptr::read_volatile(0x218 as *const Byte) }
-#[inline] pub unsafe fn LMSetKbdLast(v: Byte) { core::ptr::write_volatile(0x218 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetKbdType() -> Byte { core::ptr::read_volatile(0x21E as *const Byte) }
-#[inline] pub unsafe fn LMSetKbdType(v: Byte) { core::ptr::write_volatile(0x21E as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetAE_info() -> AE_info_ptr { core::ptr::read_volatile(0x2B6 as *const AE_info_ptr) }
-#[inline] pub unsafe fn LMSetAE_info(v: AE_info_ptr) { core::ptr::write_volatile(0x2B6 as *mut AE_info_ptr, v) }
-#[inline] pub unsafe fn LMGetPortBUse() -> Byte { core::ptr::read_volatile(0x291 as *const Byte) }
-#[inline] pub unsafe fn LMSetPortBUse(v: Byte) { core::ptr::write_volatile(0x291 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetABusVars() -> Ptr { core::ptr::read_volatile(0x2D8 as *const Ptr) }
-#[inline] pub unsafe fn LMSetABusVars(v: Ptr) { core::ptr::write_volatile(0x2D8 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetABusDCE() -> Ptr { core::ptr::read_volatile(0x2DC as *const Ptr) }
-#[inline] pub unsafe fn LMSetABusDCE(v: Ptr) { core::ptr::write_volatile(0x2DC as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetTheGDevice() -> GDHandle { core::ptr::read_volatile(0xCC8 as *const GDHandle) }
-#[inline] pub unsafe fn LMSetTheGDevice(v: GDHandle) { core::ptr::write_volatile(0xCC8 as *mut GDHandle, v) }
-#[inline] pub unsafe fn LMGetMainDevice() -> GDHandle { core::ptr::read_volatile(0x8A4 as *const GDHandle) }
-#[inline] pub unsafe fn LMSetMainDevice(v: GDHandle) { core::ptr::write_volatile(0x8A4 as *mut GDHandle, v) }
-#[inline] pub unsafe fn LMGetDeviceList() -> GDHandle { core::ptr::read_volatile(0x8A8 as *const GDHandle) }
-#[inline] pub unsafe fn LMSetDeviceList(v: GDHandle) { core::ptr::write_volatile(0x8A8 as *mut GDHandle, v) }
-#[inline] pub unsafe fn LMGetHiliteRGB() -> RGBColor { core::ptr::read_volatile(0xDA0 as *const RGBColor) }
-#[inline] pub unsafe fn LMSetHiliteRGB(v: RGBColor) { core::ptr::write_volatile(0xDA0 as *mut RGBColor, v) }
-#[inline] pub unsafe fn LMGetAuxCtlHead() -> AuxCtlHandle { core::ptr::read_volatile(0xCD4 as *const AuxCtlHandle) }
-#[inline] pub unsafe fn LMSetAuxCtlHead(v: AuxCtlHandle) { core::ptr::write_volatile(0xCD4 as *mut AuxCtlHandle, v) }
-#[inline] pub unsafe fn LMGetSEvtEnb() -> Byte { core::ptr::read_volatile(0x15C as *const Byte) }
-#[inline] pub unsafe fn LMSetSEvtEnb(v: Byte) { core::ptr::write_volatile(0x15C as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetUTableBase() -> DCtlHandlePtr { core::ptr::read_volatile(0x11C as *const DCtlHandlePtr) }
-#[inline] pub unsafe fn LMSetUTableBase(v: DCtlHandlePtr) { core::ptr::write_volatile(0x11C as *mut DCtlHandlePtr, v) }
-#[inline] pub fn LMLvl1DTAddr() -> *mut [ProcPtr; 8] { 0x192 as *mut [ProcPtr; 8] }
-#[inline] pub fn LMLvl2DTAddr() -> *mut [ProcPtr; 8] { 0x1B2 as *mut [ProcPtr; 8] }
-#[inline] pub unsafe fn LMGetUnitNtryCnt() -> INTEGER { core::ptr::read_volatile(0x1D2 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetUnitNtryCnt(v: INTEGER) { core::ptr::write_volatile(0x1D2 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetVIA() -> Ptr { core::ptr::read_volatile(0x1D4 as *const Ptr) }
-#[inline] pub unsafe fn LMSetVIA(v: Ptr) { core::ptr::write_volatile(0x1D4 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetSCCRd() -> Ptr { core::ptr::read_volatile(0x1D8 as *const Ptr) }
-#[inline] pub unsafe fn LMSetSCCRd(v: Ptr) { core::ptr::write_volatile(0x1D8 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetSCCWr() -> Ptr { core::ptr::read_volatile(0x1DC as *const Ptr) }
-#[inline] pub unsafe fn LMSetSCCWr(v: Ptr) { core::ptr::write_volatile(0x1DC as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetIWM() -> Ptr { core::ptr::read_volatile(0x1E0 as *const Ptr) }
-#[inline] pub unsafe fn LMSetIWM(v: Ptr) { core::ptr::write_volatile(0x1E0 as *mut Ptr, v) }
-#[inline] pub fn LMExtStsDTAddr() -> *mut [ProcPtr; 4] { 0x2BE as *mut [ProcPtr; 4] }
-#[inline] pub unsafe fn LMGetJFetch() -> Ptr { core::ptr::read_volatile(0x8F4 as *const Ptr) }
-#[inline] pub unsafe fn LMSetJFetch(v: Ptr) { core::ptr::write_volatile(0x8F4 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetJStash() -> Ptr { core::ptr::read_volatile(0x8F8 as *const Ptr) }
-#[inline] pub unsafe fn LMSetJStash(v: Ptr) { core::ptr::write_volatile(0x8F8 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetJIODone() -> Ptr { core::ptr::read_volatile(0x8FC as *const Ptr) }
-#[inline] pub unsafe fn LMSetJIODone(v: Ptr) { core::ptr::write_volatile(0x8FC as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetResumeProc() -> ProcPtr { core::ptr::read_volatile(0xA8C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetResumeProc(v: ProcPtr) { core::ptr::write_volatile(0xA8C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetANumber() -> INTEGER { core::ptr::read_volatile(0xA98 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetANumber(v: INTEGER) { core::ptr::write_volatile(0xA98 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetACount() -> INTEGER { core::ptr::read_volatile(0xA9A as *const INTEGER) }
-#[inline] pub unsafe fn LMSetACount(v: INTEGER) { core::ptr::write_volatile(0xA9A as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetDABeeper() -> SoundUPP { core::ptr::read_volatile(0xA9C as *const SoundUPP) }
-#[inline] pub unsafe fn LMSetDABeeper(v: SoundUPP) { core::ptr::write_volatile(0xA9C as *mut SoundUPP, v) }
-#[inline] pub fn LMDAStringsAddr() -> *mut [Handle; 4] { 0xAA0 as *mut [Handle; 4] }
-#[inline] pub unsafe fn LMGetDlgFont() -> INTEGER { core::ptr::read_volatile(0xAFA as *const INTEGER) }
-#[inline] pub unsafe fn LMSetDlgFont(v: INTEGER) { core::ptr::write_volatile(0xAFA as *mut INTEGER, v) }
-#[inline] pub fn LMKeyMapAddr() -> *mut [u8; 16] { 0x174 as *mut [u8; 16] }
-#[inline] pub unsafe fn LMGetBootDrive() -> INTEGER { core::ptr::read_volatile(0x210 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetBootDrive(v: INTEGER) { core::ptr::write_volatile(0x210 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetDrvQHdr() -> QHdr { core::ptr::read_volatile(0x308 as *const QHdr) }
-#[inline] pub unsafe fn LMSetDrvQHdr(v: QHdr) { core::ptr::write_volatile(0x308 as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetEjectNotify() -> ProcPtr { core::ptr::read_volatile(0x338 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetEjectNotify(v: ProcPtr) { core::ptr::write_volatile(0x338 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetFCBSPtr() -> Ptr { core::ptr::read_volatile(0x34E as *const Ptr) }
-#[inline] pub unsafe fn LMSetFCBSPtr(v: Ptr) { core::ptr::write_volatile(0x34E as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetDefVCBPtr() -> VCBPtr { core::ptr::read_volatile(0x352 as *const VCBPtr) }
-#[inline] pub unsafe fn LMSetDefVCBPtr(v: VCBPtr) { core::ptr::write_volatile(0x352 as *mut VCBPtr, v) }
-#[inline] pub unsafe fn LMGetVCBQHdr() -> QHdr { core::ptr::read_volatile(0x356 as *const QHdr) }
-#[inline] pub unsafe fn LMSetVCBQHdr(v: QHdr) { core::ptr::write_volatile(0x356 as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetFSQHdr() -> QHdr { core::ptr::read_volatile(0x360 as *const QHdr) }
-#[inline] pub unsafe fn LMSetFSQHdr(v: QHdr) { core::ptr::write_volatile(0x360 as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetWDCBsPtr() -> Ptr { core::ptr::read_volatile(0x372 as *const Ptr) }
-#[inline] pub unsafe fn LMSetWDCBsPtr(v: Ptr) { core::ptr::write_volatile(0x372 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetDefVRefNum() -> INTEGER { core::ptr::read_volatile(0x384 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetDefVRefNum(v: INTEGER) { core::ptr::write_volatile(0x384 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetToExtFS() -> Ptr { core::ptr::read_volatile(0x3F2 as *const Ptr) }
-#[inline] pub unsafe fn LMSetToExtFS(v: Ptr) { core::ptr::write_volatile(0x3F2 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetFSFCBLen() -> INTEGER { core::ptr::read_volatile(0x3F6 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetFSFCBLen(v: INTEGER) { core::ptr::write_volatile(0x3F6 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetJSwapFont() -> ProcPtr { core::ptr::read_volatile(0x8E0 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJSwapFont(v: ProcPtr) { core::ptr::write_volatile(0x8E0 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetWidthListHand() -> Handle { core::ptr::read_volatile(0x8E4 as *const Handle) }
-#[inline] pub unsafe fn LMSetWidthListHand(v: Handle) { core::ptr::write_volatile(0x8E4 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetROMFont0() -> Handle { core::ptr::read_volatile(0x980 as *const Handle) }
-#[inline] pub unsafe fn LMSetROMFont0(v: Handle) { core::ptr::write_volatile(0x980 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetApFontID() -> INTEGER { core::ptr::read_volatile(0x984 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetApFontID(v: INTEGER) { core::ptr::write_volatile(0x984 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetROMlib_myfmi() -> FMInput { core::ptr::read_volatile(0x988 as *const FMInput) }
-#[inline] pub unsafe fn LMSetROMlib_myfmi(v: FMInput) { core::ptr::write_volatile(0x988 as *mut FMInput, v) }
-#[inline] pub unsafe fn LMGetROMlib_fmo() -> FMOutput { core::ptr::read_volatile(0x998 as *const FMOutput) }
-#[inline] pub unsafe fn LMSetROMlib_fmo(v: FMOutput) { core::ptr::write_volatile(0x998 as *mut FMOutput, v) }
-#[inline] pub unsafe fn LMGetFScaleDisable() -> Byte { core::ptr::read_volatile(0xA63 as *const Byte) }
-#[inline] pub unsafe fn LMSetFScaleDisable(v: Byte) { core::ptr::write_volatile(0xA63 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetWidthPtr() -> WidthTablePtr { core::ptr::read_volatile(0xB10 as *const WidthTablePtr) }
-#[inline] pub unsafe fn LMSetWidthPtr(v: WidthTablePtr) { core::ptr::write_volatile(0xB10 as *mut WidthTablePtr, v) }
-#[inline] pub unsafe fn LMGetWidthTabHandle() -> WidthTableHandle { core::ptr::read_volatile(0xB2A as *const WidthTableHandle) }
-#[inline] pub unsafe fn LMSetWidthTabHandle(v: WidthTableHandle) { core::ptr::write_volatile(0xB2A as *mut WidthTableHandle, v) }
-#[inline] pub unsafe fn LMGetIntlSpec() -> LONGINT { core::ptr::read_volatile(0xBA0 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetIntlSpec(v: LONGINT) { core::ptr::write_volatile(0xBA0 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetSysFontFam() -> INTEGER { core::ptr::read_volatile(0xBA6 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSysFontFam(v: INTEGER) { core::ptr::write_volatile(0xBA6 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSysFontSiz() -> INTEGER { core::ptr::read_volatile(0xBA8 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSysFontSiz(v: INTEGER) { core::ptr::write_volatile(0xBA8 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetLastFOND() -> FamRecHandle { core::ptr::read_volatile(0xBC2 as *const FamRecHandle) }
-#[inline] pub unsafe fn LMSetLastFOND(v: FamRecHandle) { core::ptr::write_volatile(0xBC2 as *mut FamRecHandle, v) }
-#[inline] pub unsafe fn LMGetfondid() -> INTEGER { core::ptr::read_volatile(0xBC6 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetfondid(v: INTEGER) { core::ptr::write_volatile(0xBC6 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetFractEnable() -> Byte { core::ptr::read_volatile(0xBF4 as *const Byte) }
-#[inline] pub unsafe fn LMSetFractEnable(v: Byte) { core::ptr::write_volatile(0xBF4 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSynListHandle() -> Handle { core::ptr::read_volatile(0xD32 as *const Handle) }
-#[inline] pub unsafe fn LMSetSynListHandle(v: Handle) { core::ptr::write_volatile(0xD32 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetnilhandle() -> Ptr { core::ptr::read_volatile(0x0 as *const Ptr) }
-#[inline] pub unsafe fn LMSetnilhandle(v: Ptr) { core::ptr::write_volatile(0x0 as *mut Ptr, v) }
-#[inline] pub fn LMtrapvectorsAddr() -> *mut [LONGINT; 10] { 0x80 as *mut [LONGINT; 10] }
-#[inline] pub unsafe fn LMGetdodusesit() -> Ptr { core::ptr::read_volatile(0xE4 as *const Ptr) }
-#[inline] pub unsafe fn LMSetdodusesit(v: Ptr) { core::ptr::write_volatile(0xE4 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGethyperlong() -> LONGINT { core::ptr::read_volatile(0x1AA as *const LONGINT) }
-#[inline] pub unsafe fn LMSethyperlong(v: LONGINT) { core::ptr::write_volatile(0x1AA as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetmathones() -> LONGINT { core::ptr::read_volatile(0x282 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetmathones(v: LONGINT) { core::ptr::write_volatile(0x282 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetROM85() -> INTEGER { core::ptr::read_volatile(0x28E as *const INTEGER) }
-#[inline] pub unsafe fn LMSetROM85(v: INTEGER) { core::ptr::write_volatile(0x28E as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetBufTgFNum() -> LONGINT { core::ptr::read_volatile(0x2FC as *const LONGINT) }
-#[inline] pub unsafe fn LMSetBufTgFNum(v: LONGINT) { core::ptr::write_volatile(0x2FC as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetBufTgFFlg() -> INTEGER { core::ptr::read_volatile(0x300 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetBufTgFFlg(v: INTEGER) { core::ptr::write_volatile(0x300 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetBufTgFBkNum() -> INTEGER { core::ptr::read_volatile(0x302 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetBufTgFBkNum(v: INTEGER) { core::ptr::write_volatile(0x302 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetBufTgDate() -> LONGINT { core::ptr::read_volatile(0x304 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetBufTgDate(v: LONGINT) { core::ptr::write_volatile(0x304 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetMCLKPCmiss1() -> INTEGER { core::ptr::read_volatile(0x3A0 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMCLKPCmiss1(v: INTEGER) { core::ptr::write_volatile(0x3A0 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMCLKPCmiss2() -> INTEGER { core::ptr::read_volatile(0x3A6 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMCLKPCmiss2(v: INTEGER) { core::ptr::write_volatile(0x3A6 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetJFLUSH() -> VoidUPP { core::ptr::read_volatile(0x6F4 as *const VoidUPP) }
-#[inline] pub unsafe fn LMSetJFLUSH(v: VoidUPP) { core::ptr::write_volatile(0x6F4 as *mut VoidUPP, v) }
-#[inline] pub unsafe fn LMGetJResUnknown1() -> VoidUPP { core::ptr::read_volatile(0x700 as *const VoidUPP) }
-#[inline] pub unsafe fn LMSetJResUnknown1(v: VoidUPP) { core::ptr::write_volatile(0x700 as *mut VoidUPP, v) }
-#[inline] pub unsafe fn LMGetJResUnknown2() -> VoidUPP { core::ptr::read_volatile(0x714 as *const VoidUPP) }
-#[inline] pub unsafe fn LMSetJResUnknown2(v: VoidUPP) { core::ptr::write_volatile(0x714 as *mut VoidUPP, v) }
-#[inline] pub unsafe fn LMGetgraphlooksat() -> INTEGER { core::ptr::read_volatile(0x952 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetgraphlooksat(v: INTEGER) { core::ptr::write_volatile(0x952 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetmacwritespace() -> LONGINT { core::ptr::read_volatile(0x954 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetmacwritespace(v: LONGINT) { core::ptr::write_volatile(0x954 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetDSErrCode() -> INTEGER { core::ptr::read_volatile(0xAF0 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetDSErrCode(v: INTEGER) { core::ptr::write_volatile(0xAF0 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSCSIFlags() -> INTEGER { core::ptr::read_volatile(0xB22 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSCSIFlags(v: INTEGER) { core::ptr::write_volatile(0xB22 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetLastSPExtra() -> LONGINT { core::ptr::read_volatile(0xB4C as *const LONGINT) }
-#[inline] pub unsafe fn LMSetLastSPExtra(v: LONGINT) { core::ptr::write_volatile(0xB4C as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetlastlowglobal() -> LONGINT { core::ptr::read_volatile(0x2000 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetlastlowglobal(v: LONGINT) { core::ptr::write_volatile(0x2000 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetMacPgm() -> *mut PgmInfo1 { core::ptr::read_volatile(0x316 as *const *mut PgmInfo1) }
-#[inline] pub unsafe fn LMSetMacPgm(v: *mut PgmInfo1) { core::ptr::write_volatile(0x316 as *mut *mut PgmInfo1, v) }
-#[inline] pub unsafe fn LMGetMemTop() -> Ptr { core::ptr::read_volatile(0x108 as *const Ptr) }
-#[inline] pub unsafe fn LMSetMemTop(v: Ptr) { core::ptr::write_volatile(0x108 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetBufPtr() -> Ptr { core::ptr::read_volatile(0x10C as *const Ptr) }
-#[inline] pub unsafe fn LMSetBufPtr(v: Ptr) { core::ptr::write_volatile(0x10C as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetHeapEnd() -> Ptr { core::ptr::read_volatile(0x114 as *const Ptr) }
-#[inline] pub unsafe fn LMSetHeapEnd(v: Ptr) { core::ptr::write_volatile(0x114 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetTheZone() -> THz { core::ptr::read_volatile(0x118 as *const THz) }
-#[inline] pub unsafe fn LMSetTheZone(v: THz) { core::ptr::write_volatile(0x118 as *mut THz, v) }
-#[inline] pub unsafe fn LMGetApplLimit() -> Ptr { core::ptr::read_volatile(0x130 as *const Ptr) }
-#[inline] pub unsafe fn LMSetApplLimit(v: Ptr) { core::ptr::write_volatile(0x130 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetMemErr() -> INTEGER { core::ptr::read_volatile(0x220 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMemErr(v: INTEGER) { core::ptr::write_volatile(0x220 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSysZone() -> THz { core::ptr::read_volatile(0x2A6 as *const THz) }
-#[inline] pub unsafe fn LMSetSysZone(v: THz) { core::ptr::write_volatile(0x2A6 as *mut THz, v) }
-#[inline] pub unsafe fn LMGetApplZone() -> THz { core::ptr::read_volatile(0x2AA as *const THz) }
-#[inline] pub unsafe fn LMSetApplZone(v: THz) { core::ptr::write_volatile(0x2AA as *mut THz, v) }
-#[inline] pub unsafe fn LMGetROMBase() -> Ptr { core::ptr::read_volatile(0x2AE as *const Ptr) }
-#[inline] pub unsafe fn LMSetROMBase(v: Ptr) { core::ptr::write_volatile(0x2AE as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetRAMBase() -> Ptr { core::ptr::read_volatile(0x2B2 as *const Ptr) }
-#[inline] pub unsafe fn LMSetRAMBase(v: Ptr) { core::ptr::write_volatile(0x2B2 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetheapcheck() -> Ptr { core::ptr::read_volatile(0x316 as *const Ptr) }
-#[inline] pub unsafe fn LMSetheapcheck(v: Ptr) { core::ptr::write_volatile(0x316 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetLo3Bytes() -> LONGINT { core::ptr::read_volatile(0x31A as *const LONGINT) }
-#[inline] pub unsafe fn LMSetLo3Bytes(v: LONGINT) { core::ptr::write_volatile(0x31A as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetMinStack() -> LONGINT { core::ptr::read_volatile(0x31E as *const LONGINT) }
-#[inline] pub unsafe fn LMSetMinStack(v: LONGINT) { core::ptr::write_volatile(0x31E as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetDefltStack() -> LONGINT { core::ptr::read_volatile(0x322 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetDefltStack(v: LONGINT) { core::ptr::write_volatile(0x322 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetGZRootHnd() -> Handle { core::ptr::read_volatile(0x328 as *const Handle) }
-#[inline] pub unsafe fn LMSetGZRootHnd(v: Handle) { core::ptr::write_volatile(0x328 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetGZMoveHnd() -> Handle { core::ptr::read_volatile(0x330 as *const Handle) }
-#[inline] pub unsafe fn LMSetGZMoveHnd(v: Handle) { core::ptr::write_volatile(0x330 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetIAZNotify() -> ProcPtr { core::ptr::read_volatile(0x33C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetIAZNotify(v: ProcPtr) { core::ptr::write_volatile(0x33C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetCurrentA5() -> Ptr { core::ptr::read_volatile(0x904 as *const Ptr) }
-#[inline] pub unsafe fn LMSetCurrentA5(v: Ptr) { core::ptr::write_volatile(0x904 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetCurStackBase() -> Ptr { core::ptr::read_volatile(0x908 as *const Ptr) }
-#[inline] pub unsafe fn LMSetCurStackBase(v: Ptr) { core::ptr::write_volatile(0x908 as *mut Ptr, v) }
-#[inline] pub fn LMScratch20Addr() -> *mut [Byte; 20] { 0x1E4 as *mut [Byte; 20] }
-#[inline] pub fn LMToolScratchAddr() -> *mut [Byte; 8] { 0x9CE as *mut [Byte; 8] }
-#[inline] pub fn LMScratch8Addr() -> *mut [Byte; 8] { 0x9FA as *mut [Byte; 8] }
-#[inline] pub unsafe fn LMGetOneOne() -> LONGINT { core::ptr::read_volatile(0xA02 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetOneOne(v: LONGINT) { core::ptr::write_volatile(0xA02 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetMinusOne() -> LONGINT { core::ptr::read_volatile(0xA06 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetMinusOne(v: LONGINT) { core::ptr::write_volatile(0xA06 as *mut LONGINT, v) }
-#[inline] pub fn LMApplScratchAddr() -> *mut [Byte; 12] { 0xA78 as *mut [Byte; 12] }
-#[inline] pub unsafe fn LMGetTopMenuItem() -> INTEGER { core::ptr::read_volatile(0xA0A as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTopMenuItem(v: INTEGER) { core::ptr::write_volatile(0xA0A as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetAtMenuBottom() -> INTEGER { core::ptr::read_volatile(0xA0C as *const INTEGER) }
-#[inline] pub unsafe fn LMSetAtMenuBottom(v: INTEGER) { core::ptr::write_volatile(0xA0C as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMenuList() -> Handle { core::ptr::read_volatile(0xA1C as *const Handle) }
-#[inline] pub unsafe fn LMSetMenuList(v: Handle) { core::ptr::write_volatile(0xA1C as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetMBarEnable() -> INTEGER { core::ptr::read_volatile(0xA20 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMBarEnable(v: INTEGER) { core::ptr::write_volatile(0xA20 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMenuFlash() -> INTEGER { core::ptr::read_volatile(0xA24 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMenuFlash(v: INTEGER) { core::ptr::write_volatile(0xA24 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetTheMenu() -> INTEGER { core::ptr::read_volatile(0xA26 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTheMenu(v: INTEGER) { core::ptr::write_volatile(0xA26 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMBarHook() -> ProcPtr { core::ptr::read_volatile(0xA2C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetMBarHook(v: ProcPtr) { core::ptr::write_volatile(0xA2C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetMenuHook() -> ProcPtr { core::ptr::read_volatile(0xA30 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetMenuHook(v: ProcPtr) { core::ptr::write_volatile(0xA30 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetMenuDisable() -> LONGINT { core::ptr::read_volatile(0xB54 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetMenuDisable(v: LONGINT) { core::ptr::write_volatile(0xB54 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetMBDFHndl() -> Handle { core::ptr::read_volatile(0xB58 as *const Handle) }
-#[inline] pub unsafe fn LMSetMBDFHndl(v: Handle) { core::ptr::write_volatile(0xB58 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetMBSaveLoc() -> Handle { core::ptr::read_volatile(0xB5C as *const Handle) }
-#[inline] pub unsafe fn LMSetMBSaveLoc(v: Handle) { core::ptr::write_volatile(0xB5C as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetMBarHeight() -> INTEGER { core::ptr::read_volatile(0xBAA as *const INTEGER) }
-#[inline] pub unsafe fn LMSetMBarHeight(v: INTEGER) { core::ptr::write_volatile(0xBAA as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMenuCInfo() -> MCTableHandle { core::ptr::read_volatile(0xD50 as *const MCTableHandle) }
-#[inline] pub unsafe fn LMSetMenuCInfo(v: MCTableHandle) { core::ptr::write_volatile(0xD50 as *mut MCTableHandle, v) }
-#[inline] pub unsafe fn LMGetmonkeylives() -> INTEGER { core::ptr::read_volatile(0x100 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetmonkeylives(v: INTEGER) { core::ptr::write_volatile(0x100 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSysEvtMask() -> INTEGER { core::ptr::read_volatile(0x144 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSysEvtMask(v: INTEGER) { core::ptr::write_volatile(0x144 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetEventQueue() -> QHdr { core::ptr::read_volatile(0x14A as *const QHdr) }
-#[inline] pub unsafe fn LMSetEventQueue(v: QHdr) { core::ptr::write_volatile(0x14A as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetTicks() -> ULONGINT { core::ptr::read_volatile(0x16A as *const ULONGINT) }
-#[inline] pub unsafe fn LMSetTicks(v: ULONGINT) { core::ptr::write_volatile(0x16A as *mut ULONGINT, v) }
-#[inline] pub unsafe fn LMGetMBState() -> Byte { core::ptr::read_volatile(0x172 as *const Byte) }
-#[inline] pub unsafe fn LMSetMBState(v: Byte) { core::ptr::write_volatile(0x172 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetMTemp() -> Point { core::ptr::read_volatile(0x828 as *const Point) }
-#[inline] pub unsafe fn LMSetMTemp(v: Point) { core::ptr::write_volatile(0x828 as *mut Point, v) }
-#[inline] pub unsafe fn LMGetMouseLocation() -> Point { core::ptr::read_volatile(0x82C as *const Point) }
-#[inline] pub unsafe fn LMSetMouseLocation(v: Point) { core::ptr::write_volatile(0x82C as *mut Point, v) }
-#[inline] pub unsafe fn LMGetMouseLocation2() -> Point { core::ptr::read_volatile(0x830 as *const Point) }
-#[inline] pub unsafe fn LMSetMouseLocation2(v: Point) { core::ptr::write_volatile(0x830 as *mut Point, v) }
-#[inline] pub unsafe fn LMGetSysVersion() -> INTEGER { core::ptr::read_volatile(0x15A as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSysVersion(v: INTEGER) { core::ptr::write_volatile(0x15A as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSPValid() -> Byte { core::ptr::read_volatile(0x1F8 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPValid(v: Byte) { core::ptr::write_volatile(0x1F8 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPATalkA() -> Byte { core::ptr::read_volatile(0x1F9 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPATalkA(v: Byte) { core::ptr::write_volatile(0x1F9 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPATalkB() -> Byte { core::ptr::read_volatile(0x1FA as *const Byte) }
-#[inline] pub unsafe fn LMSetSPATalkB(v: Byte) { core::ptr::write_volatile(0x1FA as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPConfig() -> Byte { core::ptr::read_volatile(0x1FB as *const Byte) }
-#[inline] pub unsafe fn LMSetSPConfig(v: Byte) { core::ptr::write_volatile(0x1FB as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPPortA() -> INTEGER { core::ptr::read_volatile(0x1FC as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSPPortA(v: INTEGER) { core::ptr::write_volatile(0x1FC as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSPPortB() -> INTEGER { core::ptr::read_volatile(0x1FE as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSPPortB(v: INTEGER) { core::ptr::write_volatile(0x1FE as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSPAlarm() -> LONGINT { core::ptr::read_volatile(0x200 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetSPAlarm(v: LONGINT) { core::ptr::write_volatile(0x200 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetSPFont() -> INTEGER { core::ptr::read_volatile(0x204 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSPFont(v: INTEGER) { core::ptr::write_volatile(0x204 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSPKbd() -> Byte { core::ptr::read_volatile(0x206 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPKbd(v: Byte) { core::ptr::write_volatile(0x206 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPPrint() -> Byte { core::ptr::read_volatile(0x207 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPPrint(v: Byte) { core::ptr::write_volatile(0x207 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPVolCtl() -> Byte { core::ptr::read_volatile(0x208 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPVolCtl(v: Byte) { core::ptr::write_volatile(0x208 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPClikCaret() -> Byte { core::ptr::read_volatile(0x209 as *const Byte) }
-#[inline] pub unsafe fn LMSetSPClikCaret(v: Byte) { core::ptr::write_volatile(0x209 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSPMisc2() -> Byte { core::ptr::read_volatile(0x20B as *const Byte) }
-#[inline] pub unsafe fn LMSetSPMisc2(v: Byte) { core::ptr::write_volatile(0x20B as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetTime() -> ULONGINT { core::ptr::read_volatile(0x20C as *const ULONGINT) }
-#[inline] pub unsafe fn LMSetTime(v: ULONGINT) { core::ptr::write_volatile(0x20C as *mut ULONGINT, v) }
-#[inline] pub unsafe fn LMGetCrsrThresh() -> INTEGER { core::ptr::read_volatile(0x8EC as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCrsrThresh(v: INTEGER) { core::ptr::write_volatile(0x8EC as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetMMUType() -> Byte { core::ptr::read_volatile(0xCB1 as *const Byte) }
-#[inline] pub unsafe fn LMSetMMUType(v: Byte) { core::ptr::write_volatile(0xCB1 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetMMU32Bit() -> Byte { core::ptr::read_volatile(0xCB2 as *const Byte) }
-#[inline] pub unsafe fn LMSetMMU32Bit(v: Byte) { core::ptr::write_volatile(0xCB2 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetDTQueue() -> QHdr { core::ptr::read_volatile(0xD92 as *const QHdr) }
-#[inline] pub unsafe fn LMSetDTQueue(v: QHdr) { core::ptr::write_volatile(0xD92 as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetJDTInstall() -> ProcPtr { core::ptr::read_volatile(0xD9C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJDTInstall(v: ProcPtr) { core::ptr::write_volatile(0xD9C as *mut ProcPtr, v) }
-#[inline] pub fn LMAppPacksAddr() -> *mut [Handle; 8] { 0xAB8 as *mut [Handle; 8] }
-#[inline] pub unsafe fn LMGetPrintErr() -> INTEGER { core::ptr::read_volatile(0x944 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetPrintErr(v: INTEGER) { core::ptr::write_volatile(0x944 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetScrVRes() -> INTEGER { core::ptr::read_volatile(0x102 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetScrVRes(v: INTEGER) { core::ptr::write_volatile(0x102 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetScrHRes() -> INTEGER { core::ptr::read_volatile(0x104 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetScrHRes(v: INTEGER) { core::ptr::write_volatile(0x104 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetScreenRow() -> INTEGER { core::ptr::read_volatile(0x106 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetScreenRow(v: INTEGER) { core::ptr::write_volatile(0x106 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetRndSeed() -> LONGINT { core::ptr::read_volatile(0x156 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetRndSeed(v: LONGINT) { core::ptr::write_volatile(0x156 as *mut LONGINT, v) }
-#[inline] pub fn LMScreenVarsAddr() -> *mut [Byte; 8] { 0x292 as *mut [Byte; 8] }
-#[inline] pub unsafe fn LMGetKey1Trans() -> Ptr { core::ptr::read_volatile(0x29E as *const Ptr) }
-#[inline] pub unsafe fn LMSetKey1Trans(v: Ptr) { core::ptr::write_volatile(0x29E as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetKey2Trans() -> Ptr { core::ptr::read_volatile(0x2A2 as *const Ptr) }
-#[inline] pub unsafe fn LMSetKey2Trans(v: Ptr) { core::ptr::write_volatile(0x2A2 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetJUnknown574() -> ProcPtr { core::ptr::read_volatile(0x574 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJUnknown574(v: ProcPtr) { core::ptr::write_volatile(0x574 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJADBProc() -> ProcPtr { core::ptr::read_volatile(0x6B8 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJADBProc(v: ProcPtr) { core::ptr::write_volatile(0x6B8 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJHideCursor() -> ProcPtr { core::ptr::read_volatile(0x800 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJHideCursor(v: ProcPtr) { core::ptr::write_volatile(0x800 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJShowCursor() -> ProcPtr { core::ptr::read_volatile(0x804 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJShowCursor(v: ProcPtr) { core::ptr::write_volatile(0x804 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJShieldCursor() -> ProcPtr { core::ptr::read_volatile(0x808 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJShieldCursor(v: ProcPtr) { core::ptr::write_volatile(0x808 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJScrnAddr() -> ProcPtr { core::ptr::read_volatile(0x80C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJScrnAddr(v: ProcPtr) { core::ptr::write_volatile(0x80C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJScrnSize() -> ProcPtr { core::ptr::read_volatile(0x810 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJScrnSize(v: ProcPtr) { core::ptr::write_volatile(0x810 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJInitCrsr() -> ProcPtr { core::ptr::read_volatile(0x814 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJInitCrsr(v: ProcPtr) { core::ptr::write_volatile(0x814 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJSetCrsr() -> ProcPtr { core::ptr::read_volatile(0x818 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJSetCrsr(v: ProcPtr) { core::ptr::write_volatile(0x818 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJCrsrObscure() -> ProcPtr { core::ptr::read_volatile(0x81C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJCrsrObscure(v: ProcPtr) { core::ptr::write_volatile(0x81C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetJUpdateProc() -> ProcPtr { core::ptr::read_volatile(0x820 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJUpdateProc(v: ProcPtr) { core::ptr::write_volatile(0x820 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetScrnBase() -> Ptr { core::ptr::read_volatile(0x824 as *const Ptr) }
-#[inline] pub unsafe fn LMSetScrnBase(v: Ptr) { core::ptr::write_volatile(0x824 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetCrsrPin() -> Rect { core::ptr::read_volatile(0x834 as *const Rect) }
-#[inline] pub unsafe fn LMSetCrsrPin(v: Rect) { core::ptr::write_volatile(0x834 as *mut Rect, v) }
-#[inline] pub unsafe fn LMGetQDColors() -> Byte { core::ptr::read_volatile(0x8B0 as *const Byte) }
-#[inline] pub unsafe fn LMSetQDColors(v: Byte) { core::ptr::write_volatile(0x8B0 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetCrsrVis() -> Boolean { core::ptr::read_volatile(0x8CC as *const Boolean) }
-#[inline] pub unsafe fn LMSetCrsrVis(v: Boolean) { core::ptr::write_volatile(0x8CC as *mut Boolean, v) }
-#[inline] pub unsafe fn LMGetCrsrBusy() -> Byte { core::ptr::read_volatile(0x8CD as *const Byte) }
-#[inline] pub unsafe fn LMSetCrsrBusy(v: Byte) { core::ptr::write_volatile(0x8CD as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetCrsrState() -> INTEGER { core::ptr::read_volatile(0x8D0 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCrsrState(v: INTEGER) { core::ptr::write_volatile(0x8D0 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetmousemask() -> LONGINT { core::ptr::read_volatile(0x8D6 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetmousemask(v: LONGINT) { core::ptr::write_volatile(0x8D6 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetmouseoffset() -> LONGINT { core::ptr::read_volatile(0x8DA as *const LONGINT) }
-#[inline] pub unsafe fn LMSetmouseoffset(v: LONGINT) { core::ptr::write_volatile(0x8DA as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetJCrsrTask() -> ProcPtr { core::ptr::read_volatile(0x8EE as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJCrsrTask(v: ProcPtr) { core::ptr::write_volatile(0x8EE as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetHiliteMode() -> Byte { core::ptr::read_volatile(0x938 as *const Byte) }
-#[inline] pub unsafe fn LMSetHiliteMode(v: Byte) { core::ptr::write_volatile(0x938 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetPortList() -> Handle { core::ptr::read_volatile(0xD66 as *const Handle) }
-#[inline] pub unsafe fn LMSetPortList(v: Handle) { core::ptr::write_volatile(0xD66 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetTopMapHndl() -> Handle { core::ptr::read_volatile(0xA50 as *const Handle) }
-#[inline] pub unsafe fn LMSetTopMapHndl(v: Handle) { core::ptr::write_volatile(0xA50 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetSysMapHndl() -> Handle { core::ptr::read_volatile(0xA54 as *const Handle) }
-#[inline] pub unsafe fn LMSetSysMapHndl(v: Handle) { core::ptr::write_volatile(0xA54 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetSysMap() -> INTEGER { core::ptr::read_volatile(0xA58 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSysMap(v: INTEGER) { core::ptr::write_volatile(0xA58 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetCurMap() -> INTEGER { core::ptr::read_volatile(0xA5A as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCurMap(v: INTEGER) { core::ptr::write_volatile(0xA5A as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetresreadonly() -> INTEGER { core::ptr::read_volatile(0xA5C as *const INTEGER) }
-#[inline] pub unsafe fn LMSetresreadonly(v: INTEGER) { core::ptr::write_volatile(0xA5C as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetResLoad() -> Boolean { core::ptr::read_volatile(0xA5E as *const Boolean) }
-#[inline] pub unsafe fn LMSetResLoad(v: Boolean) { core::ptr::write_volatile(0xA5E as *mut Boolean, v) }
-#[inline] pub unsafe fn LMGetResErr() -> INTEGER { core::ptr::read_volatile(0xA60 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetResErr(v: INTEGER) { core::ptr::write_volatile(0xA60 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetResErrProc() -> ProcPtr { core::ptr::read_volatile(0xAF2 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetResErrProc(v: ProcPtr) { core::ptr::write_volatile(0xAF2 as *mut ProcPtr, v) }
-#[inline] pub fn LMSysResNameAddr() -> *mut [Byte; 20] { 0xAD8 as *mut [Byte; 20] }
-#[inline] pub unsafe fn LMGetRomMapInsert() -> Byte { core::ptr::read_volatile(0xB9E as *const Byte) }
-#[inline] pub unsafe fn LMSetRomMapInsert(v: Byte) { core::ptr::write_volatile(0xB9E as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetTmpResLoad() -> Byte { core::ptr::read_volatile(0xB9F as *const Byte) }
-#[inline] pub unsafe fn LMSetTmpResLoad(v: Byte) { core::ptr::write_volatile(0xB9F as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetScrapSize() -> LONGINT { core::ptr::read_volatile(0x960 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetScrapSize(v: LONGINT) { core::ptr::write_volatile(0x960 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetScrapHandle() -> Handle { core::ptr::read_volatile(0x964 as *const Handle) }
-#[inline] pub unsafe fn LMSetScrapHandle(v: Handle) { core::ptr::write_volatile(0x964 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetScrapCount() -> INTEGER { core::ptr::read_volatile(0x968 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetScrapCount(v: INTEGER) { core::ptr::write_volatile(0x968 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetScrapState() -> INTEGER { core::ptr::read_volatile(0x96A as *const INTEGER) }
-#[inline] pub unsafe fn LMSetScrapState(v: INTEGER) { core::ptr::write_volatile(0x96A as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetScrapName() -> StringPtr { core::ptr::read_volatile(0x96C as *const StringPtr) }
-#[inline] pub unsafe fn LMSetScrapName(v: StringPtr) { core::ptr::write_volatile(0x96C as *mut StringPtr, v) }
-#[inline] pub unsafe fn LMGetTESysJust() -> INTEGER { core::ptr::read_volatile(0xBAC as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTESysJust(v: INTEGER) { core::ptr::write_volatile(0xBAC as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetloadtrap() -> Byte { core::ptr::read_volatile(0x12D as *const Byte) }
-#[inline] pub unsafe fn LMSetloadtrap(v: Byte) { core::ptr::write_volatile(0x12D as *mut Byte, v) }
-#[inline] pub fn LMFinderNameAddr() -> *mut [Byte; 16] { 0x2E0 as *mut [Byte; 16] }
-#[inline] pub unsafe fn LMGetCurApRefNum() -> INTEGER { core::ptr::read_volatile(0x900 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCurApRefNum(v: INTEGER) { core::ptr::write_volatile(0x900 as *mut INTEGER, v) }
-#[inline] pub fn LMCurApNameAddr() -> *mut [Byte; 34] { 0x910 as *mut [Byte; 34] }
-#[inline] pub unsafe fn LMGetCurJTOffset() -> INTEGER { core::ptr::read_volatile(0x934 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCurJTOffset(v: INTEGER) { core::ptr::write_volatile(0x934 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetCurPageOption() -> INTEGER { core::ptr::read_volatile(0x936 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCurPageOption(v: INTEGER) { core::ptr::write_volatile(0x936 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetAppParmHandle() -> Handle { core::ptr::read_volatile(0xAEC as *const Handle) }
-#[inline] pub unsafe fn LMSetAppParmHandle(v: Handle) { core::ptr::write_volatile(0xAEC as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetSdVolume() -> Byte { core::ptr::read_volatile(0x260 as *const Byte) }
-#[inline] pub unsafe fn LMSetSdVolume(v: Byte) { core::ptr::write_volatile(0x260 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetSoundPtr() -> FTSndRecPtr { core::ptr::read_volatile(0x262 as *const FTSndRecPtr) }
-#[inline] pub unsafe fn LMSetSoundPtr(v: FTSndRecPtr) { core::ptr::write_volatile(0x262 as *mut FTSndRecPtr, v) }
-#[inline] pub unsafe fn LMGetSoundBase() -> Ptr { core::ptr::read_volatile(0x266 as *const Ptr) }
-#[inline] pub unsafe fn LMSetSoundBase(v: Ptr) { core::ptr::write_volatile(0x266 as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetSoundLevel() -> Byte { core::ptr::read_volatile(0x27F as *const Byte) }
-#[inline] pub unsafe fn LMSetSoundLevel(v: Byte) { core::ptr::write_volatile(0x27F as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetCurPitch() -> INTEGER { core::ptr::read_volatile(0x280 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetCurPitch(v: INTEGER) { core::ptr::write_volatile(0x280 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSoundActive() -> Byte { core::ptr::read_volatile(0x27E as *const Byte) }
-#[inline] pub unsafe fn LMSetSoundActive(v: Byte) { core::ptr::write_volatile(0x27E as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetCPUFlag() -> Byte { core::ptr::read_volatile(0x12F as *const Byte) }
-#[inline] pub unsafe fn LMSetCPUFlag(v: Byte) { core::ptr::write_volatile(0x12F as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetTimeDBRA() -> INTEGER { core::ptr::read_volatile(0xD00 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTimeDBRA(v: INTEGER) { core::ptr::write_volatile(0xD00 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetTimeSCCDB() -> INTEGER { core::ptr::read_volatile(0xD02 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTimeSCCDB(v: INTEGER) { core::ptr::write_volatile(0xD02 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetTimeSCSIDB() -> INTEGER { core::ptr::read_volatile(0xDA6 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTimeSCSIDB(v: INTEGER) { core::ptr::write_volatile(0xDA6 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetSFSaveDisk() -> INTEGER { core::ptr::read_volatile(0x214 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSFSaveDisk(v: INTEGER) { core::ptr::write_volatile(0x214 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetCurDirStore() -> LONGINT { core::ptr::read_volatile(0x398 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetCurDirStore(v: LONGINT) { core::ptr::write_volatile(0x398 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetDSAlertTab() -> Ptr { core::ptr::read_volatile(0x2BA as *const Ptr) }
-#[inline] pub unsafe fn LMSetDSAlertTab(v: Ptr) { core::ptr::write_volatile(0x2BA as *mut Ptr, v) }
-#[inline] pub unsafe fn LMGetDSAlertRect() -> Rect { core::ptr::read_volatile(0x3F8 as *const Rect) }
-#[inline] pub unsafe fn LMSetDSAlertRect(v: Rect) { core::ptr::write_volatile(0x3F8 as *mut Rect, v) }
-#[inline] pub unsafe fn LMGetWWExist() -> Byte { core::ptr::read_volatile(0x8F2 as *const Byte) }
-#[inline] pub unsafe fn LMSetWWExist(v: Byte) { core::ptr::write_volatile(0x8F2 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetQDExist() -> Byte { core::ptr::read_volatile(0x8F3 as *const Byte) }
-#[inline] pub unsafe fn LMSetQDExist(v: Byte) { core::ptr::write_volatile(0x8F3 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetTEDoText() -> ProcPtr { core::ptr::read_volatile(0xA70 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetTEDoText(v: ProcPtr) { core::ptr::write_volatile(0xA70 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetTERecal() -> ProcPtr { core::ptr::read_volatile(0xA74 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetTERecal(v: ProcPtr) { core::ptr::write_volatile(0xA74 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetTEScrpLength() -> INTEGER { core::ptr::read_volatile(0xAB0 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetTEScrpLength(v: INTEGER) { core::ptr::write_volatile(0xAB0 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetTEScrpHandle() -> Handle { core::ptr::read_volatile(0xAB4 as *const Handle) }
-#[inline] pub unsafe fn LMSetTEScrpHandle(v: Handle) { core::ptr::write_volatile(0xAB4 as *mut Handle, v) }
-#[inline] pub unsafe fn LMGetKeyThresh() -> INTEGER { core::ptr::read_volatile(0x18E as *const INTEGER) }
-#[inline] pub unsafe fn LMSetKeyThresh(v: INTEGER) { core::ptr::write_volatile(0x18E as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetKeyRepThresh() -> INTEGER { core::ptr::read_volatile(0x190 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetKeyRepThresh(v: INTEGER) { core::ptr::write_volatile(0x190 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetDoubleTime() -> LONGINT { core::ptr::read_volatile(0x2F0 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetDoubleTime(v: LONGINT) { core::ptr::write_volatile(0x2F0 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetCaretTime() -> LONGINT { core::ptr::read_volatile(0x2F4 as *const LONGINT) }
-#[inline] pub unsafe fn LMSetCaretTime(v: LONGINT) { core::ptr::write_volatile(0x2F4 as *mut LONGINT, v) }
-#[inline] pub unsafe fn LMGetScrDmpEnb() -> Byte { core::ptr::read_volatile(0x2F8 as *const Byte) }
-#[inline] pub unsafe fn LMSetScrDmpEnb(v: Byte) { core::ptr::write_volatile(0x2F8 as *mut Byte, v) }
-#[inline] pub unsafe fn LMGetJournalFlag() -> INTEGER { core::ptr::read_volatile(0x8DE as *const INTEGER) }
-#[inline] pub unsafe fn LMSetJournalFlag(v: INTEGER) { core::ptr::write_volatile(0x8DE as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetJournalRef() -> INTEGER { core::ptr::read_volatile(0x8E8 as *const INTEGER) }
-#[inline] pub unsafe fn LMSetJournalRef(v: INTEGER) { core::ptr::write_volatile(0x8E8 as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetVBLQueue() -> QHdr { core::ptr::read_volatile(0x160 as *const QHdr) }
-#[inline] pub unsafe fn LMSetVBLQueue(v: QHdr) { core::ptr::write_volatile(0x160 as *mut QHdr, v) }
-#[inline] pub unsafe fn LMGetJVBLTask() -> ProcPtr { core::ptr::read_volatile(0xD28 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetJVBLTask(v: ProcPtr) { core::ptr::write_volatile(0xD28 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetWindowList() -> WindowPeek { core::ptr::read_volatile(0x9D6 as *const WindowPeek) }
-#[inline] pub unsafe fn LMSetWindowList(v: WindowPeek) { core::ptr::write_volatile(0x9D6 as *mut WindowPeek, v) }
-#[inline] pub unsafe fn LMGetSaveUpdate() -> INTEGER { core::ptr::read_volatile(0x9DA as *const INTEGER) }
-#[inline] pub unsafe fn LMSetSaveUpdate(v: INTEGER) { core::ptr::write_volatile(0x9DA as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetPaintWhite() -> INTEGER { core::ptr::read_volatile(0x9DC as *const INTEGER) }
-#[inline] pub unsafe fn LMSetPaintWhite(v: INTEGER) { core::ptr::write_volatile(0x9DC as *mut INTEGER, v) }
-#[inline] pub unsafe fn LMGetWMgrPort() -> GrafPtr { core::ptr::read_volatile(0x9DE as *const GrafPtr) }
-#[inline] pub unsafe fn LMSetWMgrPort(v: GrafPtr) { core::ptr::write_volatile(0x9DE as *mut GrafPtr, v) }
-#[inline] pub unsafe fn LMGetWMgrCPort() -> CGrafPtr { core::ptr::read_volatile(0xD2C as *const CGrafPtr) }
-#[inline] pub unsafe fn LMSetWMgrCPort(v: CGrafPtr) { core::ptr::write_volatile(0xD2C as *mut CGrafPtr, v) }
-#[inline] pub unsafe fn LMGetOldStructure() -> RgnHandle { core::ptr::read_volatile(0x9E6 as *const RgnHandle) }
-#[inline] pub unsafe fn LMSetOldStructure(v: RgnHandle) { core::ptr::write_volatile(0x9E6 as *mut RgnHandle, v) }
-#[inline] pub unsafe fn LMGetOldContent() -> RgnHandle { core::ptr::read_volatile(0x9EA as *const RgnHandle) }
-#[inline] pub unsafe fn LMSetOldContent(v: RgnHandle) { core::ptr::write_volatile(0x9EA as *mut RgnHandle, v) }
-#[inline] pub unsafe fn LMGetGrayRgn() -> RgnHandle { core::ptr::read_volatile(0x9EE as *const RgnHandle) }
-#[inline] pub unsafe fn LMSetGrayRgn(v: RgnHandle) { core::ptr::write_volatile(0x9EE as *mut RgnHandle, v) }
-#[inline] pub unsafe fn LMGetSaveVisRgn() -> RgnHandle { core::ptr::read_volatile(0x9F2 as *const RgnHandle) }
-#[inline] pub unsafe fn LMSetSaveVisRgn(v: RgnHandle) { core::ptr::write_volatile(0x9F2 as *mut RgnHandle, v) }
-#[inline] pub unsafe fn LMGetDragHook() -> ProcPtr { core::ptr::read_volatile(0x9F6 as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetDragHook(v: ProcPtr) { core::ptr::write_volatile(0x9F6 as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetDragPattern() -> Pattern { core::ptr::read_volatile(0xA34 as *const Pattern) }
-#[inline] pub unsafe fn LMSetDragPattern(v: Pattern) { core::ptr::write_volatile(0xA34 as *mut Pattern, v) }
-#[inline] pub unsafe fn LMGetDeskPattern() -> Pattern { core::ptr::read_volatile(0xA3C as *const Pattern) }
-#[inline] pub unsafe fn LMSetDeskPattern(v: Pattern) { core::ptr::write_volatile(0xA3C as *mut Pattern, v) }
-#[inline] pub unsafe fn LMGetCurActivate() -> WindowPtr { core::ptr::read_volatile(0xA64 as *const WindowPtr) }
-#[inline] pub unsafe fn LMSetCurActivate(v: WindowPtr) { core::ptr::write_volatile(0xA64 as *mut WindowPtr, v) }
-#[inline] pub unsafe fn LMGetCurDeactive() -> WindowPtr { core::ptr::read_volatile(0xA68 as *const WindowPtr) }
-#[inline] pub unsafe fn LMSetCurDeactive(v: WindowPtr) { core::ptr::write_volatile(0xA68 as *mut WindowPtr, v) }
-#[inline] pub unsafe fn LMGetDeskHook() -> ProcPtr { core::ptr::read_volatile(0xA6C as *const ProcPtr) }
-#[inline] pub unsafe fn LMSetDeskHook(v: ProcPtr) { core::ptr::write_volatile(0xA6C as *mut ProcPtr, v) }
-#[inline] pub unsafe fn LMGetGhostWindow() -> WindowPtr { core::ptr::read_volatile(0xA84 as *const WindowPtr) }
-#[inline] pub unsafe fn LMSetGhostWindow(v: WindowPtr) { core::ptr::write_volatile(0xA84 as *mut WindowPtr, v) }
-#[inline] pub unsafe fn LMGetAuxWinHead() -> AuxWinHandle { core::ptr::read_volatile(0xCD0 as *const AuxWinHandle) }
-#[inline] pub unsafe fn LMSetAuxWinHead(v: AuxWinHandle) { core::ptr::write_volatile(0xCD0 as *mut AuxWinHandle, v) }
-#[inline] pub unsafe fn LMGetDeskCPat() -> PixPatHandle { core::ptr::read_volatile(0xCD8 as *const PixPatHandle) }
-#[inline] pub unsafe fn LMSetDeskCPat(v: PixPatHandle) { core::ptr::write_volatile(0xCD8 as *mut PixPatHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKbdLast() -> Byte { core::ptr::read_volatile(0x218 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKbdLast(v: Byte) { core::ptr::write_volatile(0x218 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKbdType() -> Byte { core::ptr::read_volatile(0x21E as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKbdType(v: Byte) { core::ptr::write_volatile(0x21E as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetAE_info() -> AE_info_ptr { core::ptr::read_volatile(0x2B6 as *const AE_info_ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetAE_info(v: AE_info_ptr) { core::ptr::write_volatile(0x2B6 as *mut AE_info_ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetPortBUse() -> Byte { core::ptr::read_volatile(0x291 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetPortBUse(v: Byte) { core::ptr::write_volatile(0x291 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetABusVars() -> Ptr { core::ptr::read_volatile(0x2D8 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetABusVars(v: Ptr) { core::ptr::write_volatile(0x2D8 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetABusDCE() -> Ptr { core::ptr::read_volatile(0x2DC as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetABusDCE(v: Ptr) { core::ptr::write_volatile(0x2DC as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTheGDevice() -> GDHandle { core::ptr::read_volatile(0xCC8 as *const GDHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTheGDevice(v: GDHandle) { core::ptr::write_volatile(0xCC8 as *mut GDHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMainDevice() -> GDHandle { core::ptr::read_volatile(0x8A4 as *const GDHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMainDevice(v: GDHandle) { core::ptr::write_volatile(0x8A4 as *mut GDHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDeviceList() -> GDHandle { core::ptr::read_volatile(0x8A8 as *const GDHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDeviceList(v: GDHandle) { core::ptr::write_volatile(0x8A8 as *mut GDHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetHiliteRGB() -> RGBColor { core::ptr::read_volatile(0xDA0 as *const RGBColor) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetHiliteRGB(v: RGBColor) { core::ptr::write_volatile(0xDA0 as *mut RGBColor, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetAuxCtlHead() -> AuxCtlHandle { core::ptr::read_volatile(0xCD4 as *const AuxCtlHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetAuxCtlHead(v: AuxCtlHandle) { core::ptr::write_volatile(0xCD4 as *mut AuxCtlHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSEvtEnb() -> Byte { core::ptr::read_volatile(0x15C as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSEvtEnb(v: Byte) { core::ptr::write_volatile(0x15C as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetUTableBase() -> DCtlHandlePtr { core::ptr::read_volatile(0x11C as *const DCtlHandlePtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetUTableBase(v: DCtlHandlePtr) { core::ptr::write_volatile(0x11C as *mut DCtlHandlePtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMLvl1DTAddr() -> *mut [ProcPtr; 8] { 0x192 as *mut [ProcPtr; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMLvl2DTAddr() -> *mut [ProcPtr; 8] { 0x1B2 as *mut [ProcPtr; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetUnitNtryCnt() -> INTEGER { core::ptr::read_volatile(0x1D2 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetUnitNtryCnt(v: INTEGER) { core::ptr::write_volatile(0x1D2 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetVIA() -> Ptr { core::ptr::read_volatile(0x1D4 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetVIA(v: Ptr) { core::ptr::write_volatile(0x1D4 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSCCRd() -> Ptr { core::ptr::read_volatile(0x1D8 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSCCRd(v: Ptr) { core::ptr::write_volatile(0x1D8 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSCCWr() -> Ptr { core::ptr::read_volatile(0x1DC as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSCCWr(v: Ptr) { core::ptr::write_volatile(0x1DC as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetIWM() -> Ptr { core::ptr::read_volatile(0x1E0 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetIWM(v: Ptr) { core::ptr::write_volatile(0x1E0 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMExtStsDTAddr() -> *mut [ProcPtr; 4] { 0x2BE as *mut [ProcPtr; 4] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJFetch() -> Ptr { core::ptr::read_volatile(0x8F4 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJFetch(v: Ptr) { core::ptr::write_volatile(0x8F4 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJStash() -> Ptr { core::ptr::read_volatile(0x8F8 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJStash(v: Ptr) { core::ptr::write_volatile(0x8F8 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJIODone() -> Ptr { core::ptr::read_volatile(0x8FC as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJIODone(v: Ptr) { core::ptr::write_volatile(0x8FC as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetResumeProc() -> ProcPtr { core::ptr::read_volatile(0xA8C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetResumeProc(v: ProcPtr) { core::ptr::write_volatile(0xA8C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetANumber() -> INTEGER { core::ptr::read_volatile(0xA98 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetANumber(v: INTEGER) { core::ptr::write_volatile(0xA98 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetACount() -> INTEGER { core::ptr::read_volatile(0xA9A as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetACount(v: INTEGER) { core::ptr::write_volatile(0xA9A as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDABeeper() -> SoundUPP { core::ptr::read_volatile(0xA9C as *const SoundUPP) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDABeeper(v: SoundUPP) { core::ptr::write_volatile(0xA9C as *mut SoundUPP, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMDAStringsAddr() -> *mut [Handle; 4] { 0xAA0 as *mut [Handle; 4] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDlgFont() -> INTEGER { core::ptr::read_volatile(0xAFA as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDlgFont(v: INTEGER) { core::ptr::write_volatile(0xAFA as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMKeyMapAddr() -> *mut [u8; 16] { 0x174 as *mut [u8; 16] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBootDrive() -> INTEGER { core::ptr::read_volatile(0x210 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBootDrive(v: INTEGER) { core::ptr::write_volatile(0x210 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDrvQHdr() -> QHdr { core::ptr::read_volatile(0x308 as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDrvQHdr(v: QHdr) { core::ptr::write_volatile(0x308 as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetEjectNotify() -> ProcPtr { core::ptr::read_volatile(0x338 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetEjectNotify(v: ProcPtr) { core::ptr::write_volatile(0x338 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetFCBSPtr() -> Ptr { core::ptr::read_volatile(0x34E as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetFCBSPtr(v: Ptr) { core::ptr::write_volatile(0x34E as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDefVCBPtr() -> VCBPtr { core::ptr::read_volatile(0x352 as *const VCBPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDefVCBPtr(v: VCBPtr) { core::ptr::write_volatile(0x352 as *mut VCBPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetVCBQHdr() -> QHdr { core::ptr::read_volatile(0x356 as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetVCBQHdr(v: QHdr) { core::ptr::write_volatile(0x356 as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetFSQHdr() -> QHdr { core::ptr::read_volatile(0x360 as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetFSQHdr(v: QHdr) { core::ptr::write_volatile(0x360 as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWDCBsPtr() -> Ptr { core::ptr::read_volatile(0x372 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWDCBsPtr(v: Ptr) { core::ptr::write_volatile(0x372 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDefVRefNum() -> INTEGER { core::ptr::read_volatile(0x384 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDefVRefNum(v: INTEGER) { core::ptr::write_volatile(0x384 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetToExtFS() -> Ptr { core::ptr::read_volatile(0x3F2 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetToExtFS(v: Ptr) { core::ptr::write_volatile(0x3F2 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetFSFCBLen() -> INTEGER { core::ptr::read_volatile(0x3F6 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetFSFCBLen(v: INTEGER) { core::ptr::write_volatile(0x3F6 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJSwapFont() -> ProcPtr { core::ptr::read_volatile(0x8E0 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJSwapFont(v: ProcPtr) { core::ptr::write_volatile(0x8E0 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWidthListHand() -> Handle { core::ptr::read_volatile(0x8E4 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWidthListHand(v: Handle) { core::ptr::write_volatile(0x8E4 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetROMFont0() -> Handle { core::ptr::read_volatile(0x980 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetROMFont0(v: Handle) { core::ptr::write_volatile(0x980 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetApFontID() -> INTEGER { core::ptr::read_volatile(0x984 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetApFontID(v: INTEGER) { core::ptr::write_volatile(0x984 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetROMlib_myfmi() -> FMInput { core::ptr::read_volatile(0x988 as *const FMInput) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetROMlib_myfmi(v: FMInput) { core::ptr::write_volatile(0x988 as *mut FMInput, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetROMlib_fmo() -> FMOutput { core::ptr::read_volatile(0x998 as *const FMOutput) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetROMlib_fmo(v: FMOutput) { core::ptr::write_volatile(0x998 as *mut FMOutput, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetFScaleDisable() -> Byte { core::ptr::read_volatile(0xA63 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetFScaleDisable(v: Byte) { core::ptr::write_volatile(0xA63 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWidthPtr() -> WidthTablePtr { core::ptr::read_volatile(0xB10 as *const WidthTablePtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWidthPtr(v: WidthTablePtr) { core::ptr::write_volatile(0xB10 as *mut WidthTablePtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWidthTabHandle() -> WidthTableHandle { core::ptr::read_volatile(0xB2A as *const WidthTableHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWidthTabHandle(v: WidthTableHandle) { core::ptr::write_volatile(0xB2A as *mut WidthTableHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetIntlSpec() -> LONGINT { core::ptr::read_volatile(0xBA0 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetIntlSpec(v: LONGINT) { core::ptr::write_volatile(0xBA0 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysFontFam() -> INTEGER { core::ptr::read_volatile(0xBA6 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysFontFam(v: INTEGER) { core::ptr::write_volatile(0xBA6 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysFontSiz() -> INTEGER { core::ptr::read_volatile(0xBA8 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysFontSiz(v: INTEGER) { core::ptr::write_volatile(0xBA8 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetLastFOND() -> FamRecHandle { core::ptr::read_volatile(0xBC2 as *const FamRecHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetLastFOND(v: FamRecHandle) { core::ptr::write_volatile(0xBC2 as *mut FamRecHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetfondid() -> INTEGER { core::ptr::read_volatile(0xBC6 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetfondid(v: INTEGER) { core::ptr::write_volatile(0xBC6 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetFractEnable() -> Byte { core::ptr::read_volatile(0xBF4 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetFractEnable(v: Byte) { core::ptr::write_volatile(0xBF4 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSynListHandle() -> Handle { core::ptr::read_volatile(0xD32 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSynListHandle(v: Handle) { core::ptr::write_volatile(0xD32 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetnilhandle() -> Ptr { core::ptr::read_volatile(0x0 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetnilhandle(v: Ptr) { core::ptr::write_volatile(0x0 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMtrapvectorsAddr() -> *mut [LONGINT; 10] { 0x80 as *mut [LONGINT; 10] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetdodusesit() -> Ptr { core::ptr::read_volatile(0xE4 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetdodusesit(v: Ptr) { core::ptr::write_volatile(0xE4 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGethyperlong() -> LONGINT { core::ptr::read_volatile(0x1AA as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSethyperlong(v: LONGINT) { core::ptr::write_volatile(0x1AA as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetmathones() -> LONGINT { core::ptr::read_volatile(0x282 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetmathones(v: LONGINT) { core::ptr::write_volatile(0x282 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetROM85() -> INTEGER { core::ptr::read_volatile(0x28E as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetROM85(v: INTEGER) { core::ptr::write_volatile(0x28E as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBufTgFNum() -> LONGINT { core::ptr::read_volatile(0x2FC as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBufTgFNum(v: LONGINT) { core::ptr::write_volatile(0x2FC as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBufTgFFlg() -> INTEGER { core::ptr::read_volatile(0x300 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBufTgFFlg(v: INTEGER) { core::ptr::write_volatile(0x300 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBufTgFBkNum() -> INTEGER { core::ptr::read_volatile(0x302 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBufTgFBkNum(v: INTEGER) { core::ptr::write_volatile(0x302 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBufTgDate() -> LONGINT { core::ptr::read_volatile(0x304 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBufTgDate(v: LONGINT) { core::ptr::write_volatile(0x304 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMCLKPCmiss1() -> INTEGER { core::ptr::read_volatile(0x3A0 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMCLKPCmiss1(v: INTEGER) { core::ptr::write_volatile(0x3A0 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMCLKPCmiss2() -> INTEGER { core::ptr::read_volatile(0x3A6 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMCLKPCmiss2(v: INTEGER) { core::ptr::write_volatile(0x3A6 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJFLUSH() -> VoidUPP { core::ptr::read_volatile(0x6F4 as *const VoidUPP) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJFLUSH(v: VoidUPP) { core::ptr::write_volatile(0x6F4 as *mut VoidUPP, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJResUnknown1() -> VoidUPP { core::ptr::read_volatile(0x700 as *const VoidUPP) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJResUnknown1(v: VoidUPP) { core::ptr::write_volatile(0x700 as *mut VoidUPP, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJResUnknown2() -> VoidUPP { core::ptr::read_volatile(0x714 as *const VoidUPP) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJResUnknown2(v: VoidUPP) { core::ptr::write_volatile(0x714 as *mut VoidUPP, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetgraphlooksat() -> INTEGER { core::ptr::read_volatile(0x952 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetgraphlooksat(v: INTEGER) { core::ptr::write_volatile(0x952 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetmacwritespace() -> LONGINT { core::ptr::read_volatile(0x954 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetmacwritespace(v: LONGINT) { core::ptr::write_volatile(0x954 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDSErrCode() -> INTEGER { core::ptr::read_volatile(0xAF0 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDSErrCode(v: INTEGER) { core::ptr::write_volatile(0xAF0 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSCSIFlags() -> INTEGER { core::ptr::read_volatile(0xB22 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSCSIFlags(v: INTEGER) { core::ptr::write_volatile(0xB22 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetLastSPExtra() -> LONGINT { core::ptr::read_volatile(0xB4C as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetLastSPExtra(v: LONGINT) { core::ptr::write_volatile(0xB4C as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetlastlowglobal() -> LONGINT { core::ptr::read_volatile(0x2000 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetlastlowglobal(v: LONGINT) { core::ptr::write_volatile(0x2000 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMacPgm() -> *mut PgmInfo1 { core::ptr::read_volatile(0x316 as *const *mut PgmInfo1) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMacPgm(v: *mut PgmInfo1) { core::ptr::write_volatile(0x316 as *mut *mut PgmInfo1, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMemTop() -> Ptr { core::ptr::read_volatile(0x108 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMemTop(v: Ptr) { core::ptr::write_volatile(0x108 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetBufPtr() -> Ptr { core::ptr::read_volatile(0x10C as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetBufPtr(v: Ptr) { core::ptr::write_volatile(0x10C as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetHeapEnd() -> Ptr { core::ptr::read_volatile(0x114 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetHeapEnd(v: Ptr) { core::ptr::write_volatile(0x114 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTheZone() -> THz { core::ptr::read_volatile(0x118 as *const THz) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTheZone(v: THz) { core::ptr::write_volatile(0x118 as *mut THz, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetApplLimit() -> Ptr { core::ptr::read_volatile(0x130 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetApplLimit(v: Ptr) { core::ptr::write_volatile(0x130 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMemErr() -> INTEGER { core::ptr::read_volatile(0x220 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMemErr(v: INTEGER) { core::ptr::write_volatile(0x220 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysZone() -> THz { core::ptr::read_volatile(0x2A6 as *const THz) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysZone(v: THz) { core::ptr::write_volatile(0x2A6 as *mut THz, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetApplZone() -> THz { core::ptr::read_volatile(0x2AA as *const THz) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetApplZone(v: THz) { core::ptr::write_volatile(0x2AA as *mut THz, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetROMBase() -> Ptr { core::ptr::read_volatile(0x2AE as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetROMBase(v: Ptr) { core::ptr::write_volatile(0x2AE as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetRAMBase() -> Ptr { core::ptr::read_volatile(0x2B2 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetRAMBase(v: Ptr) { core::ptr::write_volatile(0x2B2 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetheapcheck() -> Ptr { core::ptr::read_volatile(0x316 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetheapcheck(v: Ptr) { core::ptr::write_volatile(0x316 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetLo3Bytes() -> LONGINT { core::ptr::read_volatile(0x31A as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetLo3Bytes(v: LONGINT) { core::ptr::write_volatile(0x31A as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMinStack() -> LONGINT { core::ptr::read_volatile(0x31E as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMinStack(v: LONGINT) { core::ptr::write_volatile(0x31E as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDefltStack() -> LONGINT { core::ptr::read_volatile(0x322 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDefltStack(v: LONGINT) { core::ptr::write_volatile(0x322 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetGZRootHnd() -> Handle { core::ptr::read_volatile(0x328 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetGZRootHnd(v: Handle) { core::ptr::write_volatile(0x328 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetGZMoveHnd() -> Handle { core::ptr::read_volatile(0x330 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetGZMoveHnd(v: Handle) { core::ptr::write_volatile(0x330 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetIAZNotify() -> ProcPtr { core::ptr::read_volatile(0x33C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetIAZNotify(v: ProcPtr) { core::ptr::write_volatile(0x33C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurrentA5() -> Ptr { core::ptr::read_volatile(0x904 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurrentA5(v: Ptr) { core::ptr::write_volatile(0x904 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurStackBase() -> Ptr { core::ptr::read_volatile(0x908 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurStackBase(v: Ptr) { core::ptr::write_volatile(0x908 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMScratch20Addr() -> *mut [Byte; 20] { 0x1E4 as *mut [Byte; 20] }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMToolScratchAddr() -> *mut [Byte; 8] { 0x9CE as *mut [Byte; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMScratch8Addr() -> *mut [Byte; 8] { 0x9FA as *mut [Byte; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetOneOne() -> LONGINT { core::ptr::read_volatile(0xA02 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetOneOne(v: LONGINT) { core::ptr::write_volatile(0xA02 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMinusOne() -> LONGINT { core::ptr::read_volatile(0xA06 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMinusOne(v: LONGINT) { core::ptr::write_volatile(0xA06 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMApplScratchAddr() -> *mut [Byte; 12] { 0xA78 as *mut [Byte; 12] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTopMenuItem() -> INTEGER { core::ptr::read_volatile(0xA0A as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTopMenuItem(v: INTEGER) { core::ptr::write_volatile(0xA0A as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetAtMenuBottom() -> INTEGER { core::ptr::read_volatile(0xA0C as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetAtMenuBottom(v: INTEGER) { core::ptr::write_volatile(0xA0C as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMenuList() -> Handle { core::ptr::read_volatile(0xA1C as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMenuList(v: Handle) { core::ptr::write_volatile(0xA1C as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBarEnable() -> INTEGER { core::ptr::read_volatile(0xA20 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBarEnable(v: INTEGER) { core::ptr::write_volatile(0xA20 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMenuFlash() -> INTEGER { core::ptr::read_volatile(0xA24 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMenuFlash(v: INTEGER) { core::ptr::write_volatile(0xA24 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTheMenu() -> INTEGER { core::ptr::read_volatile(0xA26 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTheMenu(v: INTEGER) { core::ptr::write_volatile(0xA26 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBarHook() -> ProcPtr { core::ptr::read_volatile(0xA2C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBarHook(v: ProcPtr) { core::ptr::write_volatile(0xA2C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMenuHook() -> ProcPtr { core::ptr::read_volatile(0xA30 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMenuHook(v: ProcPtr) { core::ptr::write_volatile(0xA30 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMenuDisable() -> LONGINT { core::ptr::read_volatile(0xB54 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMenuDisable(v: LONGINT) { core::ptr::write_volatile(0xB54 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBDFHndl() -> Handle { core::ptr::read_volatile(0xB58 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBDFHndl(v: Handle) { core::ptr::write_volatile(0xB58 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBSaveLoc() -> Handle { core::ptr::read_volatile(0xB5C as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBSaveLoc(v: Handle) { core::ptr::write_volatile(0xB5C as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBarHeight() -> INTEGER { core::ptr::read_volatile(0xBAA as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBarHeight(v: INTEGER) { core::ptr::write_volatile(0xBAA as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMenuCInfo() -> MCTableHandle { core::ptr::read_volatile(0xD50 as *const MCTableHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMenuCInfo(v: MCTableHandle) { core::ptr::write_volatile(0xD50 as *mut MCTableHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetmonkeylives() -> INTEGER { core::ptr::read_volatile(0x100 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetmonkeylives(v: INTEGER) { core::ptr::write_volatile(0x100 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysEvtMask() -> INTEGER { core::ptr::read_volatile(0x144 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysEvtMask(v: INTEGER) { core::ptr::write_volatile(0x144 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetEventQueue() -> QHdr { core::ptr::read_volatile(0x14A as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetEventQueue(v: QHdr) { core::ptr::write_volatile(0x14A as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTicks() -> ULONGINT { core::ptr::read_volatile(0x16A as *const ULONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTicks(v: ULONGINT) { core::ptr::write_volatile(0x16A as *mut ULONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMBState() -> Byte { core::ptr::read_volatile(0x172 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMBState(v: Byte) { core::ptr::write_volatile(0x172 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMTemp() -> Point { core::ptr::read_volatile(0x828 as *const Point) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMTemp(v: Point) { core::ptr::write_volatile(0x828 as *mut Point, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMouseLocation() -> Point { core::ptr::read_volatile(0x82C as *const Point) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMouseLocation(v: Point) { core::ptr::write_volatile(0x82C as *mut Point, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMouseLocation2() -> Point { core::ptr::read_volatile(0x830 as *const Point) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMouseLocation2(v: Point) { core::ptr::write_volatile(0x830 as *mut Point, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysVersion() -> INTEGER { core::ptr::read_volatile(0x15A as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysVersion(v: INTEGER) { core::ptr::write_volatile(0x15A as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPValid() -> Byte { core::ptr::read_volatile(0x1F8 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPValid(v: Byte) { core::ptr::write_volatile(0x1F8 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPATalkA() -> Byte { core::ptr::read_volatile(0x1F9 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPATalkA(v: Byte) { core::ptr::write_volatile(0x1F9 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPATalkB() -> Byte { core::ptr::read_volatile(0x1FA as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPATalkB(v: Byte) { core::ptr::write_volatile(0x1FA as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPConfig() -> Byte { core::ptr::read_volatile(0x1FB as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPConfig(v: Byte) { core::ptr::write_volatile(0x1FB as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPPortA() -> INTEGER { core::ptr::read_volatile(0x1FC as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPPortA(v: INTEGER) { core::ptr::write_volatile(0x1FC as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPPortB() -> INTEGER { core::ptr::read_volatile(0x1FE as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPPortB(v: INTEGER) { core::ptr::write_volatile(0x1FE as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPAlarm() -> LONGINT { core::ptr::read_volatile(0x200 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPAlarm(v: LONGINT) { core::ptr::write_volatile(0x200 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPFont() -> INTEGER { core::ptr::read_volatile(0x204 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPFont(v: INTEGER) { core::ptr::write_volatile(0x204 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPKbd() -> Byte { core::ptr::read_volatile(0x206 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPKbd(v: Byte) { core::ptr::write_volatile(0x206 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPPrint() -> Byte { core::ptr::read_volatile(0x207 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPPrint(v: Byte) { core::ptr::write_volatile(0x207 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPVolCtl() -> Byte { core::ptr::read_volatile(0x208 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPVolCtl(v: Byte) { core::ptr::write_volatile(0x208 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPClikCaret() -> Byte { core::ptr::read_volatile(0x209 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPClikCaret(v: Byte) { core::ptr::write_volatile(0x209 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSPMisc2() -> Byte { core::ptr::read_volatile(0x20B as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSPMisc2(v: Byte) { core::ptr::write_volatile(0x20B as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTime() -> ULONGINT { core::ptr::read_volatile(0x20C as *const ULONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTime(v: ULONGINT) { core::ptr::write_volatile(0x20C as *mut ULONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCrsrThresh() -> INTEGER { core::ptr::read_volatile(0x8EC as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCrsrThresh(v: INTEGER) { core::ptr::write_volatile(0x8EC as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMMUType() -> Byte { core::ptr::read_volatile(0xCB1 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMMUType(v: Byte) { core::ptr::write_volatile(0xCB1 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetMMU32Bit() -> Byte { core::ptr::read_volatile(0xCB2 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetMMU32Bit(v: Byte) { core::ptr::write_volatile(0xCB2 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDTQueue() -> QHdr { core::ptr::read_volatile(0xD92 as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDTQueue(v: QHdr) { core::ptr::write_volatile(0xD92 as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJDTInstall() -> ProcPtr { core::ptr::read_volatile(0xD9C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJDTInstall(v: ProcPtr) { core::ptr::write_volatile(0xD9C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMAppPacksAddr() -> *mut [Handle; 8] { 0xAB8 as *mut [Handle; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetPrintErr() -> INTEGER { core::ptr::read_volatile(0x944 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetPrintErr(v: INTEGER) { core::ptr::write_volatile(0x944 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrVRes() -> INTEGER { core::ptr::read_volatile(0x102 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrVRes(v: INTEGER) { core::ptr::write_volatile(0x102 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrHRes() -> INTEGER { core::ptr::read_volatile(0x104 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrHRes(v: INTEGER) { core::ptr::write_volatile(0x104 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScreenRow() -> INTEGER { core::ptr::read_volatile(0x106 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScreenRow(v: INTEGER) { core::ptr::write_volatile(0x106 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetRndSeed() -> LONGINT { core::ptr::read_volatile(0x156 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetRndSeed(v: LONGINT) { core::ptr::write_volatile(0x156 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMScreenVarsAddr() -> *mut [Byte; 8] { 0x292 as *mut [Byte; 8] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKey1Trans() -> Ptr { core::ptr::read_volatile(0x29E as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKey1Trans(v: Ptr) { core::ptr::write_volatile(0x29E as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKey2Trans() -> Ptr { core::ptr::read_volatile(0x2A2 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKey2Trans(v: Ptr) { core::ptr::write_volatile(0x2A2 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJUnknown574() -> ProcPtr { core::ptr::read_volatile(0x574 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJUnknown574(v: ProcPtr) { core::ptr::write_volatile(0x574 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJADBProc() -> ProcPtr { core::ptr::read_volatile(0x6B8 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJADBProc(v: ProcPtr) { core::ptr::write_volatile(0x6B8 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJHideCursor() -> ProcPtr { core::ptr::read_volatile(0x800 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJHideCursor(v: ProcPtr) { core::ptr::write_volatile(0x800 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJShowCursor() -> ProcPtr { core::ptr::read_volatile(0x804 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJShowCursor(v: ProcPtr) { core::ptr::write_volatile(0x804 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJShieldCursor() -> ProcPtr { core::ptr::read_volatile(0x808 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJShieldCursor(v: ProcPtr) { core::ptr::write_volatile(0x808 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJScrnAddr() -> ProcPtr { core::ptr::read_volatile(0x80C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJScrnAddr(v: ProcPtr) { core::ptr::write_volatile(0x80C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJScrnSize() -> ProcPtr { core::ptr::read_volatile(0x810 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJScrnSize(v: ProcPtr) { core::ptr::write_volatile(0x810 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJInitCrsr() -> ProcPtr { core::ptr::read_volatile(0x814 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJInitCrsr(v: ProcPtr) { core::ptr::write_volatile(0x814 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJSetCrsr() -> ProcPtr { core::ptr::read_volatile(0x818 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJSetCrsr(v: ProcPtr) { core::ptr::write_volatile(0x818 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJCrsrObscure() -> ProcPtr { core::ptr::read_volatile(0x81C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJCrsrObscure(v: ProcPtr) { core::ptr::write_volatile(0x81C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJUpdateProc() -> ProcPtr { core::ptr::read_volatile(0x820 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJUpdateProc(v: ProcPtr) { core::ptr::write_volatile(0x820 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrnBase() -> Ptr { core::ptr::read_volatile(0x824 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrnBase(v: Ptr) { core::ptr::write_volatile(0x824 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCrsrPin() -> Rect { core::ptr::read_volatile(0x834 as *const Rect) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCrsrPin(v: Rect) { core::ptr::write_volatile(0x834 as *mut Rect, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetQDColors() -> Byte { core::ptr::read_volatile(0x8B0 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetQDColors(v: Byte) { core::ptr::write_volatile(0x8B0 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCrsrVis() -> Boolean { core::ptr::read_volatile(0x8CC as *const Boolean) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCrsrVis(v: Boolean) { core::ptr::write_volatile(0x8CC as *mut Boolean, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCrsrBusy() -> Byte { core::ptr::read_volatile(0x8CD as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCrsrBusy(v: Byte) { core::ptr::write_volatile(0x8CD as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCrsrState() -> INTEGER { core::ptr::read_volatile(0x8D0 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCrsrState(v: INTEGER) { core::ptr::write_volatile(0x8D0 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetmousemask() -> LONGINT { core::ptr::read_volatile(0x8D6 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetmousemask(v: LONGINT) { core::ptr::write_volatile(0x8D6 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetmouseoffset() -> LONGINT { core::ptr::read_volatile(0x8DA as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetmouseoffset(v: LONGINT) { core::ptr::write_volatile(0x8DA as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJCrsrTask() -> ProcPtr { core::ptr::read_volatile(0x8EE as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJCrsrTask(v: ProcPtr) { core::ptr::write_volatile(0x8EE as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetHiliteMode() -> Byte { core::ptr::read_volatile(0x938 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetHiliteMode(v: Byte) { core::ptr::write_volatile(0x938 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetPortList() -> Handle { core::ptr::read_volatile(0xD66 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetPortList(v: Handle) { core::ptr::write_volatile(0xD66 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTopMapHndl() -> Handle { core::ptr::read_volatile(0xA50 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTopMapHndl(v: Handle) { core::ptr::write_volatile(0xA50 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysMapHndl() -> Handle { core::ptr::read_volatile(0xA54 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysMapHndl(v: Handle) { core::ptr::write_volatile(0xA54 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSysMap() -> INTEGER { core::ptr::read_volatile(0xA58 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSysMap(v: INTEGER) { core::ptr::write_volatile(0xA58 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurMap() -> INTEGER { core::ptr::read_volatile(0xA5A as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurMap(v: INTEGER) { core::ptr::write_volatile(0xA5A as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetresreadonly() -> INTEGER { core::ptr::read_volatile(0xA5C as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetresreadonly(v: INTEGER) { core::ptr::write_volatile(0xA5C as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetResLoad() -> Boolean { core::ptr::read_volatile(0xA5E as *const Boolean) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetResLoad(v: Boolean) { core::ptr::write_volatile(0xA5E as *mut Boolean, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetResErr() -> INTEGER { core::ptr::read_volatile(0xA60 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetResErr(v: INTEGER) { core::ptr::write_volatile(0xA60 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetResErrProc() -> ProcPtr { core::ptr::read_volatile(0xAF2 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetResErrProc(v: ProcPtr) { core::ptr::write_volatile(0xAF2 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMSysResNameAddr() -> *mut [Byte; 20] { 0xAD8 as *mut [Byte; 20] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetRomMapInsert() -> Byte { core::ptr::read_volatile(0xB9E as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetRomMapInsert(v: Byte) { core::ptr::write_volatile(0xB9E as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTmpResLoad() -> Byte { core::ptr::read_volatile(0xB9F as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTmpResLoad(v: Byte) { core::ptr::write_volatile(0xB9F as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrapSize() -> LONGINT { core::ptr::read_volatile(0x960 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrapSize(v: LONGINT) { core::ptr::write_volatile(0x960 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrapHandle() -> Handle { core::ptr::read_volatile(0x964 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrapHandle(v: Handle) { core::ptr::write_volatile(0x964 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrapCount() -> INTEGER { core::ptr::read_volatile(0x968 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrapCount(v: INTEGER) { core::ptr::write_volatile(0x968 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrapState() -> INTEGER { core::ptr::read_volatile(0x96A as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrapState(v: INTEGER) { core::ptr::write_volatile(0x96A as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrapName() -> StringPtr { core::ptr::read_volatile(0x96C as *const StringPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrapName(v: StringPtr) { core::ptr::write_volatile(0x96C as *mut StringPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTESysJust() -> INTEGER { core::ptr::read_volatile(0xBAC as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTESysJust(v: INTEGER) { core::ptr::write_volatile(0xBAC as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetloadtrap() -> Byte { core::ptr::read_volatile(0x12D as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetloadtrap(v: Byte) { core::ptr::write_volatile(0x12D as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMFinderNameAddr() -> *mut [Byte; 16] { 0x2E0 as *mut [Byte; 16] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurApRefNum() -> INTEGER { core::ptr::read_volatile(0x900 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurApRefNum(v: INTEGER) { core::ptr::write_volatile(0x900 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub fn LMCurApNameAddr() -> *mut [Byte; 34] { 0x910 as *mut [Byte; 34] }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurJTOffset() -> INTEGER { core::ptr::read_volatile(0x934 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurJTOffset(v: INTEGER) { core::ptr::write_volatile(0x934 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurPageOption() -> INTEGER { core::ptr::read_volatile(0x936 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurPageOption(v: INTEGER) { core::ptr::write_volatile(0x936 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetAppParmHandle() -> Handle { core::ptr::read_volatile(0xAEC as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetAppParmHandle(v: Handle) { core::ptr::write_volatile(0xAEC as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSdVolume() -> Byte { core::ptr::read_volatile(0x260 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSdVolume(v: Byte) { core::ptr::write_volatile(0x260 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSoundPtr() -> FTSndRecPtr { core::ptr::read_volatile(0x262 as *const FTSndRecPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSoundPtr(v: FTSndRecPtr) { core::ptr::write_volatile(0x262 as *mut FTSndRecPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSoundBase() -> Ptr { core::ptr::read_volatile(0x266 as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSoundBase(v: Ptr) { core::ptr::write_volatile(0x266 as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSoundLevel() -> Byte { core::ptr::read_volatile(0x27F as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSoundLevel(v: Byte) { core::ptr::write_volatile(0x27F as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurPitch() -> INTEGER { core::ptr::read_volatile(0x280 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurPitch(v: INTEGER) { core::ptr::write_volatile(0x280 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSoundActive() -> Byte { core::ptr::read_volatile(0x27E as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSoundActive(v: Byte) { core::ptr::write_volatile(0x27E as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCPUFlag() -> Byte { core::ptr::read_volatile(0x12F as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCPUFlag(v: Byte) { core::ptr::write_volatile(0x12F as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTimeDBRA() -> INTEGER { core::ptr::read_volatile(0xD00 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTimeDBRA(v: INTEGER) { core::ptr::write_volatile(0xD00 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTimeSCCDB() -> INTEGER { core::ptr::read_volatile(0xD02 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTimeSCCDB(v: INTEGER) { core::ptr::write_volatile(0xD02 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTimeSCSIDB() -> INTEGER { core::ptr::read_volatile(0xDA6 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTimeSCSIDB(v: INTEGER) { core::ptr::write_volatile(0xDA6 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSFSaveDisk() -> INTEGER { core::ptr::read_volatile(0x214 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSFSaveDisk(v: INTEGER) { core::ptr::write_volatile(0x214 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurDirStore() -> LONGINT { core::ptr::read_volatile(0x398 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurDirStore(v: LONGINT) { core::ptr::write_volatile(0x398 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDSAlertTab() -> Ptr { core::ptr::read_volatile(0x2BA as *const Ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDSAlertTab(v: Ptr) { core::ptr::write_volatile(0x2BA as *mut Ptr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDSAlertRect() -> Rect { core::ptr::read_volatile(0x3F8 as *const Rect) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDSAlertRect(v: Rect) { core::ptr::write_volatile(0x3F8 as *mut Rect, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWWExist() -> Byte { core::ptr::read_volatile(0x8F2 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWWExist(v: Byte) { core::ptr::write_volatile(0x8F2 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetQDExist() -> Byte { core::ptr::read_volatile(0x8F3 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetQDExist(v: Byte) { core::ptr::write_volatile(0x8F3 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTEDoText() -> ProcPtr { core::ptr::read_volatile(0xA70 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTEDoText(v: ProcPtr) { core::ptr::write_volatile(0xA70 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTERecal() -> ProcPtr { core::ptr::read_volatile(0xA74 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTERecal(v: ProcPtr) { core::ptr::write_volatile(0xA74 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTEScrpLength() -> INTEGER { core::ptr::read_volatile(0xAB0 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTEScrpLength(v: INTEGER) { core::ptr::write_volatile(0xAB0 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetTEScrpHandle() -> Handle { core::ptr::read_volatile(0xAB4 as *const Handle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetTEScrpHandle(v: Handle) { core::ptr::write_volatile(0xAB4 as *mut Handle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKeyThresh() -> INTEGER { core::ptr::read_volatile(0x18E as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKeyThresh(v: INTEGER) { core::ptr::write_volatile(0x18E as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetKeyRepThresh() -> INTEGER { core::ptr::read_volatile(0x190 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetKeyRepThresh(v: INTEGER) { core::ptr::write_volatile(0x190 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDoubleTime() -> LONGINT { core::ptr::read_volatile(0x2F0 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDoubleTime(v: LONGINT) { core::ptr::write_volatile(0x2F0 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCaretTime() -> LONGINT { core::ptr::read_volatile(0x2F4 as *const LONGINT) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCaretTime(v: LONGINT) { core::ptr::write_volatile(0x2F4 as *mut LONGINT, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetScrDmpEnb() -> Byte { core::ptr::read_volatile(0x2F8 as *const Byte) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetScrDmpEnb(v: Byte) { core::ptr::write_volatile(0x2F8 as *mut Byte, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJournalFlag() -> INTEGER { core::ptr::read_volatile(0x8DE as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJournalFlag(v: INTEGER) { core::ptr::write_volatile(0x8DE as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJournalRef() -> INTEGER { core::ptr::read_volatile(0x8E8 as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJournalRef(v: INTEGER) { core::ptr::write_volatile(0x8E8 as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetVBLQueue() -> QHdr { core::ptr::read_volatile(0x160 as *const QHdr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetVBLQueue(v: QHdr) { core::ptr::write_volatile(0x160 as *mut QHdr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetJVBLTask() -> ProcPtr { core::ptr::read_volatile(0xD28 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetJVBLTask(v: ProcPtr) { core::ptr::write_volatile(0xD28 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWindowList() -> WindowPeek { core::ptr::read_volatile(0x9D6 as *const WindowPeek) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWindowList(v: WindowPeek) { core::ptr::write_volatile(0x9D6 as *mut WindowPeek, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSaveUpdate() -> INTEGER { core::ptr::read_volatile(0x9DA as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSaveUpdate(v: INTEGER) { core::ptr::write_volatile(0x9DA as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetPaintWhite() -> INTEGER { core::ptr::read_volatile(0x9DC as *const INTEGER) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetPaintWhite(v: INTEGER) { core::ptr::write_volatile(0x9DC as *mut INTEGER, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWMgrPort() -> GrafPtr { core::ptr::read_volatile(0x9DE as *const GrafPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWMgrPort(v: GrafPtr) { core::ptr::write_volatile(0x9DE as *mut GrafPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetWMgrCPort() -> CGrafPtr { core::ptr::read_volatile(0xD2C as *const CGrafPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetWMgrCPort(v: CGrafPtr) { core::ptr::write_volatile(0xD2C as *mut CGrafPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetOldStructure() -> RgnHandle { core::ptr::read_volatile(0x9E6 as *const RgnHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetOldStructure(v: RgnHandle) { core::ptr::write_volatile(0x9E6 as *mut RgnHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetOldContent() -> RgnHandle { core::ptr::read_volatile(0x9EA as *const RgnHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetOldContent(v: RgnHandle) { core::ptr::write_volatile(0x9EA as *mut RgnHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetGrayRgn() -> RgnHandle { core::ptr::read_volatile(0x9EE as *const RgnHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetGrayRgn(v: RgnHandle) { core::ptr::write_volatile(0x9EE as *mut RgnHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetSaveVisRgn() -> RgnHandle { core::ptr::read_volatile(0x9F2 as *const RgnHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetSaveVisRgn(v: RgnHandle) { core::ptr::write_volatile(0x9F2 as *mut RgnHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDragHook() -> ProcPtr { core::ptr::read_volatile(0x9F6 as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDragHook(v: ProcPtr) { core::ptr::write_volatile(0x9F6 as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDragPattern() -> Pattern { core::ptr::read_volatile(0xA34 as *const Pattern) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDragPattern(v: Pattern) { core::ptr::write_volatile(0xA34 as *mut Pattern, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDeskPattern() -> Pattern { core::ptr::read_volatile(0xA3C as *const Pattern) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDeskPattern(v: Pattern) { core::ptr::write_volatile(0xA3C as *mut Pattern, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurActivate() -> WindowPtr { core::ptr::read_volatile(0xA64 as *const WindowPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurActivate(v: WindowPtr) { core::ptr::write_volatile(0xA64 as *mut WindowPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetCurDeactive() -> WindowPtr { core::ptr::read_volatile(0xA68 as *const WindowPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetCurDeactive(v: WindowPtr) { core::ptr::write_volatile(0xA68 as *mut WindowPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDeskHook() -> ProcPtr { core::ptr::read_volatile(0xA6C as *const ProcPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDeskHook(v: ProcPtr) { core::ptr::write_volatile(0xA6C as *mut ProcPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetGhostWindow() -> WindowPtr { core::ptr::read_volatile(0xA84 as *const WindowPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetGhostWindow(v: WindowPtr) { core::ptr::write_volatile(0xA84 as *mut WindowPtr, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetAuxWinHead() -> AuxWinHandle { core::ptr::read_volatile(0xCD0 as *const AuxWinHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetAuxWinHead(v: AuxWinHandle) { core::ptr::write_volatile(0xCD0 as *mut AuxWinHandle, v) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMGetDeskCPat() -> PixPatHandle { core::ptr::read_volatile(0xCD8 as *const PixPatHandle) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn LMSetDeskCPat(v: PixPatHandle) { core::ptr::write_volatile(0xCD8 as *mut PixPatHandle, v) }
 
 // ---- calls ----
 
-#[inline] pub unsafe fn ADBReInit() { mrt::mrt_ADBReInit() }
-#[inline] pub unsafe fn CountADBs() -> INTEGER { mrt::mrt_CountADBs() as INTEGER }
-#[inline] pub unsafe fn GetIndADB(adbp: *mut ADBDataBlock, index: INTEGER) -> OSErr { mrt::mrt_GetIndADB(adbp, index as i32) as OSErr }
-#[inline] pub unsafe fn GetADBInfo(adbp: *mut ADBDataBlock, address: INTEGER) -> OSErr { mrt::mrt_GetADBInfo(adbp, address as i32) as OSErr }
-#[inline] pub unsafe fn SetADBInfo(adbp: *mut ADBSetInfoBlock, address: INTEGER) -> OSErr { mrt::mrt_SetADBInfo(adbp, address as i32) as OSErr }
-#[inline] pub unsafe fn FSOpen(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_FSOpen(filen, vrn as i32, rn) as OSErr }
-#[inline] pub unsafe fn OpenRF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenRF(filen, vrn as i32, rn) as OSErr }
-#[inline] pub unsafe fn OpenDF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenDF(filen, vrn as i32, rn) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ADBReInit() { mrt::mrt_ADBReInit() }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ADBOp(data: Ptr, procp: ProcPtr, buffer: Ptr, command: INTEGER) -> OSErr { mrt::mrt_ADBOp(data, procp, buffer, command as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CountADBs() -> INTEGER { mrt::mrt_CountADBs() as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetIndADB(adbp: *mut ADBDataBlock, index: INTEGER) -> OSErr { mrt::mrt_GetIndADB(adbp, index as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetADBInfo(adbp: *mut ADBDataBlock, address: INTEGER) -> OSErr { mrt::mrt_GetADBInfo(adbp, address as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetADBInfo(adbp: *mut ADBSetInfoBlock, address: INTEGER) -> OSErr { mrt::mrt_SetADBInfo(adbp, address as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FSOpen(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_FSOpen(filen, vrn as i32, rn) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenRF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenRF(filen, vrn as i32, rn) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenDF(filen: ConstStringPtr, vrn: INTEGER, rn: *mut INTEGER) -> OSErr { mrt::mrt_OpenDF(filen, vrn as i32, rn) as OSErr }
 #[inline] pub unsafe fn FSRead(rn: INTEGER, count: *mut LONGINT, buffp: *mut c_void) -> OSErr { mrt::mrt_FSRead(rn as i32, count, buffp) as OSErr }
 #[inline] pub unsafe fn FSWrite(rn: INTEGER, count: *mut LONGINT, buffp: *const c_void) -> OSErr { mrt::mrt_FSWrite(rn as i32, count, buffp) as OSErr }
 #[inline] pub unsafe fn GetFPos(rn: INTEGER, filep: *mut LONGINT) -> OSErr { mrt::mrt_GetFPos(rn as i32, filep) as OSErr }
 #[inline] pub unsafe fn SetFPos(rn: INTEGER, posmode: INTEGER, possoff: LONGINT) -> OSErr { mrt::mrt_SetFPos(rn as i32, posmode as i32, possoff as i32) as OSErr }
 #[inline] pub unsafe fn GetEOF(rn: INTEGER, eof: *mut LONGINT) -> OSErr { mrt::mrt_GetEOF(rn as i32, eof) as OSErr }
 #[inline] pub unsafe fn SetEOF(rn: INTEGER, eof: LONGINT) -> OSErr { mrt::mrt_SetEOF(rn as i32, eof as i32) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn Allocate(rn: INTEGER, count: *mut LONGINT) -> OSErr { mrt::mrt_Allocate(rn as i32, count) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn AllocContig(rn: INTEGER, count: *mut LONGINT) -> OSErr { mrt::mrt_AllocContig(rn as i32, count) as OSErr }
 #[inline] pub unsafe fn FSClose(rn: INTEGER) -> OSErr { mrt::mrt_FSClose(rn as i32) as OSErr }
-#[inline] pub unsafe fn Create(filen: ConstStringPtr, vrn: INTEGER, creator: OSType, filtyp: OSType) -> OSErr { mrt::mrt_Create(filen, vrn as i32, creator as i32, filtyp as i32) as OSErr }
-#[inline] pub unsafe fn FSDelete(filen: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_FSDelete(filen, vrn as i32) as OSErr }
-#[inline] pub unsafe fn GetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_GetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Create(filen: ConstStringPtr, vrn: INTEGER, creator: OSType, filtyp: OSType) -> OSErr { mrt::mrt_Create(filen, vrn as i32, creator as i32, filtyp as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FSDelete(filen: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_FSDelete(filen, vrn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_GetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
 #[inline] pub unsafe fn HGetFInfo(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_HGetFInfo(vref as i32, dirid as i32, name, fndrinfo) as OSErr }
-#[inline] pub unsafe fn SetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_SetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
-#[inline] pub unsafe fn Rename(filen: ConstStringPtr, vrn: INTEGER, newf: ConstStringPtr) -> OSErr { mrt::mrt_Rename(filen, vrn as i32, newf) as OSErr }
-#[inline] pub unsafe fn FInitQueue() { mrt::mrt_FInitQueue() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetFInfo(filen: ConstStringPtr, vrn: INTEGER, fndrinfo: *mut FInfo) -> OSErr { mrt::mrt_SetFInfo(filen, vrn as i32, fndrinfo) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn SetFLock(filen: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_SetFLock(filen, vrn as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RstFLock(filen: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_RstFLock(filen, vrn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Rename(filen: ConstStringPtr, vrn: INTEGER, newf: ConstStringPtr) -> OSErr { mrt::mrt_Rename(filen, vrn as i32, newf) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FInitQueue() { mrt::mrt_FInitQueue() }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetFSQHdr() -> QHdrPtr { mrt::mrt_GetFSQHdr() as u32 as usize as QHdrPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetVCBQHdr() -> QHdrPtr { mrt::mrt_GetVCBQHdr() as u32 as usize as QHdrPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetDrvQHdr() -> QHdrPtr { mrt::mrt_GetDrvQHdr() as u32 as usize as QHdrPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetVInfo(drv: INTEGER, voln: StringPtr, vrn: *mut INTEGER, freeb: *mut LONGINT) -> OSErr { mrt::mrt_GetVInfo(drv as i32, voln, vrn, freeb) as OSErr }
 #[inline] pub unsafe fn GetVRefNum(prn: INTEGER, vrn: *mut INTEGER) -> OSErr { mrt::mrt_GetVRefNum(prn as i32, vrn) as OSErr }
-#[inline] pub unsafe fn GetVol(voln: StringPtr, vrn: *mut INTEGER) -> OSErr { mrt::mrt_GetVol(voln, vrn) as OSErr }
-#[inline] pub unsafe fn SetVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_SetVol(voln, vrn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetVol(voln: StringPtr, vrn: *mut INTEGER) -> OSErr { mrt::mrt_GetVol(voln, vrn) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_SetVol(voln, vrn as i32) as OSErr }
 #[inline] pub unsafe fn FlushVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_FlushVol(voln, vrn as i32) as OSErr }
 #[inline] pub unsafe fn UnmountVol(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_UnmountVol(voln, vrn as i32) as OSErr }
-#[inline] pub unsafe fn Eject(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_Eject(voln, vrn as i32) as OSErr }
-#[inline] pub unsafe fn PBOpenSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenSync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Eject(voln: ConstStringPtr, vrn: INTEGER) -> OSErr { mrt::mrt_Eject(voln, vrn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBCloseSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCloseSync(pb) as OSErr }
@@ -5879,36 +5888,36 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PBReadAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBReadAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBWriteSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBWriteSync(pb) as OSErr }
 #[inline] pub unsafe fn PBWriteAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBWriteAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetVInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVInfoSync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetVInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVInfoAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetVInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVInfoSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetVInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetVInfoSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHGetVInfoSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetVInfoAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHGetVInfoAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBCreateSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCreateSync(pb) as OSErr }
-#[inline] pub unsafe fn PBCreateAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCreateAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBCreateSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCreateSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBCreateAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCreateAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHCreateSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHCreateSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHCreateAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHCreateAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBDeleteSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBDeleteSync(pb) as OSErr }
-#[inline] pub unsafe fn PBDeleteAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBDeleteAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBDeleteSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBDeleteSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBDeleteAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBDeleteAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHDeleteSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHDeleteSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHDeleteAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHDeleteAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenRFSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenRFSync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenRFAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenRFAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenRFSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenRFSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenRFAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenRFAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenRFSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenRFSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenRFAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenRFAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBRenameSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRenameSync(pb) as OSErr }
-#[inline] pub unsafe fn PBRenameAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRenameAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBRenameSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRenameSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBRenameAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRenameAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHRenameSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHRenameSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHRenameAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHRenameAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetFInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFInfoSync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetFInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFInfoAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetFInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFInfoSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetFInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetFInfoSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHGetFInfoSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetFInfoAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHGetFInfoAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFInfoSync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFInfoAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFInfoSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFInfoSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFInfoAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetFInfoSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHSetFInfoSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetFInfoAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHSetFInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBUnmountVol(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBUnmountVol(pb) as OSErr }
-#[inline] pub unsafe fn PBMountVol(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBMountVol(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBMountVol(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBMountVol(pb) as OSErr }
 #[inline] pub unsafe fn PBAllocateSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBAllocateSync(pb) as OSErr }
 #[inline] pub unsafe fn PBAllocateAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBAllocateAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBGetEOFSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetEOFSync(pb) as OSErr }
@@ -5917,42 +5926,42 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PBSetEOFAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetEOFAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBFlushVolSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBFlushVolSync(pb) as OSErr }
 #[inline] pub unsafe fn PBFlushVolAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBFlushVolAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetVolSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVolSync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetVolAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVolAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetVolSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVolSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetVolAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetVolAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetVolSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBHGetVolSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetVolAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBHGetVolAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetVolSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetVolSync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetVolAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetVolAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetVolSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetVolSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetVolAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetVolAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetVolSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBHSetVolSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetVolAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBHSetVolAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBEject(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBEject(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBEject(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBEject(pb) as OSErr }
 #[inline] pub unsafe fn PBGetFPosSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFPosSync(pb) as OSErr }
 #[inline] pub unsafe fn PBGetFPosAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBGetFPosAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBOffLine(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOffLine(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFLockSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFLockSync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFLockAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFLockAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOffLine(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOffLine(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFLockSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFLockSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFLockAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFLockAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetFLockSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHSetFLockSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHSetFLockAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHSetFLockAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBRstFLockSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRstFLockSync(pb) as OSErr }
-#[inline] pub unsafe fn PBRstFLockAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRstFLockAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBRstFLockSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRstFLockSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBRstFLockAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBRstFLockAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHRstFLockSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHRstFLockSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHRstFLockAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHRstFLockAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFVersSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFVersSync(pb) as OSErr }
-#[inline] pub unsafe fn PBSetFVersAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFVersAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFVersSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFVersSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBSetFVersAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFVersAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBSetFPosSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFPosSync(pb) as OSErr }
 #[inline] pub unsafe fn PBSetFPosAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBSetFPosAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBFlushFileSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBFlushFileSync(pb) as OSErr }
 #[inline] pub unsafe fn PBFlushFileAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBFlushFileAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenWDSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBOpenWDSync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenWDAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBOpenWDAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBCloseWDSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBCloseWDSync(pb) as OSErr }
-#[inline] pub unsafe fn PBCloseWDAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBCloseWDAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenWDSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBOpenWDSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenWDAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBOpenWDAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBCloseWDSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBCloseWDSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBCloseWDAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBCloseWDAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBCatMoveSync(pb: CMovePBPtr) -> OSErr { mrt::mrt_PBCatMoveSync(pb) as OSErr }
 #[inline] pub unsafe fn PBCatMoveAsync(pb: CMovePBPtr) -> OSErr { mrt::mrt_PBCatMoveAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBDirCreateSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBDirCreateSync(pb) as OSErr }
 #[inline] pub unsafe fn PBDirCreateAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBDirCreateAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetWDInfoSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBGetWDInfoSync(pb) as OSErr }
-#[inline] pub unsafe fn PBGetWDInfoAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBGetWDInfoAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetWDInfoSync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBGetWDInfoSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBGetWDInfoAsync(pb: WDPBPtr) -> OSErr { mrt::mrt_PBGetWDInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBGetFCBInfoSync(pb: FCBPBPtr) -> OSErr { mrt::mrt_PBGetFCBInfoSync(pb) as OSErr }
 #[inline] pub unsafe fn PBGetFCBInfoAsync(pb: FCBPBPtr) -> OSErr { mrt::mrt_PBGetFCBInfoAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBGetCatInfoSync(pb: CInfoPBPtr) -> OSErr { mrt::mrt_PBGetCatInfoSync(pb) as OSErr }
@@ -5975,8 +5984,8 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PBExchangeFilesAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBExchangeFilesAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBCatSearchSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCatSearchSync(pb) as OSErr }
 #[inline] pub unsafe fn PBCatSearchAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBCatSearchAsync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenDFSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenDFSync(pb) as OSErr }
-#[inline] pub unsafe fn PBOpenDFAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenDFAsync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenDFSync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenDFSync(pb) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBOpenDFAsync(pb: ParmBlkPtr) -> OSErr { mrt::mrt_PBOpenDFAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenDFSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenDFSync(pb) as OSErr }
 #[inline] pub unsafe fn PBHOpenDFAsync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHOpenDFAsync(pb) as OSErr }
 #[inline] pub unsafe fn PBHGetVolParmsSync(pb: HParmBlkPtr) -> OSErr { mrt::mrt_PBHGetVolParmsSync(pb) as OSErr }
@@ -6020,7 +6029,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn HOpenDF(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr, perm: SignedByte, refp: *mut INTEGER) -> OSErr { mrt::mrt_HOpenDF(vref as i32, dirid as i32, name, perm as i32, refp) as OSErr }
 #[inline] pub unsafe fn HRename(vref: INTEGER, dirid: LONGINT, src: ConstStringPtr, dst: ConstStringPtr) -> OSErr { mrt::mrt_HRename(vref as i32, dirid as i32, src, dst) as OSErr }
 #[inline] pub unsafe fn HDelete(vref: INTEGER, dirid: LONGINT, name: ConstStringPtr) -> OSErr { mrt::mrt_HDelete(vref as i32, dirid as i32, name) as OSErr }
-#[inline] pub unsafe fn GetWDInfo(wd: INTEGER, vrefp: *mut INTEGER, dirp: *mut LONGINT, procp: *mut LONGINT) -> OSErr { mrt::mrt_GetWDInfo(wd as i32, vrefp, dirp, procp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetWDInfo(wd: INTEGER, vrefp: *mut INTEGER, dirp: *mut LONGINT, procp: *mut LONGINT) -> OSErr { mrt::mrt_GetWDInfo(wd as i32, vrefp, dirp, procp) as OSErr }
 #[inline] pub unsafe fn FindFolder(vRefNum: i16, folderType: OSType, createFolder: Boolean, foundVRefNum: *mut i16, foundDirID: *mut i32) -> OSErr { mrt::mrt_FindFolder(vRefNum as i32, folderType as i32, createFolder as i32, foundVRefNum, foundDirID) as OSErr }
 #[inline] pub unsafe fn NewAlias(fromFile: FSSpecPtr, target: FSSpecPtr, alias: *mut AliasHandle) -> OSErr { mrt::mrt_NewAlias(fromFile, target, alias) as OSErr }
 #[inline] pub unsafe fn NewAliasMinimal(target: FSSpecPtr, alias: *mut AliasHandle) -> OSErr { mrt::mrt_NewAliasMinimal(target, alias) as OSErr }
@@ -6032,13 +6041,16 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetAliasInfo(alias: AliasHandle, index: AliasTypeInfo, theString: *mut Byte) -> OSErr { mrt::mrt_GetAliasInfo(alias, index as i32, theString) as OSErr }
 #[inline] pub unsafe fn NMInstall(nmptr: NMRecPtr) -> OSErr { mrt::mrt_NMInstall(nmptr) as OSErr }
 #[inline] pub unsafe fn NMRemove(nmptr: NMRecPtr) -> OSErr { mrt::mrt_NMRemove(nmptr) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_table_alloc(table_return: *mut AE_hdlr_table_h, system_zone: u8, imports: *const c_void, sizes: i32, capacity_hint: i32) -> OSErr { mrt::mrt__AE_hdlr_table_alloc(table_return, system_zone as i32, imports, sizes as i32, capacity_hint as i32) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_table_free(imports: *const c_void, table: *mut AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_table_free(imports, table) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_install_unique(hdlr: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_install_unique(hdlr, key, imports, table) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_install(hdlr: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_install(hdlr, key, imports, table) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_delete(key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_delete(key, imports, table) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_lookup(result: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_lookup(result, key, imports, table) as OSErr }
-#[inline] pub unsafe fn _AE_hdlr_get_key(key: *mut AE_hdlr_selector_t, index: i32, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_get_key(key, index as i32, imports, table) as OSErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeAEEventHandlerUPP(upp: AEEventHandlerUPP) { mrt::mrt_DisposeAEEventHandlerUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeAECoercePtrUPP(upp: AECoercePtrUPP) { mrt::mrt_DisposeAECoercePtrUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeAECoerceDescUPP(upp: AECoerceDescUPP) { mrt::mrt_DisposeAECoerceDescUPP(upp) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_table_alloc(table_return: *mut AE_hdlr_table_h, system_zone: u8, imports: *const c_void, sizes: i32, capacity_hint: i32) -> OSErr { mrt::mrt__AE_hdlr_table_alloc(table_return, system_zone as i32, imports, sizes as i32, capacity_hint as i32) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_table_free(imports: *const c_void, table: *mut AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_table_free(imports, table) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_install_unique(hdlr: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_install_unique(hdlr, key, imports, table) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_install(hdlr: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_install(hdlr, key, imports, table) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_delete(key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_delete(key, imports, table) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_lookup(result: *mut AE_hdlr_t, key: *mut AE_hdlr_selector_t, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_lookup(result, key, imports, table) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn _AE_hdlr_get_key(key: *mut AE_hdlr_selector_t, index: i32, imports: *const c_void, table: AE_hdlr_table_h) -> OSErr { mrt::mrt__AE_hdlr_get_key(key, index as i32, imports, table) as OSErr }
 #[inline] pub unsafe fn AEGetCoercionHandler(from_type: DescType, to_type: DescType, hdlr_out: *mut AECoerceDescUPP, refcon_out: *mut i32, from_type_is_desc_p_out: *mut Boolean, system_handler_p: Boolean) -> OSErr { mrt::mrt_AEGetCoercionHandler(from_type as i32, to_type as i32, hdlr_out, refcon_out, from_type_is_desc_p_out, system_handler_p as i32) as OSErr }
 #[inline] pub unsafe fn AECreateDesc(type_: DescType, data: *const c_void, data_size: Size, desc_out: *mut AEDesc) -> OSErr { mrt::mrt_AECreateDesc(type_ as i32, data, data_size as i32, desc_out) as OSErr }
 #[inline] pub unsafe fn AEDisposeDesc(desc: *mut AEDesc) -> OSErr { mrt::mrt_AEDisposeDesc(desc) as OSErr }
@@ -6095,6 +6107,18 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn AESetObjectCallbacks(myCompareProc: ProcPtr, myCountProc: ProcPtr, myDisposeTokenProc: ProcPtr, myGetMarkTokenProc: ProcPtr, myMarkProc: ProcPtr, myAdjustMarksProc: ProcPtr, myGetErrDescProc: ProcPtr) -> OSErr { mrt::mrt_AESetObjectCallbacks(myCompareProc, myCountProc, myDisposeTokenProc, myGetMarkTokenProc, myMarkProc, myAdjustMarksProc, myGetErrDescProc) as OSErr }
 #[inline] pub unsafe fn NumToString(l: LONGINT, s: StringPtr) { mrt::mrt_NumToString(l as i32, s) }
 #[inline] pub unsafe fn StringToNum(s: ConstStringPtr, lp: *mut LONGINT) { mrt::mrt_StringToNum(s, lp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDTextUPP(upp: QDTextUPP) { mrt::mrt_DisposeQDTextUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDLineUPP(upp: QDLineUPP) { mrt::mrt_DisposeQDLineUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDRectUPP(upp: QDRectUPP) { mrt::mrt_DisposeQDRectUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDRRectUPP(upp: QDRRectUPP) { mrt::mrt_DisposeQDRRectUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDOvalUPP(upp: QDOvalUPP) { mrt::mrt_DisposeQDOvalUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDArcUPP(upp: QDArcUPP) { mrt::mrt_DisposeQDArcUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDPolyUPP(upp: QDPolyUPP) { mrt::mrt_DisposeQDPolyUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDRgnUPP(upp: QDRgnUPP) { mrt::mrt_DisposeQDRgnUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDBitsUPP(upp: QDBitsUPP) { mrt::mrt_DisposeQDBitsUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDCommentUPP(upp: QDCommentUPP) { mrt::mrt_DisposeQDCommentUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDGetPicUPP(upp: QDGetPicUPP) { mrt::mrt_DisposeQDGetPicUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeQDPutPicUPP(upp: QDPutPicUPP) { mrt::mrt_DisposeQDPutPicUPP(upp) }
 #[inline] pub unsafe fn CopyBits(src_bitmap: *mut BitMap, dst_bitmap: *mut BitMap, src_rect: *const Rect, dst_rect: *const Rect, mode: INTEGER, mask_: RgnHandle) { mrt::mrt_CopyBits(src_bitmap, dst_bitmap, src_rect, dst_rect, mode as i32, mask_) }
 #[inline] pub unsafe fn ScrollRect(rp: *mut Rect, dh: INTEGER, dv: INTEGER, updatergn: RgnHandle) { mrt::mrt_ScrollRect(rp, dh as i32, dv as i32, updatergn) }
 #[inline] pub unsafe fn ForeColor(c: LONGINT) { mrt::mrt_ForeColor(c as i32) }
@@ -6106,11 +6130,11 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn ShowCursor() { mrt::mrt_ShowCursor() }
 #[inline] pub unsafe fn ObscureCursor() { mrt::mrt_ObscureCursor() }
 #[inline] pub unsafe fn ShieldCursor(rp: *mut Rect, p: Point) { mrt::mrt_ShieldCursor(rp, &p) }
-#[inline] pub unsafe fn InitGraf(gp: *mut GrafPtr) { mrt::mrt_InitGraf(gp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitGraf(gp: *mut GrafPtr) { mrt::mrt_InitGraf(gp) }
 #[inline] pub unsafe fn SetPort(p: GrafPtr) { mrt::mrt_SetPort(p) }
-#[inline] pub unsafe fn InitPort(p: GrafPtr) { mrt::mrt_InitPort(p) }
-#[inline] pub unsafe fn OpenPort(p: GrafPtr) { mrt::mrt_OpenPort(p) }
-#[inline] pub unsafe fn ClosePort(p: GrafPtr) { mrt::mrt_ClosePort(p) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitPort(p: GrafPtr) { mrt::mrt_InitPort(p) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenPort(p: GrafPtr) { mrt::mrt_OpenPort(p) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ClosePort(p: GrafPtr) { mrt::mrt_ClosePort(p) }
 #[inline] pub unsafe fn GetPort(pp: *mut GrafPtr) { mrt::mrt_GetPort(pp) }
 #[inline] pub unsafe fn GrafDevice(d: INTEGER) { mrt::mrt_GrafDevice(d as i32) }
 #[inline] pub unsafe fn SetPortBits(bm: *mut BitMap) { mrt::mrt_SetPortBits(bm) }
@@ -6253,6 +6277,17 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SeedCFill(srcbp: *mut BitMap, dstbp: *mut BitMap, srcrp: *const Rect, dstrp: *const Rect, seedh: INTEGER, seedv: INTEGER, matchprocp: ProcPtr, matchdata: LONGINT) { mrt::mrt_SeedCFill(srcbp, dstbp, srcrp, dstrp, seedh as i32, seedv as i32, matchprocp, matchdata as i32) }
 #[inline] pub unsafe fn CalcCMask(srcbp: *mut BitMap, dstbp: *mut BitMap, srcrp: *const Rect, dstrp: *const Rect, seedrgbp: *mut RGBColor, matchprocp: ProcPtr, matchdata: LONGINT) { mrt::mrt_CalcCMask(srcbp, dstbp, srcrp, dstrp, seedrgbp, matchprocp, matchdata as i32) }
 #[inline] pub unsafe fn CopyDeepMask(srcBits: *mut BitMap, maskBits: *mut BitMap, dstBits: *mut BitMap, srcRect: *const Rect, maskRect: *const Rect, dstRect: *const Rect, mode: INTEGER, maskRgn: RgnHandle) { mrt::mrt_CopyDeepMask(srcBits, maskBits, dstBits, srcRect, maskRect, dstRect, mode as i32, maskRgn) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortTextFont(p: CGrafPtr) -> i16 { mrt::mrt_GetPortTextFont(p) as i16 }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortTextSize(p: CGrafPtr) -> i16 { mrt::mrt_GetPortTextSize(p) as i16 }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortTextFace(p: CGrafPtr) -> i16 { mrt::mrt_GetPortTextFace(p) as i16 }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn QDFlushPortBuffer(p: CGrafPtr, rgn: RgnHandle) { mrt::mrt_QDFlushPortBuffer(p, rgn) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortBounds(p: CGrafPtr, r: *mut Rect) { mrt::mrt_GetPortBounds(p, r) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortVisibleRegion(p: CGrafPtr, rgn: RgnHandle) { mrt::mrt_GetPortVisibleRegion(p, rgn) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetRegionBounds(rgn: RgnHandle, r: *mut Rect) { mrt::mrt_GetRegionBounds(rgn, r) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetPortBitMapForCopyBits(p: CGrafPtr) -> *mut BitMap { mrt::mrt_GetPortBitMapForCopyBits(p) as u32 as usize as *mut BitMap }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetQDGlobalsScreenBits(bm: *mut BitMap) { mrt::mrt_GetQDGlobalsScreenBits(bm) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeWindowDefUPP(upp: WindowDefUPP) { mrt::mrt_DisposeWindowDefUPP(upp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetGrayRgn() -> RgnHandle { mrt::mrt_GetGrayRgn() as u32 as usize as RgnHandle }
 #[inline] pub unsafe fn SetWTitle(w: WindowPtr, t: ConstStringPtr) { mrt::mrt_SetWTitle(w, t) }
 #[inline] pub unsafe fn GetWTitle(w: WindowPtr, t: StringPtr) { mrt::mrt_GetWTitle(w, t) }
 #[inline] pub unsafe fn FrontWindow() -> WindowPtr { mrt::mrt_FrontWindow() as u32 as usize as WindowPtr }
@@ -6264,11 +6299,11 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn ShowWindow(w: WindowPtr) { mrt::mrt_ShowWindow(w) }
 #[inline] pub unsafe fn SendBehind(w: WindowPtr, behind: WindowPtr) { mrt::mrt_SendBehind(w, behind) }
 #[inline] pub unsafe fn DrawGrowIcon(w: WindowPtr) { mrt::mrt_DrawGrowIcon(w) }
-#[inline] pub unsafe fn InitWindows() { mrt::mrt_InitWindows() }
-#[inline] pub unsafe fn GetWMgrPort(wp: *mut GrafPtr) { mrt::mrt_GetWMgrPort(wp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitWindows() { mrt::mrt_InitWindows() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetWMgrPort(wp: *mut GrafPtr) { mrt::mrt_GetWMgrPort(wp) }
 #[inline] pub unsafe fn NewWindow(wst: *mut c_void, r: *const Rect, title: ConstStringPtr, vis: Boolean, procid: INTEGER, behind: WindowPtr, gaflag: Boolean, rc: LONGINT) -> WindowPtr { mrt::mrt_NewWindow(wst, r, title, vis as i32, procid as i32, behind, gaflag as i32, rc as i32) as u32 as usize as WindowPtr }
 #[inline] pub unsafe fn GetNewWindow(wid: INTEGER, wst: *mut c_void, behind: WindowPtr) -> WindowPtr { mrt::mrt_GetNewWindow(wid as i32, wst, behind) as u32 as usize as WindowPtr }
-#[inline] pub unsafe fn CloseWindow(w: WindowPtr) { mrt::mrt_CloseWindow(w) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseWindow(w: WindowPtr) { mrt::mrt_CloseWindow(w) }
 #[inline] pub unsafe fn NewCWindow(storage: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: Boolean, a4: INTEGER, a5: WindowPtr, a6: Boolean, a7: LONGINT) -> WindowPtr { mrt::mrt_NewCWindow(storage, a1, a2, a3 as i32, a4 as i32, a5, a6 as i32, a7 as i32) as u32 as usize as WindowPtr }
 #[inline] pub unsafe fn GetNewCWindow(a0: INTEGER, a1: *mut c_void, a2: WindowPtr) -> WindowPtr { mrt::mrt_GetNewCWindow(a0 as i32, a1, a2) as u32 as usize as WindowPtr }
 #[inline] pub unsafe fn DisposeWindow(w: WindowPtr) { mrt::mrt_DisposeWindow(w) }
@@ -6281,12 +6316,12 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn DragGrayRgn(rgn: RgnHandle, startp: Point, limit: *const Rect, slop: *const Rect, axis: INTEGER, proc: ProcPtr) -> LONGINT { mrt::mrt_DragGrayRgn(rgn, &startp, limit, slop, axis as i32, proc) as LONGINT }
 #[inline] pub unsafe fn ClipAbove(w: WindowPeek) { mrt::mrt_ClipAbove(w) }
 #[inline] pub unsafe fn CheckUpdate(ev: *mut EventRecord) -> Boolean { mrt::mrt_CheckUpdate(ev) as Boolean }
-#[inline] pub unsafe fn SaveOld(w: WindowPeek) { mrt::mrt_SaveOld(w) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SaveOld(w: WindowPeek) { mrt::mrt_SaveOld(w) }
 #[inline] pub unsafe fn PaintOne(w: WindowPeek, clobbered: RgnHandle) { mrt::mrt_PaintOne(w, clobbered) }
 #[inline] pub unsafe fn PaintBehind(w: WindowPeek, clobbered: RgnHandle) { mrt::mrt_PaintBehind(w, clobbered) }
 #[inline] pub unsafe fn CalcVis(w: WindowPeek) { mrt::mrt_CalcVis(w) }
 #[inline] pub unsafe fn CalcVisBehind(w: WindowPeek, clobbered: RgnHandle) { mrt::mrt_CalcVisBehind(w, clobbered) }
-#[inline] pub unsafe fn DrawNew(w: WindowPeek, flag: Boolean) { mrt::mrt_DrawNew(w, flag as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DrawNew(w: WindowPeek, flag: Boolean) { mrt::mrt_DrawNew(w, flag as i32) }
 #[inline] pub unsafe fn GetWVariant(w: WindowPtr) -> INTEGER { mrt::mrt_GetWVariant(w) as INTEGER }
 #[inline] pub unsafe fn FindWindow(p: Point, wpp: *mut WindowPtr) -> INTEGER { mrt::mrt_FindWindow(&p, wpp) as INTEGER }
 #[inline] pub unsafe fn TrackBox(wp: WindowPtr, pt: Point, part: INTEGER) -> Boolean { mrt::mrt_TrackBox(wp, &pt, part as i32) as Boolean }
@@ -6296,19 +6331,25 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn DragWindow(wp: WindowPtr, p: Point, rp: *const Rect) { mrt::mrt_DragWindow(wp, &p, rp) }
 #[inline] pub unsafe fn GrowWindow(w: WindowPtr, startp: Point, rp: *const Rect) -> LONGINT { mrt::mrt_GrowWindow(w, &startp, rp) as LONGINT }
 #[inline] pub unsafe fn SizeWindow(w: WindowPtr, width: INTEGER, height: INTEGER, flag: Boolean) { mrt::mrt_SizeWindow(w, width as i32, height as i32, flag as i32) }
-#[inline] pub unsafe fn InvalRect(r: *const Rect) { mrt::mrt_InvalRect(r) }
-#[inline] pub unsafe fn InvalRgn(r: RgnHandle) { mrt::mrt_InvalRgn(r) }
-#[inline] pub unsafe fn ValidRect(r: *const Rect) { mrt::mrt_ValidRect(r) }
-#[inline] pub unsafe fn ValidRgn(r: RgnHandle) { mrt::mrt_ValidRgn(r) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InvalRect(r: *const Rect) { mrt::mrt_InvalRect(r) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InvalRgn(r: RgnHandle) { mrt::mrt_InvalRgn(r) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ValidRect(r: *const Rect) { mrt::mrt_ValidRect(r) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ValidRgn(r: RgnHandle) { mrt::mrt_ValidRgn(r) }
 #[inline] pub unsafe fn BeginUpdate(w: WindowPtr) { mrt::mrt_BeginUpdate(w) }
 #[inline] pub unsafe fn EndUpdate(w: WindowPtr) { mrt::mrt_EndUpdate(w) }
-#[inline] pub unsafe fn SetWinColor(w: WindowPtr, new_w_ctab: CTabHandle) { mrt::mrt_SetWinColor(w, new_w_ctab) }
-#[inline] pub unsafe fn SetDeskCPat(a0: PixPatHandle) { mrt::mrt_SetDeskCPat(a0) }
-#[inline] pub unsafe fn GetAuxWin(a0: WindowPtr, a1: *mut AuxWinHandle) -> Boolean { mrt::mrt_GetAuxWin(a0, a1) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetWinColor(w: WindowPtr, new_w_ctab: CTabHandle) { mrt::mrt_SetWinColor(w, new_w_ctab) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetDeskCPat(a0: PixPatHandle) { mrt::mrt_SetDeskCPat(a0) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetAuxWin(a0: WindowPtr, a1: *mut AuxWinHandle) -> Boolean { mrt::mrt_GetAuxWin(a0, a1) as Boolean }
+#[inline] pub unsafe fn GetWindowKind(win: WindowRef) -> INTEGER { mrt::mrt_GetWindowKind(win) as INTEGER }
+#[inline] pub unsafe fn SetPortWindowPort(win: WindowRef) { mrt::mrt_SetPortWindowPort(win) }
+#[inline] pub unsafe fn GetWindowPortBounds(window: WindowRef, bounds: *mut Rect) { mrt::mrt_GetWindowPortBounds(window, bounds) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn GetWindowPort(w: WindowRef) -> CGrafPtr { mrt::mrt_GetWindowPort(w) as u32 as usize as CGrafPtr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn InvalWindowRect(w: WindowRef, r: *const Rect) { mrt::mrt_InvalWindowRect(w, r) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDeviceLoopDrawingUPP(upp: DeviceLoopDrawingUPP) { mrt::mrt_DisposeDeviceLoopDrawingUPP(upp) }
 #[inline] pub unsafe fn SetStdCProcs(cProcs: *mut CQDProcs) { mrt::mrt_SetStdCProcs(cProcs) }
-#[inline] pub unsafe fn OpenCPort(a0: CGrafPtr) { mrt::mrt_OpenCPort(a0) }
-#[inline] pub unsafe fn InitCPort(a0: CGrafPtr) { mrt::mrt_InitCPort(a0) }
-#[inline] pub unsafe fn CloseCPort(a0: CGrafPtr) { mrt::mrt_CloseCPort(a0) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenCPort(a0: CGrafPtr) { mrt::mrt_OpenCPort(a0) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitCPort(a0: CGrafPtr) { mrt::mrt_InitCPort(a0) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseCPort(a0: CGrafPtr) { mrt::mrt_CloseCPort(a0) }
 #[inline] pub unsafe fn RGBForeColor(a0: *mut RGBColor) { mrt::mrt_RGBForeColor(a0) }
 #[inline] pub unsafe fn RGBBackColor(a0: *mut RGBColor) { mrt::mrt_RGBBackColor(a0) }
 #[inline] pub unsafe fn GetForeColor(a0: *mut RGBColor) { mrt::mrt_GetForeColor(a0) }
@@ -6336,6 +6377,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetNextDevice(a0: GDHandle) -> GDHandle { mrt::mrt_GetNextDevice(a0) as u32 as usize as GDHandle }
 #[inline] pub unsafe fn DeviceLoop(a0: RgnHandle, a1: DeviceLoopDrawingUPP, a2: LONGINT, a3: DeviceLoopFlags) { mrt::mrt_DeviceLoop(a0, a1, a2 as i32, a3 as i32) }
 #[inline] pub unsafe fn TestDeviceAttribute(a0: GDHandle, a1: INTEGER) -> Boolean { mrt::mrt_TestDeviceAttribute(a0, a1 as i32) as Boolean }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn ScreenRes(a0: *mut INTEGER, a1: *mut INTEGER) { mrt::mrt_ScreenRes(a0, a1) }
 #[inline] pub unsafe fn HasDepth(a0: GDHandle, a1: INTEGER, a2: INTEGER, a3: INTEGER) -> INTEGER { mrt::mrt_HasDepth(a0, a1 as i32, a2 as i32, a3 as i32) as INTEGER }
 #[inline] pub unsafe fn SetDepth(a0: GDHandle, a1: INTEGER, a2: INTEGER, a3: INTEGER) -> OSErr { mrt::mrt_SetDepth(a0, a1 as i32, a2 as i32, a3 as i32) as OSErr }
 #[inline] pub unsafe fn MakeITable(a0: CTabHandle, a1: ITabHandle, a2: INTEGER) { mrt::mrt_MakeITable(a0, a1, a2 as i32) }
@@ -6378,6 +6420,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetNewPalette(a0: INTEGER) -> PaletteHandle { mrt::mrt_GetNewPalette(a0 as i32) as u32 as usize as PaletteHandle }
 #[inline] pub unsafe fn DisposePalette(a0: PaletteHandle) { mrt::mrt_DisposePalette(a0) }
 #[inline] pub unsafe fn ActivatePalette(a0: WindowPtr) { mrt::mrt_ActivatePalette(a0) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn SetPalette(a0: WindowPtr, a1: PaletteHandle, a2: Boolean) { mrt::mrt_SetPalette(a0, a1, a2 as i32) }
 #[inline] pub unsafe fn NSetPalette(a0: WindowPtr, a1: PaletteHandle, updates: INTEGER) { mrt::mrt_NSetPalette(a0, a1, updates as i32) }
 #[inline] pub unsafe fn GetPalette(a0: WindowPtr) -> PaletteHandle { mrt::mrt_GetPalette(a0) as u32 as usize as PaletteHandle }
 #[inline] pub unsafe fn PmForeColor(a0: INTEGER) { mrt::mrt_PmForeColor(a0 as i32) }
@@ -6404,7 +6447,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SetPaletteUpdates(a0: PaletteHandle, a1: INTEGER) { mrt::mrt_SetPaletteUpdates(a0, a1 as i32) }
 #[inline] pub unsafe fn GetPaletteUpdates(a0: PaletteHandle) -> INTEGER { mrt::mrt_GetPaletteUpdates(a0) as INTEGER }
 #[inline] pub unsafe fn CopyPalette(src_palette: PaletteHandle, dst_palette: PaletteHandle, src_start: i16, dst_start: i16, n_entries: i16) { mrt::mrt_CopyPalette(src_palette, dst_palette, src_start as i32, dst_start as i32, n_entries as i32) }
-#[inline] pub unsafe fn GetCWMgrPort(a0: *mut CGrafPtr) { mrt::mrt_GetCWMgrPort(a0) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetCWMgrPort(a0: *mut CGrafPtr) { mrt::mrt_GetCWMgrPort(a0) }
 #[inline] pub unsafe fn NewGWorld(a0: *mut GWorldPtr, a1: INTEGER, a2: *const Rect, a3: CTabHandle, a4: GDHandle, a5: GWorldFlags) -> QDErr { mrt::mrt_NewGWorld(a0, a1 as i32, a2, a3, a4, a5 as i32) as QDErr }
 #[inline] pub unsafe fn LockPixels(a0: PixMapHandle) -> Boolean { mrt::mrt_LockPixels(a0) as Boolean }
 #[inline] pub unsafe fn UnlockPixels(a0: PixMapHandle) { mrt::mrt_UnlockPixels(a0) }
@@ -6448,6 +6491,13 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetMemFragment(addr: *mut c_void, length: u32, fragname: ConstStr63Param, flags: LoadFlags, connp: *mut ConnectionID, mainAddrp: *mut Ptr, errname: *mut Byte) -> OSErr { mrt::mrt_GetMemFragment(addr, length as i32, fragname, flags as i32, connp, mainAddrp, errname) as OSErr }
 #[inline] pub unsafe fn CountSymbols(id: ConnectionID, countp: *mut LONGINT) -> OSErr { mrt::mrt_CountSymbols(id, countp) as OSErr }
 #[inline] pub unsafe fn GetIndSymbol(id: ConnectionID, index: LONGINT, name: *mut Byte, addrp: *mut Ptr, classp: *mut SymClass) -> OSErr { mrt::mrt_GetIndSymbol(id, index as i32, name, addrp, classp) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CRMGetCRMVersion() -> INTEGER { mrt::mrt_CRMGetCRMVersion() as INTEGER }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CRMGetHeader() -> QHdrPtr { mrt::mrt_CRMGetHeader() as u32 as usize as QHdrPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CRMInstall(a0: QElemPtr) { mrt::mrt_CRMInstall(a0) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CRMRemove(a0: QElemPtr) -> OSErr { mrt::mrt_CRMRemove(a0) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CRMSearch(a0: QElemPtr) -> QElemPtr { mrt::mrt_CRMSearch(a0) as u32 as usize as QElemPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn InitCRM() -> CRMErr { mrt::mrt_InitCRM() as CRMErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeControlActionUPP(upp: ControlActionUPP) { mrt::mrt_DisposeControlActionUPP(upp) }
 #[inline] pub unsafe fn SetControlTitle(c: ControlHandle, t: ConstStringPtr) { mrt::mrt_SetControlTitle(c, t) }
 #[inline] pub unsafe fn GetControlTitle(c: ControlHandle, t: StringPtr) { mrt::mrt_GetControlTitle(c, t) }
 #[inline] pub unsafe fn HideControl(c: ControlHandle) { mrt::mrt_HideControl(c) }
@@ -6465,7 +6515,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SetControlAction(c: ControlHandle, a: ControlActionUPP) { mrt::mrt_SetControlAction(c, a) }
 #[inline] pub unsafe fn GetControlAction(c: ControlHandle) -> ControlActionUPP { mrt::mrt_GetControlAction(c) as u32 as usize as ControlActionUPP }
 #[inline] pub unsafe fn GetControlVariant(c: ControlHandle) -> INTEGER { mrt::mrt_GetControlVariant(c) as INTEGER }
-#[inline] pub unsafe fn GetAuxiliaryControlRecord(c: ControlHandle, acHndl: *mut AuxCtlHandle) -> Boolean { mrt::mrt_GetAuxiliaryControlRecord(c, acHndl) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetAuxiliaryControlRecord(c: ControlHandle, acHndl: *mut AuxCtlHandle) -> Boolean { mrt::mrt_GetAuxiliaryControlRecord(c, acHndl) as Boolean }
 #[inline] pub unsafe fn FindControl(p: Point, w: WindowPtr, cp: *mut ControlHandle) -> INTEGER { mrt::mrt_FindControl(&p, w, cp) as INTEGER }
 #[inline] pub unsafe fn TrackControl(c: ControlHandle, p: Point, a: ControlActionUPP) -> INTEGER { mrt::mrt_TrackControl(c, &p, a) as INTEGER }
 #[inline] pub unsafe fn TestControl(c: ControlHandle, p: Point) -> INTEGER { mrt::mrt_TestControl(c, &p) as INTEGER }
@@ -6478,24 +6528,27 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn MoveControl(c: ControlHandle, h: INTEGER, v: INTEGER) { mrt::mrt_MoveControl(c, h as i32, v as i32) }
 #[inline] pub unsafe fn DragControl(c: ControlHandle, p: Point, limit: *const Rect, slop: *const Rect, axis: INTEGER) { mrt::mrt_DragControl(c, &p, limit, slop, axis as i32) }
 #[inline] pub unsafe fn SizeControl(c: ControlHandle, width: INTEGER, height: INTEGER) { mrt::mrt_SizeControl(c, width as i32, height as i32) }
-#[inline] pub unsafe fn SetControlColor(ctl: ControlHandle, ctab: CCTabHandle) { mrt::mrt_SetControlColor(ctl, ctab) }
-#[inline] pub unsafe fn OpenDeskAcc(acc: ConstStringPtr) -> INTEGER { mrt::mrt_OpenDeskAcc(acc) as INTEGER }
-#[inline] pub unsafe fn CloseDeskAcc(rn: INTEGER) { mrt::mrt_CloseDeskAcc(rn as i32) }
-#[inline] pub unsafe fn SystemClick(evp: *mut EventRecord, wp: WindowPtr) { mrt::mrt_SystemClick(evp, wp) }
-#[inline] pub unsafe fn SystemEdit(editcmd: INTEGER) -> Boolean { mrt::mrt_SystemEdit(editcmd as i32) as Boolean }
-#[inline] pub unsafe fn SystemTask() { mrt::mrt_SystemTask() }
-#[inline] pub unsafe fn SystemEvent(evp: *mut EventRecord) -> Boolean { mrt::mrt_SystemEvent(evp) as Boolean }
-#[inline] pub unsafe fn SystemMenu(menu: LONGINT) { mrt::mrt_SystemMenu(menu as i32) }
-#[inline] pub unsafe fn PBControlSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBControlSync(pbp) as OSErr }
-#[inline] pub unsafe fn PBControlAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBControlAsync(pbp) as OSErr }
-#[inline] pub unsafe fn PBStatusSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBStatusSync(pbp) as OSErr }
-#[inline] pub unsafe fn PBStatusAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBStatusAsync(pbp) as OSErr }
-#[inline] pub unsafe fn PBKillIOSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOSync(pbp) as OSErr }
-#[inline] pub unsafe fn PBKillIOAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOAsync(pbp) as OSErr }
-#[inline] pub unsafe fn OpenDriver(name: ConstStringPtr, rnp: *mut INTEGER) -> OSErr { mrt::mrt_OpenDriver(name, rnp) as OSErr }
-#[inline] pub unsafe fn CloseDriver(rn: INTEGER) -> OSErr { mrt::mrt_CloseDriver(rn as i32) as OSErr }
-#[inline] pub unsafe fn Control(rn: INTEGER, code: INTEGER, param: *const c_void) -> OSErr { mrt::mrt_Control(rn as i32, code as i32, param) as OSErr }
-#[inline] pub unsafe fn Status(rn: INTEGER, code: INTEGER, param: Ptr) -> OSErr { mrt::mrt_Status(rn as i32, code as i32, param) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetControlColor(ctl: ControlHandle, ctab: CCTabHandle) { mrt::mrt_SetControlColor(ctl, ctab) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeControlDefUPP(upp: ControlDefUPP) { mrt::mrt_DisposeControlDefUPP(upp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenDeskAcc(acc: ConstStringPtr) -> INTEGER { mrt::mrt_OpenDeskAcc(acc) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseDeskAcc(rn: INTEGER) { mrt::mrt_CloseDeskAcc(rn as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SystemClick(evp: *mut EventRecord, wp: WindowPtr) { mrt::mrt_SystemClick(evp, wp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SystemEdit(editcmd: INTEGER) -> Boolean { mrt::mrt_SystemEdit(editcmd as i32) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SystemTask() { mrt::mrt_SystemTask() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SystemEvent(evp: *mut EventRecord) -> Boolean { mrt::mrt_SystemEvent(evp) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SystemMenu(menu: LONGINT) { mrt::mrt_SystemMenu(menu as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBControlSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBControlSync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBControlAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBControlAsync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBStatusSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBStatusSync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBStatusAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBStatusAsync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBKillIOSync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOSync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PBKillIOAsync(pbp: ParmBlkPtr) -> OSErr { mrt::mrt_PBKillIOAsync(pbp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenDriver(name: ConstStringPtr, rnp: *mut INTEGER) -> OSErr { mrt::mrt_OpenDriver(name, rnp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseDriver(rn: INTEGER) -> OSErr { mrt::mrt_CloseDriver(rn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Control(rn: INTEGER, code: INTEGER, param: *const c_void) -> OSErr { mrt::mrt_Control(rn as i32, code as i32, param) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Status(rn: INTEGER, code: INTEGER, param: Ptr) -> OSErr { mrt::mrt_Status(rn as i32, code as i32, param) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn KillIO(rn: INTEGER) -> OSErr { mrt::mrt_KillIO(rn as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetDCtlEntry(rn: INTEGER) -> DCtlHandle { mrt::mrt_GetDCtlEntry(rn as i32) as u32 as usize as DCtlHandle }
 #[inline] pub unsafe fn TESetText(p: Ptr, ln: LONGINT, teh: TEHandle) { mrt::mrt_TESetText(p, ln as i32, teh) }
 #[inline] pub unsafe fn TEGetText(teh: TEHandle) -> CharsHandle { mrt::mrt_TEGetText(teh) as u32 as usize as CharsHandle }
 #[inline] pub unsafe fn TESetAlignment(j: INTEGER, teh: TEHandle) { mrt::mrt_TESetAlignment(j as i32, teh) }
@@ -6527,7 +6580,7 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn TEUseStyleScrap(start: LONGINT, stop: LONGINT, newstyles: StScrpHandle, redraw: Boolean, teh: TEHandle) { mrt::mrt_TEUseStyleScrap(start as i32, stop as i32, newstyles, redraw as i32, teh) }
 #[inline] pub unsafe fn TECustomHook(sel: INTEGER, addr: *mut ProcPtr, teh: TEHandle) { mrt::mrt_TECustomHook(sel as i32, addr, teh) }
 #[inline] pub unsafe fn TENumStyles(start: LONGINT, stop: LONGINT, teh: TEHandle) -> LONGINT { mrt::mrt_TENumStyles(start as i32, stop as i32, teh) as LONGINT }
-#[inline] pub unsafe fn TEInit() { mrt::mrt_TEInit() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn TEInit() { mrt::mrt_TEInit() }
 #[inline] pub unsafe fn TENew(dst: *const Rect, view: *const Rect) -> TEHandle { mrt::mrt_TENew(dst, view) as u32 as usize as TEHandle }
 #[inline] pub unsafe fn TEDispose(teh: TEHandle) { mrt::mrt_TEDispose(teh) }
 #[inline] pub unsafe fn TEIdle(teh: TEHandle) { mrt::mrt_TEIdle(teh) }
@@ -6535,19 +6588,29 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn TESetSelect(start: LONGINT, stop: LONGINT, teh: TEHandle) { mrt::mrt_TESetSelect(start as i32, stop as i32, teh) }
 #[inline] pub unsafe fn TEActivate(teh: TEHandle) { mrt::mrt_TEActivate(teh) }
 #[inline] pub unsafe fn TEDeactivate(teh: TEHandle) { mrt::mrt_TEDeactivate(teh) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn TESetWordBreak(wb: ProcPtr, teh: TEHandle) { mrt::mrt_TESetWordBreak(wb, teh) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TESetClickLoop(cp: ProcPtr, teh: TEHandle) { mrt::mrt_TESetClickLoop(cp, teh) }
 #[inline] pub unsafe fn TECalText(teh: TEHandle) { mrt::mrt_TECalText(teh) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TEFromScrap() -> OSErr { mrt::mrt_TEFromScrap() as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TEToScrap() -> OSErr { mrt::mrt_TEToScrap() as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TEScrapHandle() -> Handle { mrt::mrt_TEScrapHandle() as u32 as usize as Handle }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TEGetScrapLength() -> LONGINT { mrt::mrt_TEGetScrapLength() as LONGINT }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TESetScrapLength(ln: LONGINT) { mrt::mrt_TESetScrapLength(ln as i32) }
 #[inline] pub unsafe fn TEFeatureFlag(feature: i16, action: i16, te: TEHandle) -> i16 { mrt::mrt_TEFeatureFlag(feature as i32, action as i32, te) as i16 }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeModalFilterUPP(upp: ModalFilterUPP) { mrt::mrt_DisposeModalFilterUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeModalFilterYDUPP(upp: ModalFilterYDUPP) { mrt::mrt_DisposeModalFilterYDUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeUserItemUPP(upp: UserItemUPP) { mrt::mrt_DisposeUserItemUPP(upp) }
 #[inline] pub unsafe fn Alert(id: INTEGER, fp: ModalFilterUPP) -> INTEGER { mrt::mrt_Alert(id as i32, fp) as INTEGER }
 #[inline] pub unsafe fn StopAlert(id: INTEGER, fp: ModalFilterUPP) -> INTEGER { mrt::mrt_StopAlert(id as i32, fp) as INTEGER }
 #[inline] pub unsafe fn NoteAlert(id: INTEGER, fp: ModalFilterUPP) -> INTEGER { mrt::mrt_NoteAlert(id as i32, fp) as INTEGER }
 #[inline] pub unsafe fn CautionAlert(id: INTEGER, fp: ModalFilterUPP) -> INTEGER { mrt::mrt_CautionAlert(id as i32, fp) as INTEGER }
-#[inline] pub unsafe fn CouldAlert(id: INTEGER) { mrt::mrt_CouldAlert(id as i32) }
-#[inline] pub unsafe fn FreeAlert(id: INTEGER) { mrt::mrt_FreeAlert(id as i32) }
-#[inline] pub unsafe fn CouldDialog(id: INTEGER) { mrt::mrt_CouldDialog(id as i32) }
-#[inline] pub unsafe fn FreeDialog(id: INTEGER) { mrt::mrt_FreeDialog(id as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn CouldAlert(id: INTEGER) { mrt::mrt_CouldAlert(id as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn FreeAlert(id: INTEGER) { mrt::mrt_FreeAlert(id as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn CouldDialog(id: INTEGER) { mrt::mrt_CouldDialog(id as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn FreeDialog(id: INTEGER) { mrt::mrt_FreeDialog(id as i32) }
 #[inline] pub unsafe fn NewDialog(dst: *mut c_void, r: *const Rect, tit: ConstStringPtr, vis: Boolean, procid: INTEGER, behind: WindowPtr, gaflag: Boolean, rc: LONGINT, items: Handle) -> DialogPtr { mrt::mrt_NewDialog(dst, r, tit, vis as i32, procid as i32, behind, gaflag as i32, rc as i32, items) as u32 as usize as DialogPtr }
 #[inline] pub unsafe fn GetNewDialog(id: INTEGER, dst: *mut c_void, behind: WindowPtr) -> DialogPtr { mrt::mrt_GetNewDialog(id as i32, dst, behind) as u32 as usize as DialogPtr }
-#[inline] pub unsafe fn CloseDialog(dp: DialogPtr) { mrt::mrt_CloseDialog(dp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseDialog(dp: DialogPtr) { mrt::mrt_CloseDialog(dp) }
 #[inline] pub unsafe fn DisposeDialog(dp: DialogPtr) { mrt::mrt_DisposeDialog(dp) }
 #[inline] pub unsafe fn ModalDialog(fp: ModalFilterUPP, item: *mut INTEGER) { mrt::mrt_ModalDialog(fp, item) }
 #[inline] pub unsafe fn IsDialogEvent(evt: *mut EventRecord) -> Boolean { mrt::mrt_IsDialogEvent(evt) as Boolean }
@@ -6555,14 +6618,21 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn FindDialogItem(dp: DialogPtr, pt: Point) -> INTEGER { mrt::mrt_FindDialogItem(dp, &pt) as INTEGER }
 #[inline] pub unsafe fn UpdateDialog(dp: DialogPtr, rgn: RgnHandle) { mrt::mrt_UpdateDialog(dp, rgn) }
 #[inline] pub unsafe fn DialogSelect(evt: *mut EventRecord, dpp: *mut DialogPtr, item: *mut INTEGER) -> Boolean { mrt::mrt_DialogSelect(evt, dpp, item) as Boolean }
-#[inline] pub unsafe fn ErrorSound(sp: SoundUPP) { mrt::mrt_ErrorSound(sp) }
-#[inline] pub unsafe fn InitDialogs(rp: ProcPtr) { mrt::mrt_InitDialogs(rp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn DialogCut(dp: DialogPtr) { mrt::mrt_DialogCut(dp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn DialogCopy(dp: DialogPtr) { mrt::mrt_DialogCopy(dp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn DialogPaste(dp: DialogPtr) { mrt::mrt_DialogPaste(dp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn DialogDelete(dp: DialogPtr) { mrt::mrt_DialogDelete(dp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ErrorSound(sp: SoundUPP) { mrt::mrt_ErrorSound(sp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitDialogs(rp: ProcPtr) { mrt::mrt_InitDialogs(rp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn SetDialogFont(i: INTEGER) { mrt::mrt_SetDialogFont(i as i32) }
 #[inline] pub unsafe fn ParamText(p0: ConstStringPtr, p1: ConstStringPtr, p2: ConstStringPtr, p3: ConstStringPtr) { mrt::mrt_ParamText(p0, p1, p2, p3) }
 #[inline] pub unsafe fn GetDialogItem(dp: DialogPtr, itemno: INTEGER, itype: *mut INTEGER, item: *mut Handle, r: *mut Rect) { mrt::mrt_GetDialogItem(dp, itemno as i32, itype, item, r) }
 #[inline] pub unsafe fn SetDialogItem(dp: DialogPtr, itemno: INTEGER, itype: INTEGER, item: Handle, r: *const Rect) { mrt::mrt_SetDialogItem(dp, itemno as i32, itype as i32, item, r) }
 #[inline] pub unsafe fn GetDialogItemText(item: Handle, text: StringPtr) { mrt::mrt_GetDialogItemText(item, text) }
 #[inline] pub unsafe fn SetDialogItemText(item: Handle, text: ConstStringPtr) { mrt::mrt_SetDialogItemText(item, text) }
 #[inline] pub unsafe fn SelectDialogItemText(dp: DialogPtr, itemno: INTEGER, start: INTEGER, stop: INTEGER) { mrt::mrt_SelectDialogItemText(dp, itemno as i32, start as i32, stop as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetAlertStage() -> INTEGER { mrt::mrt_GetAlertStage() as INTEGER }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn ResetAlertStage() { mrt::mrt_ResetAlertStage() }
 #[inline] pub unsafe fn HideDialogItem(dp: DialogPtr, item: INTEGER) { mrt::mrt_HideDialogItem(dp, item as i32) }
 #[inline] pub unsafe fn ShowDialogItem(dp: DialogPtr, item: INTEGER) { mrt::mrt_ShowDialogItem(dp, item as i32) }
 #[inline] pub unsafe fn NewColorDialog(a0: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: Boolean, a4: INTEGER, a5: WindowPtr, a6: Boolean, a7: LONGINT, a8: Handle) -> DialogPtr { mrt::mrt_NewColorDialog(a0, a1, a2, a3 as i32, a4 as i32, a5, a6 as i32, a7 as i32, a8) as u32 as usize as DialogPtr }
@@ -6570,22 +6640,34 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SetDialogDefaultItem(dialog: DialogPtr, new_item: i16) -> OSErr { mrt::mrt_SetDialogDefaultItem(dialog, new_item as i32) as OSErr }
 #[inline] pub unsafe fn SetDialogCancelItem(dialog: DialogPtr, new_item: i16) -> OSErr { mrt::mrt_SetDialogCancelItem(dialog, new_item as i32) as OSErr }
 #[inline] pub unsafe fn SetDialogTracksCursor(dialog: DialogPtr, tracks: Boolean) -> OSErr { mrt::mrt_SetDialogTracksCursor(dialog, tracks as i32) as OSErr }
-#[inline] pub unsafe fn DILoad() { mrt::mrt_DILoad() }
-#[inline] pub unsafe fn DIUnload() { mrt::mrt_DIUnload() }
-#[inline] pub unsafe fn DIBadMount(pt: Point, evtmess: LONGINT) -> INTEGER { mrt::mrt_DIBadMount(&pt, evtmess as i32) as INTEGER }
-#[inline] pub unsafe fn DIFormat(dn: INTEGER) -> OSErr { mrt::mrt_DIFormat(dn as i32) as OSErr }
-#[inline] pub unsafe fn DIVerify(dn: INTEGER) -> OSErr { mrt::mrt_DIVerify(dn as i32) as OSErr }
-#[inline] pub unsafe fn DIZero(dn: INTEGER, vname: StringPtr) -> OSErr { mrt::mrt_DIZero(dn as i32, vname) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn AppendDITL(a0: DialogPtr, a1: Handle, a2: DITLMethod) { mrt::mrt_AppendDITL(a0, a1, a2 as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn ShortenDITL(a0: DialogPtr, a1: i16) { mrt::mrt_ShortenDITL(a0, a1 as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn CountDITL(a0: DialogPtr) -> i16 { mrt::mrt_CountDITL(a0) as i16 }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn DiskEject(rn: INTEGER) -> OSErr { mrt::mrt_DiskEject(rn as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn SetTagBuffer(bp: Ptr) -> OSErr { mrt::mrt_SetTagBuffer(bp) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn DriveStatus(dn: INTEGER, statp: *mut DrvSts) -> OSErr { mrt::mrt_DriveStatus(dn as i32, statp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DILoad() { mrt::mrt_DILoad() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DIUnload() { mrt::mrt_DIUnload() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DIBadMount(pt: Point, evtmess: LONGINT) -> INTEGER { mrt::mrt_DIBadMount(&pt, evtmess as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DIFormat(dn: INTEGER) -> OSErr { mrt::mrt_DIFormat(dn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DIVerify(dn: INTEGER) -> OSErr { mrt::mrt_DIVerify(dn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DIZero(dn: INTEGER, vname: StringPtr) -> OSErr { mrt::mrt_DIZero(dn as i32, vname) as OSErr }
 #[inline] pub unsafe fn GetCurrentProcess(serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetCurrentProcess(serial_number) as OSErr }
 #[inline] pub unsafe fn GetNextProcess(serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetNextProcess(serial_number) as OSErr }
 #[inline] pub unsafe fn GetProcessInformation(serial_number: *mut ProcessSerialNumber, info: ProcessInfoPtr) -> OSErr { mrt::mrt_GetProcessInformation(serial_number, info) as OSErr }
 #[inline] pub unsafe fn SameProcess(serial_number0: *mut ProcessSerialNumber, serial_number1: *mut ProcessSerialNumber, same_out: *mut Boolean) -> OSErr { mrt::mrt_SameProcess(serial_number0, serial_number1, same_out) as OSErr }
 #[inline] pub unsafe fn SetFrontProcess(serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_SetFrontProcess(serial_number) as OSErr }
 #[inline] pub unsafe fn WakeUpProcess(serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_WakeUpProcess(serial_number) as OSErr }
-#[inline] pub unsafe fn GetProcessSerialNumberFromPortName(port_name: PPCPortPtr, serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetProcessSerialNumberFromPortName(port_name, serial_number) as OSErr }
-#[inline] pub unsafe fn GetPortNameFromProcessSerialNumber(port_name: PPCPortPtr, serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetPortNameFromProcessSerialNumber(port_name, serial_number) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetProcessSerialNumberFromPortName(port_name: PPCPortPtr, serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetProcessSerialNumberFromPortName(port_name, serial_number) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetPortNameFromProcessSerialNumber(port_name: PPCPortPtr, serial_number: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_GetPortNameFromProcessSerialNumber(port_name, serial_number) as OSErr }
 #[inline] pub unsafe fn LaunchApplication(params: *mut LaunchParamBlockRec) -> OSErr { mrt::mrt_LaunchApplication(params) as OSErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDMNotificationUPP(upp: DMNotificationUPP) { mrt::mrt_DisposeDMNotificationUPP(upp) }
 #[inline] pub unsafe fn DMRegisterNotifyProc(proc: DMNotificationUPP, psn: *mut ProcessSerialNumber) -> OSErr { mrt::mrt_DMRegisterNotifyProc(proc, psn) as OSErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDragTrackingHandlerUPP(upp: DragTrackingHandlerUPP) { mrt::mrt_DisposeDragTrackingHandlerUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDragReceiveHandlerUPP(upp: DragReceiveHandlerUPP) { mrt::mrt_DisposeDragReceiveHandlerUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDragSendDataUPP(upp: DragSendDataUPP) { mrt::mrt_DisposeDragSendDataUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDragInputUPP(upp: DragInputUPP) { mrt::mrt_DisposeDragInputUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeDragDrawingUPP(upp: DragDrawingUPP) { mrt::mrt_DisposeDragDrawingUPP(upp) }
 #[inline] pub unsafe fn InstallTrackingHandler(trackingHandler: DragTrackingHandlerUPP, theWindow: WindowRef, handlerRefCon: *mut c_void) -> OSErr { mrt::mrt_InstallTrackingHandler(trackingHandler, theWindow, handlerRefCon) as OSErr }
 #[inline] pub unsafe fn InstallReceiveHandler(receiveHandler: DragReceiveHandlerUPP, theWindow: WindowRef, handlerRefCon: *mut c_void) -> OSErr { mrt::mrt_InstallReceiveHandler(receiveHandler, theWindow, handlerRefCon) as OSErr }
 #[inline] pub unsafe fn RemoveTrackingHandler(trackingHandler: DragTrackingHandlerUPP, theWindow: WindowRef) -> OSErr { mrt::mrt_RemoveTrackingHandler(trackingHandler, theWindow) as OSErr }
@@ -6630,22 +6712,22 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SndChannelStatus(chanp: SndChannelPtr, length: INTEGER, statusp: SCStatusPtr) -> OSErr { mrt::mrt_SndChannelStatus(chanp, length as i32, statusp) as OSErr }
 #[inline] pub unsafe fn SndManagerStatus(length: INTEGER, statusp: SMStatusPtr) -> OSErr { mrt::mrt_SndManagerStatus(length as i32, statusp) as OSErr }
 #[inline] pub unsafe fn SndSoundManagerVersion() -> NumVersion { mrt::mrt_SndSoundManagerVersion() as NumVersion }
-#[inline] pub unsafe fn MACEVersion() -> NumVersion { mrt::mrt_MACEVersion() as NumVersion }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn MACEVersion() -> NumVersion { mrt::mrt_MACEVersion() as NumVersion }
 #[inline] pub unsafe fn SPBVersion() -> NumVersion { mrt::mrt_SPBVersion() as NumVersion }
-#[inline] pub unsafe fn SndStartFilePlay(chanp: SndChannelPtr, refnum: INTEGER, resnum: INTEGER, buffersize: LONGINT, bufferp: Ptr, theselectionp: AudioSelectionPtr, completionp: ProcPtr, async_: Boolean) -> OSErr { mrt::mrt_SndStartFilePlay(chanp, refnum as i32, resnum as i32, buffersize as i32, bufferp, theselectionp, completionp, async_ as i32) as OSErr }
-#[inline] pub unsafe fn SndPauseFilePlay(chanp: SndChannelPtr) -> OSErr { mrt::mrt_SndPauseFilePlay(chanp) as OSErr }
-#[inline] pub unsafe fn SndStopFilePlay(chanp: SndChannelPtr, async_: Boolean) -> OSErr { mrt::mrt_SndStopFilePlay(chanp, async_ as i32) as OSErr }
-#[inline] pub unsafe fn SndPlayDoubleBuffer(chanp: SndChannelPtr, paramp: SndDoubleBufferHeaderPtr) -> OSErr { mrt::mrt_SndPlayDoubleBuffer(chanp, paramp) as OSErr }
-#[inline] pub unsafe fn Comp3to1(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Comp3to1(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
-#[inline] pub unsafe fn Comp6to1(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Comp6to1(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
-#[inline] pub unsafe fn Exp1to3(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Exp1to3(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
-#[inline] pub unsafe fn Exp1to6(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Exp1to6(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndStartFilePlay(chanp: SndChannelPtr, refnum: INTEGER, resnum: INTEGER, buffersize: LONGINT, bufferp: Ptr, theselectionp: AudioSelectionPtr, completionp: ProcPtr, async_: Boolean) -> OSErr { mrt::mrt_SndStartFilePlay(chanp, refnum as i32, resnum as i32, buffersize as i32, bufferp, theselectionp, completionp, async_ as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndPauseFilePlay(chanp: SndChannelPtr) -> OSErr { mrt::mrt_SndPauseFilePlay(chanp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndStopFilePlay(chanp: SndChannelPtr, async_: Boolean) -> OSErr { mrt::mrt_SndStopFilePlay(chanp, async_ as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndPlayDoubleBuffer(chanp: SndChannelPtr, paramp: SndDoubleBufferHeaderPtr) -> OSErr { mrt::mrt_SndPlayDoubleBuffer(chanp, paramp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Comp3to1(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Comp3to1(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Comp6to1(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Comp6to1(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Exp1to3(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Exp1to3(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Exp1to6(inp: Ptr, outp: Ptr, cnt: LONGINT, instatep: Ptr, outstatep: Ptr, numchannels: LONGINT, whichchannel: LONGINT) { mrt::mrt_Exp1to6(inp, outp, cnt as i32, instatep, outstatep, numchannels as i32, whichchannel as i32) }
 #[inline] pub unsafe fn SndRecord(filterp: ProcPtr, corner: Point, quality: OSType, sndhandlep: *mut Handle) -> OSErr { mrt::mrt_SndRecord(filterp, &corner, quality as i32, sndhandlep) as OSErr }
-#[inline] pub unsafe fn SndRecordToFile(filterp: ProcPtr, corner: Point, quality: OSType, refnum: INTEGER) -> OSErr { mrt::mrt_SndRecordToFile(filterp, &corner, quality as i32, refnum as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndRecordToFile(filterp: ProcPtr, corner: Point, quality: OSType, refnum: INTEGER) -> OSErr { mrt::mrt_SndRecordToFile(filterp, &corner, quality as i32, refnum as i32) as OSErr }
 #[inline] pub unsafe fn SPBOpenDevice(name: ConstStringPtr, permission: INTEGER, inrefnump: *mut LONGINT) -> OSErr { mrt::mrt_SPBOpenDevice(name, permission as i32, inrefnump) as OSErr }
 #[inline] pub unsafe fn SPBCloseDevice(inrefnum: LONGINT) -> OSErr { mrt::mrt_SPBCloseDevice(inrefnum as i32) as OSErr }
 #[inline] pub unsafe fn SPBRecord(inparamp: SPBPtr, async_: Boolean) -> OSErr { mrt::mrt_SPBRecord(inparamp, async_ as i32) as OSErr }
-#[inline] pub unsafe fn SPBRecordToFile(refnum: INTEGER, inparamp: SPBPtr, async_: Boolean) -> OSErr { mrt::mrt_SPBRecordToFile(refnum as i32, inparamp, async_ as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SPBRecordToFile(refnum: INTEGER, inparamp: SPBPtr, async_: Boolean) -> OSErr { mrt::mrt_SPBRecordToFile(refnum as i32, inparamp, async_ as i32) as OSErr }
 #[inline] pub unsafe fn SPBPauseRecording(refnum: LONGINT) -> OSErr { mrt::mrt_SPBPauseRecording(refnum as i32) as OSErr }
 #[inline] pub unsafe fn SPBResumeRecording(refnum: LONGINT) -> OSErr { mrt::mrt_SPBResumeRecording(refnum as i32) as OSErr }
 #[inline] pub unsafe fn SPBStopRecording(refnum: LONGINT) -> OSErr { mrt::mrt_SPBStopRecording(refnum as i32) as OSErr }
@@ -6672,46 +6754,65 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SndSetInfo(chan: SndChannelPtr, selector: OSType, infoPtr: *mut c_void) -> OSErr { mrt::mrt_SndSetInfo(chan, selector as i32, infoPtr) as OSErr }
 #[inline] pub unsafe fn SndPlay(chanp: SndChannelPtr, sndh: Handle, async_: Boolean) -> OSErr { mrt::mrt_SndPlay(chanp, sndh, async_ as i32) as OSErr }
 #[inline] pub unsafe fn SndNewChannel(chanpp: *mut SndChannelPtr, synth: INTEGER, init: LONGINT, userroutinep: SndCallbackUPP) -> OSErr { mrt::mrt_SndNewChannel(chanpp, synth as i32, init as i32, userroutinep) as OSErr }
-#[inline] pub unsafe fn SndAddModifier(chanp: SndChannelPtr, mod_: ProcPtr, id: INTEGER, init: LONGINT) -> OSErr { mrt::mrt_SndAddModifier(chanp, mod_, id as i32, init as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndAddModifier(chanp: SndChannelPtr, mod_: ProcPtr, id: INTEGER, init: LONGINT) -> OSErr { mrt::mrt_SndAddModifier(chanp, mod_, id as i32, init as i32) as OSErr }
 #[inline] pub unsafe fn SndDoCommand(chanp: SndChannelPtr, cmdp: *mut SndCommand, nowait: Boolean) -> OSErr { mrt::mrt_SndDoCommand(chanp, cmdp, nowait as i32) as OSErr }
 #[inline] pub unsafe fn SndDoImmediate(chanp: SndChannelPtr, cmdp: *mut SndCommand) -> OSErr { mrt::mrt_SndDoImmediate(chanp, cmdp) as OSErr }
-#[inline] pub unsafe fn SndControl(id: INTEGER, cmdp: *mut SndCommand) -> OSErr { mrt::mrt_SndControl(id as i32, cmdp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SndControl(id: INTEGER, cmdp: *mut SndCommand) -> OSErr { mrt::mrt_SndControl(id as i32, cmdp) as OSErr }
 #[inline] pub unsafe fn SndDisposeChannel(chanp: SndChannelPtr, quitnow: Boolean) -> OSErr { mrt::mrt_SndDisposeChannel(chanp, quitnow as i32) as OSErr }
-#[inline] pub unsafe fn FinaleUnknown1() { mrt::mrt_FinaleUnknown1() }
-#[inline] pub unsafe fn FinaleUnknown2(a0: ResType, a1: LONGINT, a2: Ptr, a3: Ptr) -> OSErr { mrt::mrt_FinaleUnknown2(a0 as i32, a1 as i32, a2, a3) as OSErr }
-#[inline] pub unsafe fn DirectorUnknown3() -> LONGINT { mrt::mrt_DirectorUnknown3() as LONGINT }
-#[inline] pub unsafe fn DirectorUnknown4(a0: ResType, a1: INTEGER, a2: Ptr, a3: Ptr) -> INTEGER { mrt::mrt_DirectorUnknown4(a0 as i32, a1 as i32, a2, a3) as INTEGER }
-#[inline] pub unsafe fn InitEditionPackVersion(unused: INTEGER) -> OSErr { mrt::mrt_InitEditionPackVersion(unused as i32) as OSErr }
-#[inline] pub unsafe fn NewSection(container: EditionContainerSpecPtr, section_doc: FSSpecPtr, kind: SectionType, section_id: i32, initial_mode: UpdateMode, section_out: *mut SectionHandle) -> OSErr { mrt::mrt_NewSection(container, section_doc, kind as i32, section_id as i32, initial_mode as i32, section_out) as OSErr }
-#[inline] pub unsafe fn RegisterSection(section_doc: FSSpecPtr, section: SectionHandle, alias_was_updated_p_out: *mut Boolean) -> OSErr { mrt::mrt_RegisterSection(section_doc, section, alias_was_updated_p_out) as OSErr }
-#[inline] pub unsafe fn UnRegisterSection(section: SectionHandle) -> OSErr { mrt::mrt_UnRegisterSection(section) as OSErr }
-#[inline] pub unsafe fn IsRegisteredSection(section: SectionHandle) -> OSErr { mrt::mrt_IsRegisteredSection(section) as OSErr }
-#[inline] pub unsafe fn AssociateSection(section: SectionHandle, new_section_doc: FSSpecPtr) -> OSErr { mrt::mrt_AssociateSection(section, new_section_doc) as OSErr }
-#[inline] pub unsafe fn CreateEditionContainerFile(edition_file: FSSpecPtr, creator: OSType, edition_file_name_script: ScriptCode) -> OSErr { mrt::mrt_CreateEditionContainerFile(edition_file, creator as i32, edition_file_name_script as i32) as OSErr }
-#[inline] pub unsafe fn DeleteEditionContainerFile(edition_file: FSSpecPtr) -> OSErr { mrt::mrt_DeleteEditionContainerFile(edition_file) as OSErr }
-#[inline] pub unsafe fn SetEditionFormatMark(edition: EditionRefNum, format: *mut i8, mark: i32) -> OSErr { mrt::mrt_SetEditionFormatMark(edition, format, mark as i32) as OSErr }
-#[inline] pub unsafe fn GetEditionFormatMark(edition: EditionRefNum, format: *mut i8, currentMark: *mut i32) -> OSErr { mrt::mrt_GetEditionFormatMark(edition, format, currentMark) as OSErr }
-#[inline] pub unsafe fn OpenEdition(subscriber_section: SectionHandle, ref_num: *mut EditionRefNum) -> OSErr { mrt::mrt_OpenEdition(subscriber_section, ref_num) as OSErr }
-#[inline] pub unsafe fn EditionHasFormat(edition: EditionRefNum, format: *mut i8, format_size: *mut Size) -> OSErr { mrt::mrt_EditionHasFormat(edition, format, format_size) as OSErr }
-#[inline] pub unsafe fn ReadEdition(edition: EditionRefNum, format: *mut i8, buffer: Ptr, buffer_size: Size) -> OSErr { mrt::mrt_ReadEdition(edition, format, buffer, buffer_size as i32) as OSErr }
-#[inline] pub unsafe fn OpenNewEdition(publisher_section: SectionHandle, creator: OSType, publisher_section_doc: FSSpecPtr, ref_num: *mut EditionRefNum) -> OSErr { mrt::mrt_OpenNewEdition(publisher_section, creator as i32, publisher_section_doc, ref_num) as OSErr }
-#[inline] pub unsafe fn WriteEdition(edition: EditionRefNum, format: *mut i8, buffer: Ptr, buffer_size: Size) -> OSErr { mrt::mrt_WriteEdition(edition, format, buffer, buffer_size as i32) as OSErr }
-#[inline] pub unsafe fn CloseEdition(edition: EditionRefNum, success_p: Boolean) -> OSErr { mrt::mrt_CloseEdition(edition, success_p as i32) as OSErr }
-#[inline] pub unsafe fn GetLastEditionContainerUsed(container: EditionContainerSpecPtr) -> OSErr { mrt::mrt_GetLastEditionContainerUsed(container) as OSErr }
-#[inline] pub unsafe fn NewSubscriberDialog(reply: NewSubscriberReplyPtr) -> OSErr { mrt::mrt_NewSubscriberDialog(reply) as OSErr }
-#[inline] pub unsafe fn NewPublisherDialog(reply: NewSubscriberReplyPtr) -> OSErr { mrt::mrt_NewPublisherDialog(reply) as OSErr }
-#[inline] pub unsafe fn SectionOptionsDialog(reply: *mut SectionOptionsReply) -> OSErr { mrt::mrt_SectionOptionsDialog(reply) as OSErr }
-#[inline] pub unsafe fn NewSubscriberExpDialog(reply: NewSubscriberReplyPtr, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_NewSubscriberExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
-#[inline] pub unsafe fn NewPublisherExpDialog(reply: NewPublisherReplyPtr, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_NewPublisherExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
-#[inline] pub unsafe fn SectionOptionsExpDialog(reply: *mut SectionOptionsReply, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_SectionOptionsExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
-#[inline] pub unsafe fn GetEditionInfo(section: SectionHandle, edition_info: EditionInfoPtr) -> OSErr { mrt::mrt_GetEditionInfo(section, edition_info) as OSErr }
-#[inline] pub unsafe fn GoToPublisherSection(container: EditionContainerSpecPtr) -> OSErr { mrt::mrt_GoToPublisherSection(container) as OSErr }
-#[inline] pub unsafe fn GetStandardFormats(container: EditionContainerSpecPtr, preview_format: *mut FormatType, preview: Handle, publisher_alias: Handle, formats: Handle) -> OSErr { mrt::mrt_GetStandardFormats(container, preview_format, preview, publisher_alias, formats) as OSErr }
-#[inline] pub unsafe fn GetEditionOpenerProc(opener: *mut EditionOpenerUPP) -> OSErr { mrt::mrt_GetEditionOpenerProc(opener) as OSErr }
-#[inline] pub unsafe fn SetEditionOpenerProc(opener: EditionOpenerUPP) -> OSErr { mrt::mrt_SetEditionOpenerProc(opener) as OSErr }
-#[inline] pub unsafe fn CallEditionOpenerProc(selector: EditionOpenerVerb, param_block: *mut EditionOpenerParamBlock, opener: EditionOpenerUPP) -> OSErr { mrt::mrt_CallEditionOpenerProc(selector as i32, param_block, opener) as OSErr }
-#[inline] pub unsafe fn CallFormatIOProc(selector: FormatIOVerb, param_block: *mut FormatIOParamBlock, proc: FormatIOUPP) -> OSErr { mrt::mrt_CallFormatIOProc(selector as i32, param_block, proc) as OSErr }
-#[inline] pub unsafe fn ExecutorUnixMount(cpbp: *mut CInfoPBRec) -> OSErr { mrt::mrt_ExecutorUnixMount(cpbp) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn FinaleUnknown1() { mrt::mrt_FinaleUnknown1() }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn FinaleUnknown2(a0: ResType, a1: LONGINT, a2: Ptr, a3: Ptr) -> OSErr { mrt::mrt_FinaleUnknown2(a0 as i32, a1 as i32, a2, a3) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn DirectorUnknown3() -> LONGINT { mrt::mrt_DirectorUnknown3() as LONGINT }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn DirectorUnknown4(a0: ResType, a1: INTEGER, a2: Ptr, a3: Ptr) -> INTEGER { mrt::mrt_DirectorUnknown4(a0 as i32, a1 as i32, a2, a3) as INTEGER }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CurrentExecutionLevel() -> ExecutionLevel { mrt::mrt_CurrentExecutionLevel() as ExecutionLevel }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn UpTime() -> AbsoluteTime { let mut out = core::mem::MaybeUninit::<AbsoluteTime>::uninit(); mrt::mrt_UpTime(out.as_mut_ptr()); out.assume_init() }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn AbsoluteDeltaToDuration(leftAbsoluteTime: AbsoluteTime, rightAbsoluteTime: AbsoluteTime) -> Duration { mrt::mrt_AbsoluteDeltaToDuration(&leftAbsoluteTime, &rightAbsoluteTime) as Duration }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn DurationToAbsolute(duration: Duration) -> AbsoluteTime { let mut out = core::mem::MaybeUninit::<AbsoluteTime>::uninit(); mrt::mrt_DurationToAbsolute(duration as i32, out.as_mut_ptr()); out.assume_init() }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn AddDurationToAbsolute(duration: Duration, absoluteTime: AbsoluteTime) -> AbsoluteTime { let mut out = core::mem::MaybeUninit::<AbsoluteTime>::uninit(); mrt::mrt_AddDurationToAbsolute(duration as i32, &absoluteTime, out.as_mut_ptr()); out.assume_init() }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn DelayFor(expirationTime: Duration) -> OSStatus { mrt::mrt_DelayFor(expirationTime as i32) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn DelayForHardware(absoluteTime: AbsoluteTime) -> OSStatus { mrt::mrt_DelayForHardware(&absoluteTime) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn SetInterruptTimer(expirationTime: *const AbsoluteTime, handler: SecondaryInterruptHandler2, p1: *mut c_void, timer: *mut TimerID) -> OSStatus { mrt::mrt_SetInterruptTimer(expirationTime, handler, p1, timer) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CancelTimer(timer: TimerID, timeRemaining: *mut AbsoluteTime) -> OSStatus { mrt::mrt_CancelTimer(timer, timeRemaining) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn SynchronizeIO() { mrt::mrt_SynchronizeIO() }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn InstallInterruptFunctions(setID: InterruptSetID, member: InterruptMemberNumber, refCon: *mut c_void, handlerFunction: InterruptHandler, enableFunction: InterruptEnabler, disableFunction: InterruptDisabler) -> OSStatus { mrt::mrt_InstallInterruptFunctions(setID, member as i32, refCon, handlerFunction, enableFunction, disableFunction) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetInterruptFunctions(setID: InterruptSetID, member: InterruptMemberNumber, refCon: *mut *mut c_void, handlerFunction: *mut InterruptHandler, enableFunction: *mut InterruptEnabler, disableFunction: *mut InterruptDisabler) -> OSStatus { mrt::mrt_GetInterruptFunctions(setID, member as i32, refCon, handlerFunction, enableFunction, disableFunction) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn PoolAllocateResident(byteSize: ByteCount, clear: Boolean) -> LogicalAddress { mrt::mrt_PoolAllocateResident(byteSize as i32, clear as i32) as u32 as usize as LogicalAddress }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn PoolDeallocate(address: LogicalAddress) -> OSStatus { mrt::mrt_PoolDeallocate(address) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn MemAllocatePhysicallyContiguous(byteSize: ByteCount, clear: Boolean) -> LogicalAddress { mrt::mrt_MemAllocatePhysicallyContiguous(byteSize as i32, clear as i32) as u32 as usize as LogicalAddress }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn MemDeallocatePhysicallyContiguous(address: LogicalAddress) -> OSStatus { mrt::mrt_MemDeallocatePhysicallyContiguous(address) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetLogicalPageSize() -> ByteCount { mrt::mrt_GetLogicalPageSize() as ByteCount }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn PrepareMemoryForIO(theIOPreparationTable: *mut IOPreparationTable) -> OSStatus { mrt::mrt_PrepareMemoryForIO(theIOPreparationTable) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn CheckpointIO(theIOPreparation: IOPreparationID, theOptions: IOCheckpointOptions) -> OSStatus { mrt::mrt_CheckpointIO(theIOPreparation, theOptions as i32) as OSStatus }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitEditionPackVersion(unused: INTEGER) -> OSErr { mrt::mrt_InitEditionPackVersion(unused as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewSection(container: EditionContainerSpecPtr, section_doc: FSSpecPtr, kind: SectionType, section_id: i32, initial_mode: UpdateMode, section_out: *mut SectionHandle) -> OSErr { mrt::mrt_NewSection(container, section_doc, kind as i32, section_id as i32, initial_mode as i32, section_out) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn RegisterSection(section_doc: FSSpecPtr, section: SectionHandle, alias_was_updated_p_out: *mut Boolean) -> OSErr { mrt::mrt_RegisterSection(section_doc, section, alias_was_updated_p_out) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn UnRegisterSection(section: SectionHandle) -> OSErr { mrt::mrt_UnRegisterSection(section) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IsRegisteredSection(section: SectionHandle) -> OSErr { mrt::mrt_IsRegisteredSection(section) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn AssociateSection(section: SectionHandle, new_section_doc: FSSpecPtr) -> OSErr { mrt::mrt_AssociateSection(section, new_section_doc) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CreateEditionContainerFile(edition_file: FSSpecPtr, creator: OSType, edition_file_name_script: ScriptCode) -> OSErr { mrt::mrt_CreateEditionContainerFile(edition_file, creator as i32, edition_file_name_script as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DeleteEditionContainerFile(edition_file: FSSpecPtr) -> OSErr { mrt::mrt_DeleteEditionContainerFile(edition_file) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetEditionFormatMark(edition: EditionRefNum, format: *mut i8, mark: i32) -> OSErr { mrt::mrt_SetEditionFormatMark(edition, format, mark as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetEditionFormatMark(edition: EditionRefNum, format: *mut i8, currentMark: *mut i32) -> OSErr { mrt::mrt_GetEditionFormatMark(edition, format, currentMark) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenEdition(subscriber_section: SectionHandle, ref_num: *mut EditionRefNum) -> OSErr { mrt::mrt_OpenEdition(subscriber_section, ref_num) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn EditionHasFormat(edition: EditionRefNum, format: *mut i8, format_size: *mut Size) -> OSErr { mrt::mrt_EditionHasFormat(edition, format, format_size) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ReadEdition(edition: EditionRefNum, format: *mut i8, buffer: Ptr, buffer_size: Size) -> OSErr { mrt::mrt_ReadEdition(edition, format, buffer, buffer_size as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenNewEdition(publisher_section: SectionHandle, creator: OSType, publisher_section_doc: FSSpecPtr, ref_num: *mut EditionRefNum) -> OSErr { mrt::mrt_OpenNewEdition(publisher_section, creator as i32, publisher_section_doc, ref_num) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn WriteEdition(edition: EditionRefNum, format: *mut i8, buffer: Ptr, buffer_size: Size) -> OSErr { mrt::mrt_WriteEdition(edition, format, buffer, buffer_size as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CloseEdition(edition: EditionRefNum, success_p: Boolean) -> OSErr { mrt::mrt_CloseEdition(edition, success_p as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetLastEditionContainerUsed(container: EditionContainerSpecPtr) -> OSErr { mrt::mrt_GetLastEditionContainerUsed(container) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewSubscriberDialog(reply: NewSubscriberReplyPtr) -> OSErr { mrt::mrt_NewSubscriberDialog(reply) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewPublisherDialog(reply: NewSubscriberReplyPtr) -> OSErr { mrt::mrt_NewPublisherDialog(reply) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SectionOptionsDialog(reply: *mut SectionOptionsReply) -> OSErr { mrt::mrt_SectionOptionsDialog(reply) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewSubscriberExpDialog(reply: NewSubscriberReplyPtr, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_NewSubscriberExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewPublisherExpDialog(reply: NewPublisherReplyPtr, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_NewPublisherExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SectionOptionsExpDialog(reply: *mut SectionOptionsReply, where_: Point, expnasion_ditl_res_id: i16, dialog_hook: ExpDialogHookUPP, filter_hook: ExpModalFilterUPP, data: Ptr) -> OSErr { mrt::mrt_SectionOptionsExpDialog(reply, &where_, expnasion_ditl_res_id as i32, dialog_hook, filter_hook, data) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetEditionInfo(section: SectionHandle, edition_info: EditionInfoPtr) -> OSErr { mrt::mrt_GetEditionInfo(section, edition_info) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GoToPublisherSection(container: EditionContainerSpecPtr) -> OSErr { mrt::mrt_GoToPublisherSection(container) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetStandardFormats(container: EditionContainerSpecPtr, preview_format: *mut FormatType, preview: Handle, publisher_alias: Handle, formats: Handle) -> OSErr { mrt::mrt_GetStandardFormats(container, preview_format, preview, publisher_alias, formats) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetEditionOpenerProc(opener: *mut EditionOpenerUPP) -> OSErr { mrt::mrt_GetEditionOpenerProc(opener) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetEditionOpenerProc(opener: EditionOpenerUPP) -> OSErr { mrt::mrt_SetEditionOpenerProc(opener) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CallEditionOpenerProc(selector: EditionOpenerVerb, param_block: *mut EditionOpenerParamBlock, opener: EditionOpenerUPP) -> OSErr { mrt::mrt_CallEditionOpenerProc(selector as i32, param_block, opener) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CallFormatIOProc(selector: FormatIOVerb, param_block: *mut FormatIOParamBlock, proc: FormatIOUPP) -> OSErr { mrt::mrt_CallFormatIOProc(selector as i32, param_block, proc) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn ExecutorUnixMount(cpbp: *mut CInfoPBRec) -> OSErr { mrt::mrt_ExecutorUnixMount(cpbp) as OSErr }
 #[inline] pub unsafe fn PBDTGetPath(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTGetPath(dtp) as OSErr }
 #[inline] pub unsafe fn PBDTCloseDown(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTCloseDown(dtp) as OSErr }
 #[inline] pub unsafe fn PBDTAddIconSync(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTAddIconSync(dtp) as OSErr }
@@ -6741,11 +6842,11 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn PBDTOpenInform(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTOpenInform(dtp) as OSErr }
 #[inline] pub unsafe fn PBDTDeleteSync(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTDeleteSync(dtp) as OSErr }
 #[inline] pub unsafe fn PBDTDeleteAsync(dtp: DTPBPtr) -> OSErr { mrt::mrt_PBDTDeleteAsync(dtp) as OSErr }
-#[inline] pub unsafe fn InitFonts() { mrt::mrt_InitFonts() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitFonts() { mrt::mrt_InitFonts() }
 #[inline] pub unsafe fn GetFontName(fnum: INTEGER, fnam: StringPtr) { mrt::mrt_GetFontName(fnum as i32, fnam) }
 #[inline] pub unsafe fn GetFNum(fnam: ConstStringPtr, fnum: *mut INTEGER) { mrt::mrt_GetFNum(fnam, fnum) }
 #[inline] pub unsafe fn RealFont(fnum: INTEGER, sz: INTEGER) -> Boolean { mrt::mrt_RealFont(fnum as i32, sz as i32) as Boolean }
-#[inline] pub unsafe fn SetFontLock(lflag: Boolean) { mrt::mrt_SetFontLock(lflag as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetFontLock(lflag: Boolean) { mrt::mrt_SetFontLock(lflag as i32) }
 #[inline] pub unsafe fn FMSwapFont(fmip: *mut FMInput) -> FMOutPtr { mrt::mrt_FMSwapFont(fmip) as u32 as usize as FMOutPtr }
 #[inline] pub unsafe fn FontMetrics(metrp: *mut FMetricRec) { mrt::mrt_FontMetrics(metrp) }
 #[inline] pub unsafe fn SetFScaleDisable(disable: Boolean) { mrt::mrt_SetFScaleDisable(disable as i32) }
@@ -6756,13 +6857,14 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn OutlineMetrics(byte_count: i16, text: Ptr, numer: Point, denom: Point, y_max: *mut i16, y_min: *mut i16, aw_array: *mut Fixed, lsb_array: *mut Fixed, bounds_array: *mut Rect) -> OSErr { mrt::mrt_OutlineMetrics(byte_count as i32, text, &numer, &denom, y_max, y_min, aw_array, lsb_array, bounds_array) as OSErr }
 #[inline] pub unsafe fn SetPreserveGlyph(preserve_glyph: Boolean) { mrt::mrt_SetPreserveGlyph(preserve_glyph as i32) }
 #[inline] pub unsafe fn GetPreserveGlyph() -> Boolean { mrt::mrt_GetPreserveGlyph() as Boolean }
-#[inline] pub unsafe fn FlushFonts() -> OSErr { mrt::mrt_FlushFonts() as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FlushFonts() -> OSErr { mrt::mrt_FlushFonts() as OSErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeSelectorFunctionUPP(upp: SelectorFunctionUPP) { mrt::mrt_DisposeSelectorFunctionUPP(upp) }
 #[inline] pub unsafe fn Gestalt(selector: OSType, responsep: *mut LONGINT) -> OSErr { mrt::mrt_Gestalt(selector as i32, responsep) as OSErr }
 #[inline] pub unsafe fn NewGestalt(selector: OSType, selFunc: SelectorFunctionUPP) -> OSErr { mrt::mrt_NewGestalt(selector as i32, selFunc) as OSErr }
 #[inline] pub unsafe fn ReplaceGestalt(selector: OSType, selFunc: SelectorFunctionUPP, oldSelFuncp: *mut SelectorFunctionUPP) -> OSErr { mrt::mrt_ReplaceGestalt(selector as i32, selFunc, oldSelFuncp) as OSErr }
 #[inline] pub unsafe fn DrawMenuBar() { mrt::mrt_DrawMenuBar() }
 #[inline] pub unsafe fn ClearMenuBar() { mrt::mrt_ClearMenuBar() }
-#[inline] pub unsafe fn InitMenus() { mrt::mrt_InitMenus() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitMenus() { mrt::mrt_InitMenus() }
 #[inline] pub unsafe fn NewMenu(mid: INTEGER, str: ConstStringPtr) -> MenuHandle { mrt::mrt_NewMenu(mid as i32, str) as u32 as usize as MenuHandle }
 #[inline] pub unsafe fn CalcMenuSize(mh: MenuHandle) { mrt::mrt_CalcMenuSize(mh) }
 #[inline] pub unsafe fn GetMenu(rid: INTEGER) -> MenuHandle { mrt::mrt_GetMenu(rid as i32) as u32 as usize as MenuHandle }
@@ -6783,19 +6885,19 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn MenuKey(thec: CharParameter) -> LONGINT { mrt::mrt_MenuKey(thec as i32) as LONGINT }
 #[inline] pub unsafe fn SetMenuItemText(mh: MenuHandle, item: INTEGER, str: ConstStringPtr) { mrt::mrt_SetMenuItemText(mh, item as i32, str) }
 #[inline] pub unsafe fn GetMenuItemText(mh: MenuHandle, item: INTEGER, str: StringPtr) { mrt::mrt_GetMenuItemText(mh, item as i32, str) }
-#[inline] pub unsafe fn DisableItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_DisableItem(mh, item as i32) }
-#[inline] pub unsafe fn EnableItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_EnableItem(mh, item as i32) }
-#[inline] pub unsafe fn CheckItem(mh: MenuHandle, item: INTEGER, cflag: Boolean) { mrt::mrt_CheckItem(mh, item as i32, cflag as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DisableItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_DisableItem(mh, item as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn EnableItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_EnableItem(mh, item as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CheckItem(mh: MenuHandle, item: INTEGER, cflag: Boolean) { mrt::mrt_CheckItem(mh, item as i32, cflag as i32) }
 #[inline] pub unsafe fn SetItemMark(mh: MenuHandle, item: INTEGER, mark: CharParameter) { mrt::mrt_SetItemMark(mh, item as i32, mark as i32) }
 #[inline] pub unsafe fn GetItemMark(mh: MenuHandle, item: INTEGER, markp: *mut INTEGER) { mrt::mrt_GetItemMark(mh, item as i32, markp) }
 #[inline] pub unsafe fn SetItemIcon(mh: MenuHandle, item: INTEGER, icon: Byte) { mrt::mrt_SetItemIcon(mh, item as i32, icon as i32) }
 #[inline] pub unsafe fn GetItemIcon(mh: MenuHandle, item: INTEGER, iconp: *mut INTEGER) { mrt::mrt_GetItemIcon(mh, item as i32, iconp) }
 #[inline] pub unsafe fn SetItemStyle(mh: MenuHandle, item: INTEGER, style: INTEGER) { mrt::mrt_SetItemStyle(mh, item as i32, style as i32) }
 #[inline] pub unsafe fn GetItemStyle(mh: MenuHandle, item: INTEGER, stylep: *mut INTEGER) { mrt::mrt_GetItemStyle(mh, item as i32, stylep) }
-#[inline] pub unsafe fn CountMItems(mh: MenuHandle) -> INTEGER { mrt::mrt_CountMItems(mh) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CountMItems(mh: MenuHandle) -> INTEGER { mrt::mrt_CountMItems(mh) as INTEGER }
 #[inline] pub unsafe fn GetMenuHandle(mid: INTEGER) -> MenuHandle { mrt::mrt_GetMenuHandle(mid as i32) as u32 as usize as MenuHandle }
-#[inline] pub unsafe fn SetMenuFlash(i: INTEGER) { mrt::mrt_SetMenuFlash(i as i32) }
-#[inline] pub unsafe fn InitProcMenu(mbid: INTEGER) { mrt::mrt_InitProcMenu(mbid as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetMenuFlash(i: INTEGER) { mrt::mrt_SetMenuFlash(i as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitProcMenu(mbid: INTEGER) { mrt::mrt_InitProcMenu(mbid as i32) }
 #[inline] pub unsafe fn MenuChoice() -> LONGINT { mrt::mrt_MenuChoice() as LONGINT }
 #[inline] pub unsafe fn GetItemCmd(mh: MenuHandle, item: INTEGER, cmdp: *mut CharParameter) { mrt::mrt_GetItemCmd(mh, item as i32, cmdp) }
 #[inline] pub unsafe fn SetItemCmd(mh: MenuHandle, item: INTEGER, cmd: CharParameter) { mrt::mrt_SetItemCmd(mh, item as i32, cmd as i32) }
@@ -6807,27 +6909,31 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetMCEntry(a0: INTEGER, a1: INTEGER) -> MCEntryPtr { mrt::mrt_GetMCEntry(a0 as i32, a1 as i32) as u32 as usize as MCEntryPtr }
 #[inline] pub unsafe fn SetMCEntries(a0: INTEGER, a1: MCTablePtr) { mrt::mrt_SetMCEntries(a0 as i32, a1) }
 #[inline] pub unsafe fn InvalMenuBar() { mrt::mrt_InvalMenuBar() }
-#[inline] pub unsafe fn HMGetBalloons() -> Boolean { mrt::mrt_HMGetBalloons() as Boolean }
-#[inline] pub unsafe fn HMSetBalloons(flag: Boolean) -> OSErr { mrt::mrt_HMSetBalloons(flag as i32) as OSErr }
-#[inline] pub unsafe fn HMIsBalloon() -> Boolean { mrt::mrt_HMIsBalloon() as Boolean }
-#[inline] pub unsafe fn HMShowBalloon(msgp: *mut HMMessageRecord, tip: Point, alternaterectp: RectPtr, tipprocptr: Ptr, proc: INTEGER, variant: INTEGER, method: INTEGER) -> OSErr { mrt::mrt_HMShowBalloon(msgp, &tip, alternaterectp, tipprocptr, proc as i32, variant as i32, method as i32) as OSErr }
-#[inline] pub unsafe fn HMShowMenuBalloon(item: INTEGER, menuid: INTEGER, flags: LONGINT, itemreserved: LONGINT, tip: Point, alternaterectp: RectPtr, tipproc: Ptr, proc: INTEGER, variant: INTEGER) -> OSErr { mrt::mrt_HMShowMenuBalloon(item as i32, menuid as i32, flags as i32, itemreserved as i32, &tip, alternaterectp, tipproc, proc as i32, variant as i32) as OSErr }
-#[inline] pub unsafe fn HMRemoveBalloon() -> OSErr { mrt::mrt_HMRemoveBalloon() as OSErr }
-#[inline] pub unsafe fn HMGetHelpMenuHandle(mhp: *mut MenuHandle) -> OSErr { mrt::mrt_HMGetHelpMenuHandle(mhp) as OSErr }
-#[inline] pub unsafe fn HMGetFont(fontp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetFont(fontp) as OSErr }
-#[inline] pub unsafe fn HMGetFontSize(sizep: *mut INTEGER) -> OSErr { mrt::mrt_HMGetFontSize(sizep) as OSErr }
-#[inline] pub unsafe fn HMSetFont(font: INTEGER) -> OSErr { mrt::mrt_HMSetFont(font as i32) as OSErr }
-#[inline] pub unsafe fn HMSetFontSize(size: INTEGER) -> OSErr { mrt::mrt_HMSetFontSize(size as i32) as OSErr }
-#[inline] pub unsafe fn HMSetDialogResID(resid: INTEGER) -> OSErr { mrt::mrt_HMSetDialogResID(resid as i32) as OSErr }
-#[inline] pub unsafe fn HMGetDialogResID(residp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetDialogResID(residp) as OSErr }
-#[inline] pub unsafe fn HMSetMenuResID(menuid: INTEGER, resid: INTEGER) -> OSErr { mrt::mrt_HMSetMenuResID(menuid as i32, resid as i32) as OSErr }
-#[inline] pub unsafe fn HMGetMenuResID(menuidp: *mut INTEGER, residp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetMenuResID(menuidp, residp) as OSErr }
-#[inline] pub unsafe fn HMScanTemplateItems(whichid: INTEGER, whicresfile: INTEGER, whictype: ResType) -> OSErr { mrt::mrt_HMScanTemplateItems(whichid as i32, whicresfile as i32, whictype as i32) as OSErr }
-#[inline] pub unsafe fn HMBalloonRect(messp: *mut HMMessageRecord, rectp: *mut Rect) -> OSErr { mrt::mrt_HMBalloonRect(messp, rectp) as OSErr }
-#[inline] pub unsafe fn HMBalloonPict(messp: *mut HMMessageRecord, pictp: *mut PicHandle) -> OSErr { mrt::mrt_HMBalloonPict(messp, pictp) as OSErr }
-#[inline] pub unsafe fn HMGetBalloonWindow(windowpp: *mut WindowPtr) -> OSErr { mrt::mrt_HMGetBalloonWindow(windowpp) as OSErr }
-#[inline] pub unsafe fn HMExtractHelpMsg(type_: ResType, resid: INTEGER, msg: INTEGER, state: INTEGER, helpmsgp: *mut HMMessageRecord) -> OSErr { mrt::mrt_HMExtractHelpMsg(type_ as i32, resid as i32, msg as i32, state as i32, helpmsgp) as OSErr }
-#[inline] pub unsafe fn HMGetIndHelpMsg(type_: ResType, resid: INTEGER, msg: INTEGER, state: INTEGER, options: *mut LONGINT, tip: Point, altrectp: *mut Rect, theprocp: *mut INTEGER, variantp: *mut INTEGER, helpmsgp: *mut HMMessageRecord, count: *mut INTEGER) -> OSErr { mrt::mrt_HMGetIndHelpMsg(type_ as i32, resid as i32, msg as i32, state as i32, options, &tip, altrectp, theprocp, variantp, helpmsgp, count) as OSErr }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeMenuDefUPP(upp: MenuDefUPP) { mrt::mrt_DisposeMenuDefUPP(upp) }
+#[inline] pub unsafe fn CheckMenuItem(mh: MenuHandle, item: INTEGER, cflag: Boolean) { mrt::mrt_CheckMenuItem(mh, item as i32, cflag as i32) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn EnableMenuItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_EnableMenuItem(mh, item as i32) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisableMenuItem(mh: MenuHandle, item: INTEGER) { mrt::mrt_DisableMenuItem(mh, item as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetBalloons() -> Boolean { mrt::mrt_HMGetBalloons() as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMSetBalloons(flag: Boolean) -> OSErr { mrt::mrt_HMSetBalloons(flag as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMIsBalloon() -> Boolean { mrt::mrt_HMIsBalloon() as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMShowBalloon(msgp: *mut HMMessageRecord, tip: Point, alternaterectp: RectPtr, tipprocptr: Ptr, proc: INTEGER, variant: INTEGER, method: INTEGER) -> OSErr { mrt::mrt_HMShowBalloon(msgp, &tip, alternaterectp, tipprocptr, proc as i32, variant as i32, method as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMShowMenuBalloon(item: INTEGER, menuid: INTEGER, flags: LONGINT, itemreserved: LONGINT, tip: Point, alternaterectp: RectPtr, tipproc: Ptr, proc: INTEGER, variant: INTEGER) -> OSErr { mrt::mrt_HMShowMenuBalloon(item as i32, menuid as i32, flags as i32, itemreserved as i32, &tip, alternaterectp, tipproc, proc as i32, variant as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMRemoveBalloon() -> OSErr { mrt::mrt_HMRemoveBalloon() as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetHelpMenuHandle(mhp: *mut MenuHandle) -> OSErr { mrt::mrt_HMGetHelpMenuHandle(mhp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetFont(fontp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetFont(fontp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetFontSize(sizep: *mut INTEGER) -> OSErr { mrt::mrt_HMGetFontSize(sizep) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMSetFont(font: INTEGER) -> OSErr { mrt::mrt_HMSetFont(font as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMSetFontSize(size: INTEGER) -> OSErr { mrt::mrt_HMSetFontSize(size as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMSetDialogResID(resid: INTEGER) -> OSErr { mrt::mrt_HMSetDialogResID(resid as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetDialogResID(residp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetDialogResID(residp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMSetMenuResID(menuid: INTEGER, resid: INTEGER) -> OSErr { mrt::mrt_HMSetMenuResID(menuid as i32, resid as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetMenuResID(menuidp: *mut INTEGER, residp: *mut INTEGER) -> OSErr { mrt::mrt_HMGetMenuResID(menuidp, residp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMScanTemplateItems(whichid: INTEGER, whicresfile: INTEGER, whictype: ResType) -> OSErr { mrt::mrt_HMScanTemplateItems(whichid as i32, whicresfile as i32, whictype as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMBalloonRect(messp: *mut HMMessageRecord, rectp: *mut Rect) -> OSErr { mrt::mrt_HMBalloonRect(messp, rectp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMBalloonPict(messp: *mut HMMessageRecord, pictp: *mut PicHandle) -> OSErr { mrt::mrt_HMBalloonPict(messp, pictp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetBalloonWindow(windowpp: *mut WindowPtr) -> OSErr { mrt::mrt_HMGetBalloonWindow(windowpp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMExtractHelpMsg(type_: ResType, resid: INTEGER, msg: INTEGER, state: INTEGER, helpmsgp: *mut HMMessageRecord) -> OSErr { mrt::mrt_HMExtractHelpMsg(type_ as i32, resid as i32, msg as i32, state as i32, helpmsgp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HMGetIndHelpMsg(type_: ResType, resid: INTEGER, msg: INTEGER, state: INTEGER, options: *mut LONGINT, tip: Point, altrectp: *mut Rect, theprocp: *mut INTEGER, variantp: *mut INTEGER, helpmsgp: *mut HMMessageRecord, count: *mut INTEGER) -> OSErr { mrt::mrt_HMGetIndHelpMsg(type_ as i32, resid as i32, msg as i32, state as i32, options, &tip, altrectp, theprocp, variantp, helpmsgp, count) as OSErr }
 #[inline] pub unsafe fn PlotIconID(rect: *const Rect, align: IconAlignmentType, tranform: IconTransformType, res_id: i16) -> OSErr { mrt::mrt_PlotIconID(rect, align as i32, tranform as i32, res_id as i32) as OSErr }
 #[inline] pub unsafe fn PlotIconMethod(rect: *const Rect, align: IconAlignmentType, transform: IconTransformType, method: IconGetterUPP, data: *mut c_void) -> OSErr { mrt::mrt_PlotIconMethod(rect, align as i32, transform as i32, method, data) as OSErr }
 #[inline] pub unsafe fn PlotCIcon(rect: *const Rect, icon: CIconHandle) { mrt::mrt_PlotCIcon(rect, icon) }
@@ -6863,25 +6969,29 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn SetIconCacheData(cache: Handle, data: *mut c_void) -> OSErr { mrt::mrt_SetIconCacheData(cache, data) as OSErr }
 #[inline] pub unsafe fn GetIconCacheProc(cache: Handle, proc: *mut IconGetterUPP) -> OSErr { mrt::mrt_GetIconCacheProc(cache, proc) as OSErr }
 #[inline] pub unsafe fn SetIconCacheProc(cache: Handle, proc: IconGetterUPP) -> OSErr { mrt::mrt_SetIconCacheProc(cache, proc) as OSErr }
-#[inline] pub unsafe fn IUDatePString(date: LONGINT, form: DateForm, p: StringPtr, h: Handle) { mrt::mrt_IUDatePString(date as i32, form as i32, p, h) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUDatePString(date: LONGINT, form: DateForm, p: StringPtr, h: Handle) { mrt::mrt_IUDatePString(date as i32, form as i32, p, h) }
 #[inline] pub unsafe fn GetIntlResource(id: INTEGER) -> Handle { mrt::mrt_GetIntlResource(id as i32) as u32 as usize as Handle }
-#[inline] pub unsafe fn IUDateString(date: LONGINT, form: DateForm, p: StringPtr) { mrt::mrt_IUDateString(date as i32, form as i32, p) }
-#[inline] pub unsafe fn IUTimePString(date: LONGINT, secs: Boolean, p: StringPtr, h: Handle) { mrt::mrt_IUTimePString(date as i32, secs as i32, p, h) }
-#[inline] pub unsafe fn IUTimeString(date: LONGINT, secs: Boolean, p: StringPtr) { mrt::mrt_IUTimeString(date as i32, secs as i32, p) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUDateString(date: LONGINT, form: DateForm, p: StringPtr) { mrt::mrt_IUDateString(date as i32, form as i32, p) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUTimePString(date: LONGINT, secs: Boolean, p: StringPtr, h: Handle) { mrt::mrt_IUTimePString(date as i32, secs as i32, p, h) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUTimeString(date: LONGINT, secs: Boolean, p: StringPtr) { mrt::mrt_IUTimeString(date as i32, secs as i32, p) }
 #[inline] pub unsafe fn IsMetric() -> Boolean { mrt::mrt_IsMetric() as Boolean }
-#[inline] pub unsafe fn SetIntlResource(rn: INTEGER, id: INTEGER, newh: Handle) { mrt::mrt_SetIntlResource(rn as i32, id as i32, newh) }
-#[inline] pub unsafe fn IUMagString(ptr1: Ptr, ptr2: Ptr, len1: INTEGER, len2: INTEGER) -> INTEGER { mrt::mrt_IUMagString(ptr1, ptr2, len1 as i32, len2 as i32) as INTEGER }
-#[inline] pub unsafe fn IUMagIDString(ptr1: Ptr, ptr2: Ptr, len1: INTEGER, len2: INTEGER) -> INTEGER { mrt::mrt_IUMagIDString(ptr1, ptr2, len1 as i32, len2 as i32) as INTEGER }
-#[inline] pub unsafe fn IUMystery(arg1: Ptr, arg2: Ptr, arg3: INTEGER, arg4: INTEGER) { mrt::mrt_IUMystery(arg1, arg2, arg3 as i32, arg4 as i32) }
-#[inline] pub unsafe fn IULDateString(datetimep: *mut LongDateTime, longflag: DateForm, result: *mut Byte, intlhand: Handle) { mrt::mrt_IULDateString(datetimep, longflag as i32, result, intlhand) }
-#[inline] pub unsafe fn IULTimeString(datetimep: *mut LongDateTime, wantseconds: Boolean, result: *mut Byte, intlhand: Handle) { mrt::mrt_IULTimeString(datetimep, wantseconds as i32, result, intlhand) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetIntlResource(rn: INTEGER, id: INTEGER, newh: Handle) { mrt::mrt_SetIntlResource(rn as i32, id as i32, newh) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUMagString(ptr1: Ptr, ptr2: Ptr, len1: INTEGER, len2: INTEGER) -> INTEGER { mrt::mrt_IUMagString(ptr1, ptr2, len1 as i32, len2 as i32) as INTEGER }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn IUCompString(str1: ConstStringPtr, str2: ConstStringPtr) -> INTEGER { mrt::mrt_IUCompString(str1, str2) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUMagIDString(ptr1: Ptr, ptr2: Ptr, len1: INTEGER, len2: INTEGER) -> INTEGER { mrt::mrt_IUMagIDString(ptr1, ptr2, len1 as i32, len2 as i32) as INTEGER }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn IUEqualString(str1: ConstStringPtr, str2: ConstStringPtr) -> INTEGER { mrt::mrt_IUEqualString(str1, str2) as INTEGER }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn IUMystery(arg1: Ptr, arg2: Ptr, arg3: INTEGER, arg4: INTEGER) { mrt::mrt_IUMystery(arg1, arg2, arg3 as i32, arg4 as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IULDateString(datetimep: *mut LongDateTime, longflag: DateForm, result: *mut Byte, intlhand: Handle) { mrt::mrt_IULDateString(datetimep, longflag as i32, result, intlhand) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IULTimeString(datetimep: *mut LongDateTime, wantseconds: Boolean, result: *mut Byte, intlhand: Handle) { mrt::mrt_IULTimeString(datetimep, wantseconds as i32, result, intlhand) }
 #[inline] pub unsafe fn ClearIntlResourceCache() { mrt::mrt_ClearIntlResourceCache() }
-#[inline] pub unsafe fn IUMagPString(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, itl2hand: Handle) -> INTEGER { mrt::mrt_IUMagPString(ptra, ptrb, lena as i32, lenb as i32, itl2hand) as INTEGER }
-#[inline] pub unsafe fn IUMagIDPString(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, itl2hand: Handle) -> INTEGER { mrt::mrt_IUMagIDPString(ptra, ptrb, lena as i32, lenb as i32, itl2hand) as INTEGER }
-#[inline] pub unsafe fn IUScriptOrder(script1: ScriptCode, script2: ScriptCode) -> INTEGER { mrt::mrt_IUScriptOrder(script1 as i32, script2 as i32) as INTEGER }
-#[inline] pub unsafe fn IULangOrder(l1: LangCode, l2: LangCode) -> INTEGER { mrt::mrt_IULangOrder(l1 as i32, l2 as i32) as INTEGER }
-#[inline] pub unsafe fn IUTextOrder(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, scripta: ScriptCode, bscript: ScriptCode, langa: LangCode, langb: LangCode) -> INTEGER { mrt::mrt_IUTextOrder(ptra, ptrb, lena as i32, lenb as i32, scripta as i32, bscript as i32, langa as i32, langb as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUMagPString(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, itl2hand: Handle) -> INTEGER { mrt::mrt_IUMagPString(ptra, ptrb, lena as i32, lenb as i32, itl2hand) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUMagIDPString(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, itl2hand: Handle) -> INTEGER { mrt::mrt_IUMagIDPString(ptra, ptrb, lena as i32, lenb as i32, itl2hand) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUScriptOrder(script1: ScriptCode, script2: ScriptCode) -> INTEGER { mrt::mrt_IUScriptOrder(script1 as i32, script2 as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IULangOrder(l1: LangCode, l2: LangCode) -> INTEGER { mrt::mrt_IULangOrder(l1 as i32, l2 as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn IUTextOrder(ptra: Ptr, ptrb: Ptr, lena: INTEGER, lenb: INTEGER, scripta: ScriptCode, bscript: ScriptCode, langa: LangCode, langb: LangCode) -> INTEGER { mrt::mrt_IUTextOrder(ptra, ptrb, lena as i32, lenb as i32, scripta as i32, bscript as i32, langa as i32, langb as i32) as INTEGER }
 #[inline] pub unsafe fn GetIntlResourceTable(script: ScriptCode, tablecode: INTEGER, itlhandlep: *mut Handle, offsetp: *mut LONGINT, lengthp: *mut LONGINT) { mrt::mrt_GetIntlResourceTable(script as i32, tablecode as i32, itlhandlep, offsetp, lengthp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeListClickLoopUPP(upp: ListClickLoopUPP) { mrt::mrt_DisposeListClickLoopUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeListDefUPP(upp: ListDefUPP) { mrt::mrt_DisposeListDefUPP(upp) }
 #[inline] pub unsafe fn LGetCellDataLocation(offsetp: *mut INTEGER, lenp: *mut INTEGER, cell: Cell, list: ListHandle) { mrt::mrt_LGetCellDataLocation(offsetp, lenp, &cell, list) }
 #[inline] pub unsafe fn LNextCell(hnext: Boolean, vnext: Boolean, cellp: *mut Cell, list: ListHandle) -> Boolean { mrt::mrt_LNextCell(hnext as i32, vnext as i32, cellp, list) as Boolean }
 #[inline] pub unsafe fn LRect(cellrect: *mut Rect, cell: Cell, list: ListHandle) { mrt::mrt_LRect(cellrect, &cell, list) }
@@ -6908,30 +7018,31 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn LSetCell(dp: Ptr, dl: INTEGER, cell: Cell, list: ListHandle) { mrt::mrt_LSetCell(dp, dl as i32, &cell, list) }
 #[inline] pub unsafe fn LCellSize(csize: Point, list: ListHandle) { mrt::mrt_LCellSize(&csize, list) }
 #[inline] pub unsafe fn LGetSelect(next: Boolean, cellp: *mut Cell, list: ListHandle) -> Boolean { mrt::mrt_LGetSelect(next as i32, cellp, list) as Boolean }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeGrowZoneUPP(upp: GrowZoneUPP) { mrt::mrt_DisposeGrowZoneUPP(upp) }
 #[inline] pub unsafe fn NewEmptyHandle() -> Handle { mrt::mrt_NewEmptyHandle() as u32 as usize as Handle }
-#[inline] pub unsafe fn NewEmptyHandleSys() -> Handle { mrt::mrt_NewEmptyHandleSys() as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewEmptyHandleSys() -> Handle { mrt::mrt_NewEmptyHandleSys() as u32 as usize as Handle }
 #[inline] pub unsafe fn NewHandle(size: Size) -> Handle { mrt::mrt_NewHandle(size as i32) as u32 as usize as Handle }
 #[inline] pub unsafe fn NewHandleClear(size: Size) -> Handle { mrt::mrt_NewHandleClear(size as i32) as u32 as usize as Handle }
-#[inline] pub unsafe fn NewHandleSys(size: Size) -> Handle { mrt::mrt_NewHandleSys(size as i32) as u32 as usize as Handle }
-#[inline] pub unsafe fn NewHandleSysClear(size: Size) -> Handle { mrt::mrt_NewHandleSysClear(size as i32) as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewHandleSys(size: Size) -> Handle { mrt::mrt_NewHandleSys(size as i32) as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewHandleSysClear(size: Size) -> Handle { mrt::mrt_NewHandleSysClear(size as i32) as u32 as usize as Handle }
 #[inline] pub unsafe fn RecoverHandle(p: Ptr) -> Handle { mrt::mrt_RecoverHandle(p) as u32 as usize as Handle }
-#[inline] pub unsafe fn RecoverHandleSys(p: Ptr) -> Handle { mrt::mrt_RecoverHandleSys(p) as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn RecoverHandleSys(p: Ptr) -> Handle { mrt::mrt_RecoverHandleSys(p) as u32 as usize as Handle }
 #[inline] pub unsafe fn NewPtr(size: Size) -> Ptr { mrt::mrt_NewPtr(size as i32) as u32 as usize as Ptr }
 #[inline] pub unsafe fn NewPtrClear(size: Size) -> Ptr { mrt::mrt_NewPtrClear(size as i32) as u32 as usize as Ptr }
-#[inline] pub unsafe fn NewPtrSys(size: Size) -> Ptr { mrt::mrt_NewPtrSys(size as i32) as u32 as usize as Ptr }
-#[inline] pub unsafe fn NewPtrSysClear(size: Size) -> Ptr { mrt::mrt_NewPtrSysClear(size as i32) as u32 as usize as Ptr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewPtrSys(size: Size) -> Ptr { mrt::mrt_NewPtrSys(size as i32) as u32 as usize as Ptr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewPtrSysClear(size: Size) -> Ptr { mrt::mrt_NewPtrSysClear(size as i32) as u32 as usize as Ptr }
 #[inline] pub unsafe fn FreeMem() -> i32 { mrt::mrt_FreeMem() as i32 }
-#[inline] pub unsafe fn FreeMemSys() -> i32 { mrt::mrt_FreeMemSys() as i32 }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FreeMemSys() -> i32 { mrt::mrt_FreeMemSys() as i32 }
 #[inline] pub unsafe fn MaxMem(growp: *mut Size) -> Size { mrt::mrt_MaxMem(growp) as Size }
-#[inline] pub unsafe fn MaxMemSys(growp: *mut Size) -> Size { mrt::mrt_MaxMemSys(growp) as Size }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn MaxMemSys(growp: *mut Size) -> Size { mrt::mrt_MaxMemSys(growp) as Size }
 #[inline] pub unsafe fn CompactMem(sizeneeded: Size) -> Size { mrt::mrt_CompactMem(sizeneeded as i32) as Size }
-#[inline] pub unsafe fn CompactMemSys(sizeneeded: Size) -> Size { mrt::mrt_CompactMemSys(sizeneeded as i32) as Size }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CompactMemSys(sizeneeded: Size) -> Size { mrt::mrt_CompactMemSys(sizeneeded as i32) as Size }
 #[inline] pub unsafe fn ReserveMem(needed: Size) { mrt::mrt_ReserveMem(needed as i32) }
-#[inline] pub unsafe fn ReserveMemSys(needed: Size) { mrt::mrt_ReserveMemSys(needed as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ReserveMemSys(needed: Size) { mrt::mrt_ReserveMemSys(needed as i32) }
 #[inline] pub unsafe fn PurgeMem(needed: Size) { mrt::mrt_PurgeMem(needed as i32) }
-#[inline] pub unsafe fn PurgeMemSys(needed: Size) { mrt::mrt_PurgeMemSys(needed as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PurgeMemSys(needed: Size) { mrt::mrt_PurgeMemSys(needed as i32) }
 #[inline] pub unsafe fn MaxBlock() -> Size { mrt::mrt_MaxBlock() as Size }
-#[inline] pub unsafe fn MaxBlockSys() -> Size { mrt::mrt_MaxBlockSys() as Size }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn MaxBlockSys() -> Size { mrt::mrt_MaxBlockSys() as Size }
 #[inline] pub unsafe fn PurgeSpace(totalp: *mut Size, contigp: *mut Size) { mrt::mrt_PurgeSpace(totalp, contigp) }
 #[inline] pub unsafe fn HGetState(h: Handle) -> SignedByte { mrt::mrt_HGetState(h) as SignedByte }
 #[inline] pub unsafe fn HSetState(h: Handle, flags: SignedByte) { mrt::mrt_HSetState(h, flags as i32) }
@@ -6941,29 +7052,35 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn HNoPurge(h: Handle) { mrt::mrt_HNoPurge(h) }
 #[inline] pub unsafe fn HSetRBit(h: Handle) { mrt::mrt_HSetRBit(h) }
 #[inline] pub unsafe fn HClrRBit(h: Handle) { mrt::mrt_HClrRBit(h) }
-#[inline] pub unsafe fn InitApplZone() { mrt::mrt_InitApplZone() }
-#[inline] pub unsafe fn SetApplBase(newbase: Ptr) { mrt::mrt_SetApplBase(newbase) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitApplZone() { mrt::mrt_InitApplZone() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetApplBase(newbase: Ptr) { mrt::mrt_SetApplBase(newbase) }
 #[inline] pub unsafe fn MoreMasters() { mrt::mrt_MoreMasters() }
-#[inline] pub unsafe fn GetZone() -> THz { mrt::mrt_GetZone() as u32 as usize as THz }
-#[inline] pub unsafe fn SetZone(hz: THz) { mrt::mrt_SetZone(hz) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn InitZone(pGrowZone: GrowZoneUPP, cMoreMasters: i16, limitPtr: Ptr, startPtr: THz) { mrt::mrt_InitZone(pGrowZone, cMoreMasters as i32, limitPtr, startPtr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetZone() -> THz { mrt::mrt_GetZone() as u32 as usize as THz }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetZone(hz: THz) { mrt::mrt_SetZone(hz) }
 #[inline] pub unsafe fn DisposeHandle(h: Handle) { mrt::mrt_DisposeHandle(h) }
 #[inline] pub unsafe fn GetHandleSize(h: Handle) -> Size { mrt::mrt_GetHandleSize(h) as Size }
 #[inline] pub unsafe fn SetHandleSize(h: Handle, newsize: Size) { mrt::mrt_SetHandleSize(h, newsize as i32) }
-#[inline] pub unsafe fn HandleZone(h: Handle) -> THz { mrt::mrt_HandleZone(h) as u32 as usize as THz }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn HandleZone(h: Handle) -> THz { mrt::mrt_HandleZone(h) as u32 as usize as THz }
 #[inline] pub unsafe fn ReallocateHandle(h: Handle, size: Size) { mrt::mrt_ReallocateHandle(h, size as i32) }
 #[inline] pub unsafe fn DisposePtr(p: Ptr) { mrt::mrt_DisposePtr(p) }
 #[inline] pub unsafe fn GetPtrSize(p: Ptr) -> Size { mrt::mrt_GetPtrSize(p) as Size }
 #[inline] pub unsafe fn SetPtrSize(p: Ptr, newsize: Size) { mrt::mrt_SetPtrSize(p, newsize as i32) }
-#[inline] pub unsafe fn PtrZone(p: Ptr) -> THz { mrt::mrt_PtrZone(p) as u32 as usize as THz }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PtrZone(p: Ptr) -> THz { mrt::mrt_PtrZone(p) as u32 as usize as THz }
 #[inline] pub unsafe fn BlockMove(src: *const c_void, dst: *mut c_void, cnt: Size) { mrt::mrt_BlockMove(src, dst, cnt as i32) }
 #[inline] pub unsafe fn BlockMoveData(src: *const c_void, dst: *mut c_void, cnt: Size) { mrt::mrt_BlockMoveData(src, dst, cnt as i32) }
-#[inline] pub unsafe fn MaxApplZone() { mrt::mrt_MaxApplZone() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn MaxApplZone() { mrt::mrt_MaxApplZone() }
 #[inline] pub unsafe fn MoveHHi(h: Handle) { mrt::mrt_MoveHHi(h) }
-#[inline] pub unsafe fn SetApplLimit(newlimit: Ptr) { mrt::mrt_SetApplLimit(newlimit) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetApplLimit(newlimit: Ptr) { mrt::mrt_SetApplLimit(newlimit) }
 #[inline] pub unsafe fn SetGrowZone(newgz: GrowZoneUPP) { mrt::mrt_SetGrowZone(newgz) }
 #[inline] pub unsafe fn EmptyHandle(h: Handle) { mrt::mrt_EmptyHandle(h) }
-#[inline] pub unsafe fn ApplicationZone() -> THz { mrt::mrt_ApplicationZone() as u32 as usize as THz }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn HLockHi(h: Handle) { mrt::mrt_HLockHi(h) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn SystemZone() -> THz { mrt::mrt_SystemZone() as u32 as usize as THz }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ApplicationZone() -> THz { mrt::mrt_ApplicationZone() as u32 as usize as THz }
 #[inline] pub unsafe fn StackSpace() -> Size { mrt::mrt_StackSpace() as Size }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetApplLimit() -> Ptr { mrt::mrt_GetApplLimit() as u32 as usize as Ptr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn TopMem() -> Ptr { mrt::mrt_TopMem() as u32 as usize as Ptr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GZSaveHnd() -> Handle { mrt::mrt_GZSaveHnd() as u32 as usize as Handle }
 #[inline] pub unsafe fn TempFreeMem() -> i32 { mrt::mrt_TempFreeMem() as i32 }
 #[inline] pub unsafe fn TempMaxMem(grow: *mut Size) -> Size { mrt::mrt_TempMaxMem(grow) as Size }
 #[inline] pub unsafe fn TempTopMem() -> Ptr { mrt::mrt_TempTopMem() as u32 as usize as Ptr }
@@ -6971,80 +7088,132 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn TempHLock(h: Handle, result_code: *mut OSErr) { mrt::mrt_TempHLock(h, result_code) }
 #[inline] pub unsafe fn TempHUnlock(h: Handle, result_code: *mut OSErr) { mrt::mrt_TempHUnlock(h, result_code) }
 #[inline] pub unsafe fn TempDisposeHandle(h: Handle, result_code: *mut OSErr) { mrt::mrt_TempDisposeHandle(h, result_code) }
-#[inline] pub unsafe fn NewRoutineDescriptor(proc: ProcPtr, info: ProcInfoType, isa: ISAType) -> UniversalProcPtr { mrt::mrt_NewRoutineDescriptor(proc, info as i32, isa as i32) as u32 as usize as UniversalProcPtr }
-#[inline] pub unsafe fn DisposeRoutineDescriptor(ptr: UniversalProcPtr) { mrt::mrt_DisposeRoutineDescriptor(ptr) }
-#[inline] pub unsafe fn NewFatRoutineDescriptor(m68k: ProcPtr, ppc: ProcPtr, info: ProcInfoType) -> UniversalProcPtr { mrt::mrt_NewFatRoutineDescriptor(m68k, ppc, info as i32) as u32 as usize as UniversalProcPtr }
-#[inline] pub unsafe fn SaveMixedModeState(statep: *mut c_void, vers: u32) -> OSErr { mrt::mrt_SaveMixedModeState(statep, vers as i32) as OSErr }
-#[inline] pub unsafe fn RestoreMixedModeState(statep: *mut c_void, vers: u32) -> OSErr { mrt::mrt_RestoreMixedModeState(statep, vers as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewRoutineDescriptor(proc: ProcPtr, info: ProcInfoType, isa: ISAType) -> UniversalProcPtr { mrt::mrt_NewRoutineDescriptor(proc, info as i32, isa as i32) as u32 as usize as UniversalProcPtr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DisposeRoutineDescriptor(ptr: UniversalProcPtr) { mrt::mrt_DisposeRoutineDescriptor(ptr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NewFatRoutineDescriptor(m68k: ProcPtr, ppc: ProcPtr, info: ProcInfoType) -> UniversalProcPtr { mrt::mrt_NewFatRoutineDescriptor(m68k, ppc, info as i32) as u32 as usize as UniversalProcPtr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn SaveMixedModeState(statep: *mut c_void, vers: u32) -> OSErr { mrt::mrt_SaveMixedModeState(statep, vers as i32) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn RestoreMixedModeState(statep: *mut c_void, vers: u32) -> OSErr { mrt::mrt_RestoreMixedModeState(statep, vers as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryEntryIDDispose(id: *mut RegEntryID) { mrt::mrt_RegistryEntryIDDispose(id) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryEntryIterateCreate(cookie: *mut RegEntryIter) -> OSStatus { mrt::mrt_RegistryEntryIterateCreate(cookie) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryEntryIterateDispose(cookie: *mut RegEntryIter) { mrt::mrt_RegistryEntryIterateDispose(cookie) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryEntryIterate(cookie: *mut RegEntryIter, relationship: RegEntryIterationOp, foundEntry: *mut RegEntryID, done: *mut Boolean) -> OSStatus { mrt::mrt_RegistryEntryIterate(cookie, relationship as i32, foundEntry, done) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryPropertyCreate(entryID: *const RegEntryID, propertyName: *const RegPropertyName, propertyValue: *const c_void, propertySize: RegPropertyValueSize) -> OSStatus { mrt::mrt_RegistryPropertyCreate(entryID, propertyName, propertyValue, propertySize as i32) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryPropertyGetSize(entryID: *const RegEntryID, propertyName: *const RegPropertyName, propertySize: *mut RegPropertyValueSize) -> OSStatus { mrt::mrt_RegistryPropertyGetSize(entryID, propertyName, propertySize) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryPropertyGet(entryID: *const RegEntryID, propertyName: *const RegPropertyName, propertyValue: *mut c_void, propertySize: *mut RegPropertyValueSize) -> OSStatus { mrt::mrt_RegistryPropertyGet(entryID, propertyName, propertyValue, propertySize) as OSStatus }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn RegistryPropertySet(entryID: *const RegEntryID, propertyName: *const RegPropertyName, propertyValue: *const c_void, propertySize: RegPropertyValueSize) -> OSStatus { mrt::mrt_RegistryPropertySet(entryID, propertyName, propertyValue, propertySize as i32) as OSStatus }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeNavEventUPP(upp: NavEventUPP) { mrt::mrt_DisposeNavEventUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeNavPreviewUPP(upp: NavPreviewUPP) { mrt::mrt_DisposeNavPreviewUPP(upp) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn DisposeNavObjectFilterUPP(upp: NavObjectFilterUPP) { mrt::mrt_DisposeNavObjectFilterUPP(upp) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavServicesCanRun() -> Boolean { mrt::mrt_NavServicesCanRun() as Boolean }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavLibraryVersion() -> u32 { mrt::mrt_NavLibraryVersion() as u32 }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavLoad() -> OSErr { mrt::mrt_NavLoad() as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavUnload() -> OSErr { mrt::mrt_NavUnload() as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavDisposeReply(reply: *mut NavReplyRecord) -> OSErr { mrt::mrt_NavDisposeReply(reply) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavGetFile(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, previewProc: NavPreviewUPP, filterProc: NavObjectFilterUPP, typeList: NavTypeListHandle, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavGetFile(defaultLocation, reply, dialogOptions, eventProc, previewProc, filterProc, typeList, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavChooseFile(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, previewProc: NavPreviewUPP, filterProc: NavObjectFilterUPP, typeList: NavTypeListHandle, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavChooseFile(defaultLocation, reply, dialogOptions, eventProc, previewProc, filterProc, typeList, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavTranslateFile(translateInfo: *mut NavReplyRecord, howToTranslate: NavTranslationOptions) -> OSErr { mrt::mrt_NavTranslateFile(translateInfo, howToTranslate as i32) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavChooseVolume(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, filterProc: NavObjectFilterUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavChooseVolume(defaultLocation, reply, dialogOptions, eventProc, filterProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavChooseFolder(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, filterProc: NavObjectFilterUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavChooseFolder(defaultLocation, reply, dialogOptions, eventProc, filterProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavChooseObject(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, filterProc: NavObjectFilterUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavChooseObject(defaultLocation, reply, dialogOptions, eventProc, filterProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavNewFolder(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavNewFolder(defaultLocation, reply, dialogOptions, eventProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavPutFile(defaultLocation: *mut AEDesc, reply: *mut NavReplyRecord, dialogOptions: *mut NavDialogOptions, eventProc: NavEventUPP, fileType: OSType, fileCreator: OSType, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavPutFile(defaultLocation, reply, dialogOptions, eventProc, fileType as i32, fileCreator as i32, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavAskSaveChanges(dialogOptions: *mut NavDialogOptions, action: NavAskSaveChangesAction, reply: *mut NavAskSaveChangesResult, eventProc: NavEventUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavAskSaveChanges(dialogOptions, action as i32, reply, eventProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavCustomAskSaveChanges(dialogOptions: *mut NavDialogOptions, reply: *mut NavAskSaveChangesResult, eventProc: NavEventUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavCustomAskSaveChanges(dialogOptions, reply, eventProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavAskDiscardChanges(dialogOptions: *mut NavDialogOptions, reply: *mut NavAskDiscardChangesResult, eventProc: NavEventUPP, callBackUD: *mut c_void) -> OSErr { mrt::mrt_NavAskDiscardChanges(dialogOptions, reply, eventProc, callBackUD) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavCompleteSave(translateInfo: *mut NavReplyRecord, howToTranslate: NavTranslationOptions) -> OSErr { mrt::mrt_NavCompleteSave(translateInfo, howToTranslate as i32) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavCreatePreview(theObject: *mut AEDesc, previewDataType: OSType, previewData: *const c_void, previewDataSize: Size) -> OSErr { mrt::mrt_NavCreatePreview(theObject, previewDataType as i32, previewData, previewDataSize as i32) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn NavCustomControl(context: NavContext, selector: NavCustomControlMessage, parms: *mut c_void) -> OSErr { mrt::mrt_NavCustomControl(context, selector as i32, parms) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn PPostEvent(evcode: INTEGER, evmsg: LONGINT, qelp: *mut EvQElPtr) -> OSErr { mrt::mrt_PPostEvent(evcode as i32, evmsg as i32, qelp) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn PostEvent(evcode: INTEGER, evmsg: LONGINT) -> OSErr { mrt::mrt_PostEvent(evcode as i32, evmsg as i32) as OSErr }
 #[inline] pub unsafe fn FlushEvents(evmask: INTEGER, stopmask: INTEGER) { mrt::mrt_FlushEvents(evmask as i32, stopmask as i32) }
-#[inline] pub unsafe fn GetOSEvent(evmask: INTEGER, eventp: *mut EventRecord) -> Boolean { mrt::mrt_GetOSEvent(evmask as i32, eventp) as Boolean }
-#[inline] pub unsafe fn OSEventAvail(evmask: INTEGER, eventp: *mut EventRecord) -> Boolean { mrt::mrt_OSEventAvail(evmask as i32, eventp) as Boolean }
-#[inline] pub unsafe fn AcceptHighLevelEvent(sender_id_return: *mut TargetID, refcon_return: *mut i32, msg_buf: Ptr, msg_length_return: *mut i32) -> OSErr { mrt::mrt_AcceptHighLevelEvent(sender_id_return, refcon_return, msg_buf, msg_length_return) as OSErr }
-#[inline] pub unsafe fn GetSpecificHighLevelEvent(fn_: GetSpecificFilterUPP, data: Ptr, err_return: *mut OSErr) -> Boolean { mrt::mrt_GetSpecificHighLevelEvent(fn_, data, err_return) as Boolean }
-#[inline] pub unsafe fn PostHighLevelEvent(evt: *mut EventRecord, receiver_id: Ptr, refcon: i32, msg_buf: Ptr, msg_length: i32, post_options: i32) -> OSErr { mrt::mrt_PostHighLevelEvent(evt, receiver_id, refcon as i32, msg_buf, msg_length as i32, post_options as i32) as OSErr }
-#[inline] pub unsafe fn VInstall(vtaskp: VBLTaskPtr) -> OSErr { mrt::mrt_VInstall(vtaskp) as OSErr }
-#[inline] pub unsafe fn VRemove(vtaskp: VBLTaskPtr) -> OSErr { mrt::mrt_VRemove(vtaskp) as OSErr }
-#[inline] pub unsafe fn SlotVInstall(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVInstall(vtaskp, slot as i32) as OSErr }
-#[inline] pub unsafe fn SlotVRemove(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVRemove(vtaskp, slot as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetOSEvent(evmask: INTEGER, eventp: *mut EventRecord) -> Boolean { mrt::mrt_GetOSEvent(evmask as i32, eventp) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OSEventAvail(evmask: INTEGER, eventp: *mut EventRecord) -> Boolean { mrt::mrt_OSEventAvail(evmask as i32, eventp) as Boolean }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn SetEventMask(evmask: INTEGER) { mrt::mrt_SetEventMask(evmask as i32) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetEvQHdr() -> QHdrPtr { mrt::mrt_GetEvQHdr() as u32 as usize as QHdrPtr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn AcceptHighLevelEvent(sender_id_return: *mut TargetID, refcon_return: *mut i32, msg_buf: Ptr, msg_length_return: *mut i32) -> OSErr { mrt::mrt_AcceptHighLevelEvent(sender_id_return, refcon_return, msg_buf, msg_length_return) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetSpecificHighLevelEvent(fn_: GetSpecificFilterUPP, data: Ptr, err_return: *mut OSErr) -> Boolean { mrt::mrt_GetSpecificHighLevelEvent(fn_, data, err_return) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PostHighLevelEvent(evt: *mut EventRecord, receiver_id: Ptr, refcon: i32, msg_buf: Ptr, msg_length: i32, post_options: i32) -> OSErr { mrt::mrt_PostHighLevelEvent(evt, receiver_id, refcon as i32, msg_buf, msg_length as i32, post_options as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn VInstall(vtaskp: VBLTaskPtr) -> OSErr { mrt::mrt_VInstall(vtaskp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn VRemove(vtaskp: VBLTaskPtr) -> OSErr { mrt::mrt_VRemove(vtaskp) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn GetVBLQHdr() -> QHdrPtr { mrt::mrt_GetVBLQHdr() as u32 as usize as QHdrPtr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SlotVInstall(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVInstall(vtaskp, slot as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SlotVRemove(vtaskp: VBLTaskPtr, slot: INTEGER) -> OSErr { mrt::mrt_SlotVRemove(vtaskp, slot as i32) as OSErr }
 #[inline] pub unsafe fn HandToHand(h: *mut Handle) -> OSErr { mrt::mrt_HandToHand(h) as OSErr }
 #[inline] pub unsafe fn PtrToHand(p: *const c_void, h: *mut Handle, s: LONGINT) -> OSErr { mrt::mrt_PtrToHand(p, h, s as i32) as OSErr }
 #[inline] pub unsafe fn PtrToXHand(p: *const c_void, h: Handle, s: LONGINT) -> OSErr { mrt::mrt_PtrToXHand(p, h, s as i32) as OSErr }
 #[inline] pub unsafe fn HandAndHand(h1: Handle, h2: Handle) -> OSErr { mrt::mrt_HandAndHand(h1, h2) as OSErr }
 #[inline] pub unsafe fn PtrAndHand(p: *const c_void, h: Handle, s1: LONGINT) -> OSErr { mrt::mrt_PtrAndHand(p, h, s1 as i32) as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn RelString(s1: ConstStringPtr, s2: ConstStringPtr, casesig: Boolean, diacsig: Boolean) -> INTEGER { mrt::mrt_RelString(s1, s2, casesig as i32, diacsig as i32) as INTEGER }
 #[inline] pub unsafe fn EqualString(s1: ConstStringPtr, s2: ConstStringPtr, casesig: Boolean, diacsig: Boolean) -> Boolean { mrt::mrt_EqualString(s1, s2, casesig as i32, diacsig as i32) as Boolean }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn UpperString(s: StringPtr, diac: Boolean) { mrt::mrt_UpperString(s, diac as i32) }
 #[inline] pub unsafe fn ReadDateTime(secs: *mut ULONGINT) -> OSErr { mrt::mrt_ReadDateTime(secs) as OSErr }
 #[inline] pub unsafe fn SetDateTime(mactime: ULONGINT) -> OSErr { mrt::mrt_SetDateTime(mactime as i32) as OSErr }
 #[inline] pub unsafe fn DateToSeconds(d: *mut DateTimeRec, s: *mut ULONGINT) { mrt::mrt_DateToSeconds(d, s) }
 #[inline] pub unsafe fn SecondsToDate(mactime: ULONGINT, d: *mut DateTimeRec) { mrt::mrt_SecondsToDate(mactime as i32, d) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetTime(d: *mut DateTimeRec) { mrt::mrt_GetTime(d) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn SetTime(d: *mut DateTimeRec) { mrt::mrt_SetTime(d) }
 #[inline] pub unsafe fn InitUtil() -> OSErr { mrt::mrt_InitUtil() as OSErr }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetSysPPtr() -> SysPPtr { mrt::mrt_GetSysPPtr() as u32 as usize as SysPPtr }
 #[inline] pub unsafe fn WriteParam() -> OSErr { mrt::mrt_WriteParam() as OSErr }
 #[inline] pub unsafe fn Enqueue(e: QElemPtr, h: QHdrPtr) { mrt::mrt_Enqueue(e, h) }
 #[inline] pub unsafe fn Dequeue(e: QElemPtr, h: QHdrPtr) -> OSErr { mrt::mrt_Dequeue(e, h) as OSErr }
-#[inline] pub unsafe fn NGetTrapAddress(n: u16, ttype: TrapType) -> ProcPtr { mrt::mrt_NGetTrapAddress(n as i32, ttype as i32) as u32 as usize as ProcPtr }
-#[inline] pub unsafe fn GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
-#[inline] pub unsafe fn INVALID_GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_INVALID_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
-#[inline] pub unsafe fn GetOSTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetOSTrapAddress(n as i32) as u32 as usize as ProcPtr }
-#[inline] pub unsafe fn GetToolTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetToolTrapAddress(n as i32) as u32 as usize as ProcPtr }
-#[inline] pub unsafe fn SetTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetTrapAddress(addr, n as i32) }
-#[inline] pub unsafe fn INVALID_SetTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_INVALID_SetTrapAddress(addr, n as i32) }
-#[inline] pub unsafe fn SetOSTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetOSTrapAddress(addr, n as i32) }
-#[inline] pub unsafe fn SetToolTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetToolTrapAddress(addr, n as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn NGetTrapAddress(n: u16, ttype: TrapType) -> ProcPtr { mrt::mrt_NGetTrapAddress(n as i32, ttype as i32) as u32 as usize as ProcPtr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn NSetTrapAddress(addr: ProcPtr, n: u16, ttype: TrapType) { mrt::mrt_NSetTrapAddress(addr, n as i32, ttype as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn INVALID_GetTrapAddress(n: u16) -> ProcPtr { mrt::mrt_INVALID_GetTrapAddress(n as i32) as u32 as usize as ProcPtr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetOSTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetOSTrapAddress(n as i32) as u32 as usize as ProcPtr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetToolTrapAddress(n: u16) -> ProcPtr { mrt::mrt_GetToolTrapAddress(n as i32) as u32 as usize as ProcPtr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn SetTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetTrapAddress(addr, n as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn INVALID_SetTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_INVALID_SetTrapAddress(addr, n as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetOSTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetOSTrapAddress(addr, n as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SetToolTrapAddress(addr: ProcPtr, n: u16) { mrt::mrt_SetToolTrapAddress(addr, n as i32) }
 #[inline] pub unsafe fn Delay(n: LONGINT, ftp: *mut LONGINT) { mrt::mrt_Delay(n as i32, ftp) }
 #[inline] pub unsafe fn SysBeep(i: INTEGER) { mrt::mrt_SysBeep(i as i32) }
-#[inline] pub unsafe fn SysEnvirons(vers: INTEGER, p: SysEnvRecPtr) -> OSErr { mrt::mrt_SysEnvirons(vers as i32, p) as OSErr }
-#[inline] pub unsafe fn SwapMMUMode(bp: *mut Byte) { mrt::mrt_SwapMMUMode(bp) }
-#[inline] pub unsafe fn StripAddress(p: Ptr) -> Ptr { mrt::mrt_StripAddress(p) as u32 as usize as Ptr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SysEnvirons(vers: INTEGER, p: SysEnvRecPtr) -> OSErr { mrt::mrt_SysEnvirons(vers as i32, p) as OSErr }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn SwapMMUMode(bp: *mut Byte) { mrt::mrt_SwapMMUMode(bp) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn StripAddress(p: Ptr) -> Ptr { mrt::mrt_StripAddress(p) as u32 as usize as Ptr }
 #[inline] pub unsafe fn DebugStr(p: ConstStringPtr) { mrt::mrt_DebugStr(p) }
 #[inline] pub unsafe fn Debugger() { mrt::mrt_Debugger() }
-#[inline] pub unsafe fn FlushCodeCache() { mrt::mrt_FlushCodeCache() }
-#[inline] pub unsafe fn HWPriv(d0: LONGINT, a1: LONGINT) { mrt::mrt_HWPriv(d0 as i32, a1 as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn MakeDataExecutable(ptr: *mut c_void, sz: u32) { mrt::mrt_MakeDataExecutable(ptr, sz as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn FlushCodeCache() { mrt::mrt_FlushCodeCache() }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn HWPriv(d0: LONGINT, a1: LONGINT) { mrt::mrt_HWPriv(d0 as i32, a1 as i32) }
 #[inline] pub unsafe fn SetCurrentA5() -> LONGINT { mrt::mrt_SetCurrentA5() as LONGINT }
 #[inline] pub unsafe fn SetA5(a0: LONGINT) -> LONGINT { mrt::mrt_SetA5(a0 as i32) as LONGINT }
-#[inline] pub unsafe fn InitPack(packid: INTEGER) { mrt::mrt_InitPack(packid as i32) }
-#[inline] pub unsafe fn InitAllPacks() { mrt::mrt_InitAllPacks() }
-#[inline] pub unsafe fn PrError() -> INTEGER { mrt::mrt_PrError() as INTEGER }
-#[inline] pub unsafe fn PrSetError(iErr: INTEGER) { mrt::mrt_PrSetError(iErr as i32) }
-#[inline] pub unsafe fn PrOpen() { mrt::mrt_PrOpen() }
-#[inline] pub unsafe fn PrClose() { mrt::mrt_PrClose() }
-#[inline] pub unsafe fn PrDrvrOpen() { mrt::mrt_PrDrvrOpen() }
-#[inline] pub unsafe fn PrDrvrClose() { mrt::mrt_PrDrvrClose() }
-#[inline] pub unsafe fn PrCtlCall(iWhichCtl: INTEGER, lParam1: LONGINT, lParam2: LONGINT, lParam3: LONGINT) { mrt::mrt_PrCtlCall(iWhichCtl as i32, lParam1 as i32, lParam2 as i32, lParam3 as i32) }
-#[inline] pub unsafe fn PrDrvrDCE() -> Handle { mrt::mrt_PrDrvrDCE() as u32 as usize as Handle }
-#[inline] pub unsafe fn PrDrvrVers() -> INTEGER { mrt::mrt_PrDrvrVers() as INTEGER }
-#[inline] pub unsafe fn PrJobInit(hPrint: THPrint) -> TPPrDlg { mrt::mrt_PrJobInit(hPrint) as u32 as usize as TPPrDlg }
-#[inline] pub unsafe fn PrStlInit(hPrint: THPrint) -> TPPrDlg { mrt::mrt_PrStlInit(hPrint) as u32 as usize as TPPrDlg }
-#[inline] pub unsafe fn PrDlgMain(hPrint: THPrint, initfptr: ProcPtr) -> Boolean { mrt::mrt_PrDlgMain(hPrint, initfptr) as Boolean }
-#[inline] pub unsafe fn PrGeneral(pData: Ptr) { mrt::mrt_PrGeneral(pData) }
-#[inline] pub unsafe fn PrOpenDoc(hPrint: THPrint, port: TPPrPort, pIOBuf: Ptr) -> TPPrPort { mrt::mrt_PrOpenDoc(hPrint, port, pIOBuf) as u32 as usize as TPPrPort }
-#[inline] pub unsafe fn PrOpenPage(port: TPPrPort, pPageFrame: TPRect) { mrt::mrt_PrOpenPage(port, pPageFrame) }
-#[inline] pub unsafe fn PrClosePage(pPrPort: TPPrPort) { mrt::mrt_PrClosePage(pPrPort) }
-#[inline] pub unsafe fn PrCloseDoc(port: TPPrPort) { mrt::mrt_PrCloseDoc(port) }
-#[inline] pub unsafe fn PrPicFile(hPrint: THPrint, pPrPort: TPPrPort, pIOBuf: Ptr, pDevBuf: Ptr, prStatus: *mut TPrStatus) { mrt::mrt_PrPicFile(hPrint, pPrPort, pIOBuf, pDevBuf, prStatus) }
-#[inline] pub unsafe fn PrintDefault(hPrint: THPrint) { mrt::mrt_PrintDefault(hPrint) }
-#[inline] pub unsafe fn PrValidate(hPrint: THPrint) -> Boolean { mrt::mrt_PrValidate(hPrint) as Boolean }
-#[inline] pub unsafe fn PrStlDialog(hPrint: THPrint) -> Boolean { mrt::mrt_PrStlDialog(hPrint) as Boolean }
-#[inline] pub unsafe fn PrJobDialog(hPrint: THPrint) -> Boolean { mrt::mrt_PrJobDialog(hPrint) as Boolean }
-#[inline] pub unsafe fn PrJobMerge(hPrintSrc: THPrint, hPrintDst: THPrint) { mrt::mrt_PrJobMerge(hPrintSrc, hPrintDst) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn c2pstrcpy(dst: *mut Byte, src: *const i8) { mrt::mrt_c2pstrcpy(dst, src) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn p2cstrcpy(dst: *mut i8, src: ConstStr255Param) { mrt::mrt_p2cstrcpy(dst, src) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn CopyCStringToPascal(src: *const i8, dst: *mut Byte) { mrt::mrt_CopyCStringToPascal(src, dst) }
+#[cfg(macos_carbon)] #[inline] pub unsafe fn CopyPascalStringToC(src: ConstStr255Param, dst: *mut i8) { mrt::mrt_CopyPascalStringToC(src, dst) }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigReadByte(node: RegEntryIDPtr, configAddr: LogicalAddress, valuePtr: *mut UInt8) -> OSErr { mrt::mrt_ExpMgrConfigReadByte(node, configAddr, valuePtr) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigReadWord(node: RegEntryIDPtr, configAddr: LogicalAddress, valuePtr: *mut UInt16) -> OSErr { mrt::mrt_ExpMgrConfigReadWord(node, configAddr, valuePtr) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigReadLong(node: RegEntryIDPtr, configAddr: LogicalAddress, valuePtr: *mut UInt32) -> OSErr { mrt::mrt_ExpMgrConfigReadLong(node, configAddr, valuePtr) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigWriteByte(node: RegEntryIDPtr, configAddr: LogicalAddress, value: UInt8) -> OSErr { mrt::mrt_ExpMgrConfigWriteByte(node, configAddr, value as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigWriteWord(node: RegEntryIDPtr, configAddr: LogicalAddress, value: UInt16) -> OSErr { mrt::mrt_ExpMgrConfigWriteWord(node, configAddr, value as i32) as OSErr }
+#[cfg(all(target_arch = "powerpc", not(macos_carbon)))] #[inline] pub unsafe fn ExpMgrConfigWriteLong(node: RegEntryIDPtr, configAddr: LogicalAddress, value: UInt32) -> OSErr { mrt::mrt_ExpMgrConfigWriteLong(node, configAddr, value as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitPack(packid: INTEGER) { mrt::mrt_InitPack(packid as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitAllPacks() { mrt::mrt_InitAllPacks() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrError() -> INTEGER { mrt::mrt_PrError() as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrSetError(iErr: INTEGER) { mrt::mrt_PrSetError(iErr as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrOpen() { mrt::mrt_PrOpen() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrClose() { mrt::mrt_PrClose() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrDrvrOpen() { mrt::mrt_PrDrvrOpen() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrDrvrClose() { mrt::mrt_PrDrvrClose() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrCtlCall(iWhichCtl: INTEGER, lParam1: LONGINT, lParam2: LONGINT, lParam3: LONGINT) { mrt::mrt_PrCtlCall(iWhichCtl as i32, lParam1 as i32, lParam2 as i32, lParam3 as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrDrvrDCE() -> Handle { mrt::mrt_PrDrvrDCE() as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrDrvrVers() -> INTEGER { mrt::mrt_PrDrvrVers() as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrJobInit(hPrint: THPrint) -> TPPrDlg { mrt::mrt_PrJobInit(hPrint) as u32 as usize as TPPrDlg }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrStlInit(hPrint: THPrint) -> TPPrDlg { mrt::mrt_PrStlInit(hPrint) as u32 as usize as TPPrDlg }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrDlgMain(hPrint: THPrint, initfptr: ProcPtr) -> Boolean { mrt::mrt_PrDlgMain(hPrint, initfptr) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrGeneral(pData: Ptr) { mrt::mrt_PrGeneral(pData) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrOpenDoc(hPrint: THPrint, port: TPPrPort, pIOBuf: Ptr) -> TPPrPort { mrt::mrt_PrOpenDoc(hPrint, port, pIOBuf) as u32 as usize as TPPrPort }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrOpenPage(port: TPPrPort, pPageFrame: TPRect) { mrt::mrt_PrOpenPage(port, pPageFrame) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrClosePage(pPrPort: TPPrPort) { mrt::mrt_PrClosePage(pPrPort) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrCloseDoc(port: TPPrPort) { mrt::mrt_PrCloseDoc(port) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrPicFile(hPrint: THPrint, pPrPort: TPPrPort, pIOBuf: Ptr, pDevBuf: Ptr, prStatus: *mut TPrStatus) { mrt::mrt_PrPicFile(hPrint, pPrPort, pIOBuf, pDevBuf, prStatus) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrintDefault(hPrint: THPrint) { mrt::mrt_PrintDefault(hPrint) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrValidate(hPrint: THPrint) -> Boolean { mrt::mrt_PrValidate(hPrint) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrStlDialog(hPrint: THPrint) -> Boolean { mrt::mrt_PrStlDialog(hPrint) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrJobDialog(hPrint: THPrint) -> Boolean { mrt::mrt_PrJobDialog(hPrint) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PrJobMerge(hPrintSrc: THPrint, hPrintDst: THPrint) { mrt::mrt_PrJobMerge(hPrintSrc, hPrintDst) }
 #[inline] pub unsafe fn EnterMovies() -> OSErr { mrt::mrt_EnterMovies() as OSErr }
 #[inline] pub unsafe fn ExitMovies() { mrt::mrt_ExitMovies() }
 #[inline] pub unsafe fn MoviesTask(movie: Movie, maxmillisecs: LONGINT) { mrt::mrt_MoviesTask(movie, maxmillisecs as i32) }
@@ -7088,10 +7257,10 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetIndType(typ: *mut ResType, indx: INTEGER) { mrt::mrt_GetIndType(typ, indx as i32) }
 #[inline] pub unsafe fn Get1IndType(typ: *mut ResType, indx: INTEGER) { mrt::mrt_Get1IndType(typ, indx as i32) }
 #[inline] pub unsafe fn GetMaxResourceSize(h: Handle) -> LONGINT { mrt::mrt_GetMaxResourceSize(h) as LONGINT }
-#[inline] pub unsafe fn RsrcMapEntry(h: Handle) -> LONGINT { mrt::mrt_RsrcMapEntry(h) as LONGINT }
-#[inline] pub unsafe fn RGetResource(typ: ResType, id: INTEGER) -> Handle { mrt::mrt_RGetResource(typ as i32, id as i32) as u32 as usize as Handle }
-#[inline] pub unsafe fn InitResources() -> INTEGER { mrt::mrt_InitResources() as INTEGER }
-#[inline] pub unsafe fn RsrcZoneInit() { mrt::mrt_RsrcZoneInit() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn RsrcMapEntry(h: Handle) -> LONGINT { mrt::mrt_RsrcMapEntry(h) as LONGINT }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn RGetResource(typ: ResType, id: INTEGER) -> Handle { mrt::mrt_RGetResource(typ as i32, id as i32) as u32 as usize as Handle }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InitResources() -> INTEGER { mrt::mrt_InitResources() as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn RsrcZoneInit() { mrt::mrt_RsrcZoneInit() }
 #[inline] pub unsafe fn ResError() -> INTEGER { mrt::mrt_ResError() as INTEGER }
 #[inline] pub unsafe fn GetResFileAttrs(rn: INTEGER) -> INTEGER { mrt::mrt_GetResFileAttrs(rn as i32) as INTEGER }
 #[inline] pub unsafe fn SetResFileAttrs(rn: INTEGER, attrs: INTEGER) { mrt::mrt_SetResFileAttrs(rn as i32, attrs as i32) }
@@ -7103,9 +7272,9 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn UpdateResFile(rn: INTEGER) { mrt::mrt_UpdateResFile(rn as i32) }
 #[inline] pub unsafe fn WriteResource(res: Handle) { mrt::mrt_WriteResource(res) }
 #[inline] pub unsafe fn SetResPurge(install: Boolean) { mrt::mrt_SetResPurge(install as i32) }
-#[inline] pub unsafe fn CreateResFile(fn_: ConstStringPtr) { mrt::mrt_CreateResFile(fn_) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CreateResFile(fn_: ConstStringPtr) { mrt::mrt_CreateResFile(fn_) }
 #[inline] pub unsafe fn OpenRFPerm(fn_: ConstStringPtr, vref: INTEGER, perm: Byte) -> INTEGER { mrt::mrt_OpenRFPerm(fn_, vref as i32, perm as i32) as INTEGER }
-#[inline] pub unsafe fn OpenResFile(fn_: ConstStringPtr) -> INTEGER { mrt::mrt_OpenResFile(fn_) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn OpenResFile(fn_: ConstStringPtr) -> INTEGER { mrt::mrt_OpenResFile(fn_) as INTEGER }
 #[inline] pub unsafe fn CloseResFile(rn: INTEGER) { mrt::mrt_CloseResFile(rn as i32) }
 #[inline] pub unsafe fn CurResFile() -> INTEGER { mrt::mrt_CurResFile() as INTEGER }
 #[inline] pub unsafe fn HomeResFile(res: Handle) -> INTEGER { mrt::mrt_HomeResFile(res) as INTEGER }
@@ -7114,12 +7283,12 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn WritePartialResource(resource: Handle, offset: i32, buffer: Ptr, count: i32) { mrt::mrt_WritePartialResource(resource, offset as i32, buffer, count as i32) }
 #[inline] pub unsafe fn SetResourceSize(resource: Handle, size: i32) { mrt::mrt_SetResourceSize(resource, size as i32) }
 #[inline] pub unsafe fn GetNextFOND(fondHandle: Handle) -> Handle { mrt::mrt_GetNextFOND(fondHandle) as u32 as usize as Handle }
-#[inline] pub unsafe fn InfoScrap() -> PScrapStuff { mrt::mrt_InfoScrap() as u32 as usize as PScrapStuff }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn InfoScrap() -> PScrapStuff { mrt::mrt_InfoScrap() as u32 as usize as PScrapStuff }
 #[inline] pub unsafe fn UnloadScrap() -> LONGINT { mrt::mrt_UnloadScrap() as LONGINT }
 #[inline] pub unsafe fn LoadScrap() -> LONGINT { mrt::mrt_LoadScrap() as LONGINT }
-#[inline] pub unsafe fn ZeroScrap() -> LONGINT { mrt::mrt_ZeroScrap() as LONGINT }
-#[inline] pub unsafe fn PutScrap(len: LONGINT, rest: ResType, p: Ptr) -> LONGINT { mrt::mrt_PutScrap(len as i32, rest as i32, p) as LONGINT }
-#[inline] pub unsafe fn GetScrap(h: Handle, rest: ResType, off: *mut LONGINT) -> LONGINT { mrt::mrt_GetScrap(h, rest as i32, off) as LONGINT }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ZeroScrap() -> LONGINT { mrt::mrt_ZeroScrap() as LONGINT }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn PutScrap(len: LONGINT, rest: ResType, p: Ptr) -> LONGINT { mrt::mrt_PutScrap(len as i32, rest as i32, p) as LONGINT }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn GetScrap(h: Handle, rest: ResType, off: *mut LONGINT) -> LONGINT { mrt::mrt_GetScrap(h, rest as i32, off) as LONGINT }
 #[inline] pub unsafe fn VisibleLength(textp: Ptr, len: LONGINT) -> LONGINT { mrt::mrt_VisibleLength(textp, len as i32) as LONGINT }
 #[inline] pub unsafe fn LongDateToSeconds(ldatep: *mut LongDateRec, secs_outp: *mut ULONGINT) { mrt::mrt_LongDateToSeconds(ldatep, secs_outp) }
 #[inline] pub unsafe fn LongSecondsToDate(secs_inp: *mut ULONGINT, ldatep: *mut LongDateRec) { mrt::mrt_LongSecondsToDate(secs_inp, ldatep) }
@@ -7128,24 +7297,26 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetScriptVariable(script: INTEGER, verb: INTEGER) -> LONGINT { mrt::mrt_GetScriptVariable(script as i32, verb as i32) as LONGINT }
 #[inline] pub unsafe fn SetScriptVariable(script: INTEGER, verb: INTEGER, param: LONGINT) -> OSErr { mrt::mrt_SetScriptVariable(script as i32, verb as i32, param as i32) as OSErr }
 #[inline] pub unsafe fn FontToScript(fontnum: INTEGER) -> INTEGER { mrt::mrt_FontToScript(fontnum as i32) as INTEGER }
-#[inline] pub unsafe fn Transliterate(srch: Handle, dsth: Handle, target: INTEGER, srcmask: LONGINT) -> INTEGER { mrt::mrt_Transliterate(srch, dsth, target as i32, srcmask as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Transliterate(srch: Handle, dsth: Handle, target: INTEGER, srcmask: LONGINT) -> INTEGER { mrt::mrt_Transliterate(srch, dsth, target as i32, srcmask as i32) as INTEGER }
 #[inline] pub unsafe fn FontScript() -> INTEGER { mrt::mrt_FontScript() as INTEGER }
 #[inline] pub unsafe fn IntlScript() -> INTEGER { mrt::mrt_IntlScript() as INTEGER }
 #[inline] pub unsafe fn KeyScript(scriptcode: INTEGER) { mrt::mrt_KeyScript(scriptcode as i32) }
-#[inline] pub unsafe fn CharType(textbufp: Ptr, offset: INTEGER) -> INTEGER { mrt::mrt_CharType(textbufp, offset as i32) as INTEGER }
-#[inline] pub unsafe fn MeasureJust(textbufp: Ptr, length: INTEGER, slop: INTEGER, charlocs: Ptr) { mrt::mrt_MeasureJust(textbufp, length as i32, slop as i32, charlocs) }
-#[inline] pub unsafe fn Pixel2Char(textbufp: Ptr, len: INTEGER, slop: INTEGER, pixwidth: INTEGER, leftsidep: *mut Boolean) -> INTEGER { mrt::mrt_Pixel2Char(textbufp, len as i32, slop as i32, pixwidth as i32, leftsidep) as INTEGER }
-#[inline] pub unsafe fn Char2Pixel(textbufp: Ptr, len: INTEGER, slop: INTEGER, offset: INTEGER, dir: SignedByte) -> INTEGER { mrt::mrt_Char2Pixel(textbufp, len as i32, slop as i32, offset as i32, dir as i32) as INTEGER }
-#[inline] pub unsafe fn FindWord(textbufp: Ptr, length: INTEGER, offset: INTEGER, leftside: Boolean, breaks: Ptr, offsets: *mut INTEGER) { mrt::mrt_FindWord(textbufp, length as i32, offset as i32, leftside as i32, breaks, offsets) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CharType(textbufp: Ptr, offset: INTEGER) -> INTEGER { mrt::mrt_CharType(textbufp, offset as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn MeasureJust(textbufp: Ptr, length: INTEGER, slop: INTEGER, charlocs: Ptr) { mrt::mrt_MeasureJust(textbufp, length as i32, slop as i32, charlocs) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Pixel2Char(textbufp: Ptr, len: INTEGER, slop: INTEGER, pixwidth: INTEGER, leftsidep: *mut Boolean) -> INTEGER { mrt::mrt_Pixel2Char(textbufp, len as i32, slop as i32, pixwidth as i32, leftsidep) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn Char2Pixel(textbufp: Ptr, len: INTEGER, slop: INTEGER, offset: INTEGER, dir: SignedByte) -> INTEGER { mrt::mrt_Char2Pixel(textbufp, len as i32, slop as i32, offset as i32, dir as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn FindWord(textbufp: Ptr, length: INTEGER, offset: INTEGER, leftside: Boolean, breaks: Ptr, offsets: *mut INTEGER) { mrt::mrt_FindWord(textbufp, length as i32, offset as i32, leftside as i32, breaks, offsets) }
 #[inline] pub unsafe fn HiliteText(textbufp: Ptr, firstoffset: INTEGER, secondoffset: INTEGER, offsets: *mut INTEGER) { mrt::mrt_HiliteText(textbufp, firstoffset as i32, secondoffset as i32, offsets) }
-#[inline] pub unsafe fn DrawJust(textbufp: Ptr, length: INTEGER, slop: INTEGER) { mrt::mrt_DrawJust(textbufp, length as i32, slop as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn DrawJust(textbufp: Ptr, length: INTEGER, slop: INTEGER) { mrt::mrt_DrawJust(textbufp, length as i32, slop as i32) }
 #[inline] pub unsafe fn StringToTime(textp: Ptr, len: LONGINT, cachep: Ptr, lenusedp: *mut LONGINT, datetimep: *mut Ptr) -> String2DateStatus { mrt::mrt_StringToTime(textp, len as i32, cachep, lenusedp, datetimep) as String2DateStatus }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetSysDirection() -> INTEGER { mrt::mrt_GetSysDirection() as INTEGER }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn SetSysDirection(just: INTEGER) { mrt::mrt_SetSysDirection(just as i32) }
 #[inline] pub unsafe fn InitDateCache(theCache: DateCachePtr) -> OSErr { mrt::mrt_InitDateCache(theCache) as OSErr }
-#[inline] pub unsafe fn CharByte(textBuf: Ptr, textOffset: INTEGER) -> INTEGER { mrt::mrt_CharByte(textBuf, textOffset as i32) as INTEGER }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CharByte(textBuf: Ptr, textOffset: INTEGER) -> INTEGER { mrt::mrt_CharByte(textBuf, textOffset as i32) as INTEGER }
 #[inline] pub unsafe fn StringToDate(text: Ptr, length: i32, cache: DateCachePtr, length_used_ret: *mut i32, date_time: LongDatePtr) -> String2DateStatus { mrt::mrt_StringToDate(text, length as i32, cache, length_used_ret, date_time) as String2DateStatus }
 #[inline] pub unsafe fn StyledLineBreak(textp: Ptr, length: i32, text_start: i32, text_end: i32, flags: i32, text_width_fp: *mut Fixed, text_offset: *mut i32) -> StyledLineBreakCode { mrt::mrt_StyledLineBreak(textp, length as i32, text_start as i32, text_end as i32, flags as i32, text_width_fp, text_offset) as StyledLineBreakCode }
 #[inline] pub unsafe fn MeasureJustified(text: Ptr, length: i32, slop: Fixed, charLocs: Ptr, run_pos: JustStyleCode, numer: Point, denom: Point) { mrt::mrt_MeasureJustified(text, length as i32, slop as i32, charLocs, run_pos as i32, &numer, &denom) }
-#[inline] pub unsafe fn ParseTable(table: *mut i8) -> Boolean { mrt::mrt_ParseTable(table) as Boolean }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ParseTable(table: *mut i8) -> Boolean { mrt::mrt_ParseTable(table) as Boolean }
 #[inline] pub unsafe fn FillParseTable(table: *mut i8, script: ScriptCode) -> Boolean { mrt::mrt_FillParseTable(table, script as i32) as Boolean }
 #[inline] pub unsafe fn ReplaceText(base_text: Handle, subst_text: Handle, key: *mut Byte) -> INTEGER { mrt::mrt_ReplaceText(base_text, subst_text, key) as INTEGER }
 #[inline] pub unsafe fn TruncString(width: INTEGER, string: *mut Byte, code: TruncCode) -> INTEGER { mrt::mrt_TruncString(width as i32, string, code as i32) as INTEGER }
@@ -7158,27 +7329,31 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn FindScriptRun(textPtr: Ptr, textLen: LONGINT, lenUsedp: *mut LONGINT) -> ScriptRunStatus { mrt::mrt_FindScriptRun(textPtr, textLen as i32, lenUsedp) as ScriptRunStatus }
 #[inline] pub unsafe fn PixelToChar(textBuf: Ptr, textLen: LONGINT, slop: Fixed, pixelWidth: Fixed, leadingEdgep: *mut Boolean, widthRemainingp: *mut Fixed, styleRunPosition: JustStyleCode, numer: Point, denom: Point) -> INTEGER { mrt::mrt_PixelToChar(textBuf, textLen as i32, slop as i32, pixelWidth as i32, leadingEdgep, widthRemainingp, styleRunPosition as i32, &numer, &denom) as INTEGER }
 #[inline] pub unsafe fn CharToPixel(textBuf: Ptr, textLen: LONGINT, slop: Fixed, offset: LONGINT, direction: INTEGER, styleRunPosition: JustStyleCode, numer: Point, denom: Point) -> INTEGER { mrt::mrt_CharToPixel(textBuf, textLen as i32, slop as i32, offset as i32, direction as i32, styleRunPosition as i32, &numer, &denom) as INTEGER }
-#[inline] pub unsafe fn TextUtilFunctions(selector: i16, textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_TextUtilFunctions(selector as i32, textp, len as i32, script as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn LowercaseText(textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_LowercaseText(textp, len as i32, script as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn UppercaseText(textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_UppercaseText(textp, len as i32, script as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn StripDiacritics(textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_StripDiacritics(textp, len as i32, script as i32) }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn UppercaseStripDiacritics(textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_UppercaseStripDiacritics(textp, len as i32, script as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn TextUtilFunctions(selector: i16, textp: Ptr, len: INTEGER, script: ScriptCode) { mrt::mrt_TextUtilFunctions(selector as i32, textp, len as i32, script as i32) }
 #[inline] pub unsafe fn CharacterByteType(textBuf: Ptr, textOffset: INTEGER, script: ScriptCode) -> INTEGER { mrt::mrt_CharacterByteType(textBuf, textOffset as i32, script as i32) as INTEGER }
 #[inline] pub unsafe fn CharacterType(textbufp: Ptr, offset: INTEGER, script: ScriptCode) -> INTEGER { mrt::mrt_CharacterType(textbufp, offset as i32, script as i32) as INTEGER }
 #[inline] pub unsafe fn TransliterateText(srch: Handle, dsth: Handle, target: INTEGER, srcmask: LONGINT, script: ScriptCode) -> INTEGER { mrt::mrt_TransliterateText(srch, dsth, target as i32, srcmask as i32, script as i32) as INTEGER }
 #[inline] pub unsafe fn ExitToShell() { mrt::mrt_ExitToShell() }
-#[inline] pub unsafe fn CountAppFiles(messagep: *mut INTEGER, countp: *mut INTEGER) { mrt::mrt_CountAppFiles(messagep, countp) }
-#[inline] pub unsafe fn GetAppFiles(index: INTEGER, filep: *mut AppFile) { mrt::mrt_GetAppFiles(index as i32, filep) }
-#[inline] pub unsafe fn ClrAppFiles(index: INTEGER) { mrt::mrt_ClrAppFiles(index as i32) }
-#[inline] pub unsafe fn GetAppParms(namep: StringPtr, rnp: *mut INTEGER, aphandp: *mut Handle) { mrt::mrt_GetAppParms(namep, rnp, aphandp) }
-#[inline] pub unsafe fn UnloadSeg(addr: *mut c_void) { mrt::mrt_UnloadSeg(addr) }
-#[inline] pub unsafe fn SerReset(rn: INTEGER, config: INTEGER) -> OSErr { mrt::mrt_SerReset(rn as i32, config as i32) as OSErr }
-#[inline] pub unsafe fn SerSetBuf(rn: INTEGER, p: Ptr, len: INTEGER) -> OSErr { mrt::mrt_SerSetBuf(rn as i32, p, len as i32) as OSErr }
-#[inline] pub unsafe fn SerHShake(rn: INTEGER, flags: *const SerShk) -> OSErr { mrt::mrt_SerHShake(rn as i32, flags) as OSErr }
-#[inline] pub unsafe fn SerSetBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerSetBrk(rn as i32) as OSErr }
-#[inline] pub unsafe fn SerClrBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerClrBrk(rn as i32) as OSErr }
-#[inline] pub unsafe fn SerGetBuf(rn: INTEGER, lp: *mut LONGINT) -> OSErr { mrt::mrt_SerGetBuf(rn as i32, lp) as OSErr }
-#[inline] pub unsafe fn SerStatus(rn: INTEGER, serstap: *mut SerStaRec) -> OSErr { mrt::mrt_SerStatus(rn as i32, serstap) as OSErr }
-#[inline] pub unsafe fn ShutDwnPower() { mrt::mrt_ShutDwnPower() }
-#[inline] pub unsafe fn ShutDwnStart() { mrt::mrt_ShutDwnStart() }
-#[inline] pub unsafe fn ShutDwnInstall(shutdown_proc: ProcPtr, flags: i16) { mrt::mrt_ShutDwnInstall(shutdown_proc, flags as i32) }
-#[inline] pub unsafe fn ShutDwnRemove(shutdown_proc: ProcPtr) { mrt::mrt_ShutDwnRemove(shutdown_proc) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn CountAppFiles(messagep: *mut INTEGER, countp: *mut INTEGER) { mrt::mrt_CountAppFiles(messagep, countp) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn GetAppFiles(index: INTEGER, filep: *mut AppFile) { mrt::mrt_GetAppFiles(index as i32, filep) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn ClrAppFiles(index: INTEGER) { mrt::mrt_ClrAppFiles(index as i32) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn GetAppParms(namep: StringPtr, rnp: *mut INTEGER, aphandp: *mut Handle) { mrt::mrt_GetAppParms(namep, rnp, aphandp) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn UnloadSeg(addr: *mut c_void) { mrt::mrt_UnloadSeg(addr) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerReset(rn: INTEGER, config: INTEGER) -> OSErr { mrt::mrt_SerReset(rn as i32, config as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerSetBuf(rn: INTEGER, p: Ptr, len: INTEGER) -> OSErr { mrt::mrt_SerSetBuf(rn as i32, p, len as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerHShake(rn: INTEGER, flags: *const SerShk) -> OSErr { mrt::mrt_SerHShake(rn as i32, flags) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerSetBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerSetBrk(rn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerClrBrk(rn: INTEGER) -> OSErr { mrt::mrt_SerClrBrk(rn as i32) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerGetBuf(rn: INTEGER, lp: *mut LONGINT) -> OSErr { mrt::mrt_SerGetBuf(rn as i32, lp) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SerStatus(rn: INTEGER, serstap: *mut SerStaRec) -> OSErr { mrt::mrt_SerStatus(rn as i32, serstap) as OSErr }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ShutDwnPower() { mrt::mrt_ShutDwnPower() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ShutDwnStart() { mrt::mrt_ShutDwnStart() }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ShutDwnInstall(shutdown_proc: ProcPtr, flags: i16) { mrt::mrt_ShutDwnInstall(shutdown_proc, flags as i32) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn ShutDwnRemove(shutdown_proc: ProcPtr) { mrt::mrt_ShutDwnRemove(shutdown_proc) }
 #[inline] pub unsafe fn SpeechManagerVersion() -> NumVersion { mrt::mrt_SpeechManagerVersion() as NumVersion }
 #[inline] pub unsafe fn SpeechBusy() -> i16 { mrt::mrt_SpeechBusy() as i16 }
 #[inline] pub unsafe fn SpeechBusySystemWide() -> i16 { mrt::mrt_SpeechBusySystemWide() as i16 }
@@ -7204,14 +7379,14 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn GetSpeechInfo(chan: SpeechChannel, selector: OSType, speechInfo: *mut c_void) -> OSErr { mrt::mrt_GetSpeechInfo(chan, selector as i32, speechInfo) as OSErr }
 #[inline] pub unsafe fn SpeakBuffer(chan: SpeechChannel, textBuf: *const c_void, textBytes: ULONGINT, controlFlags: i32) -> OSErr { mrt::mrt_SpeakBuffer(chan, textBuf, textBytes as i32, controlFlags as i32) as OSErr }
 #[inline] pub unsafe fn TextToPhonemes(chan: SpeechChannel, textBuf: *const c_void, textBytes: ULONGINT, phonemeBuf: Handle, phonemeBytes: *mut LONGINT) -> OSErr { mrt::mrt_TextToPhonemes(chan, textBuf, textBytes as i32, phonemeBuf, phonemeBytes) as OSErr }
-#[inline] pub unsafe fn SFPPutFile(p: Point, prompt: ConstStringPtr, name: ConstStringPtr, dh: DlgHookUPP, rep: *mut SFReply, dig: INTEGER, fp: ModalFilterUPP) { mrt::mrt_SFPPutFile(&p, prompt, name, dh, rep, dig as i32, fp) }
-#[inline] pub unsafe fn SFPutFile(p: Point, prompt: ConstStringPtr, name: ConstStringPtr, dh: DlgHookUPP, rep: *mut SFReply) { mrt::mrt_SFPutFile(&p, prompt, name, dh, rep) }
-#[inline] pub unsafe fn SFPGetFile(p: Point, prompt: ConstStringPtr, filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, dh: DlgHookUPP, rep: *mut SFReply, dig: INTEGER, fp: ModalFilterUPP) { mrt::mrt_SFPGetFile(&p, prompt, filef, numt as i32, tl, dh, rep, dig as i32, fp) }
-#[inline] pub unsafe fn SFGetFile(p: Point, prompt: ConstStringPtr, filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, dh: DlgHookUPP, rep: *mut SFReply) { mrt::mrt_SFGetFile(&p, prompt, filef, numt as i32, tl, dh, rep) }
-#[inline] pub unsafe fn StandardGetFile(filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, replyp: *mut StandardFileReply) { mrt::mrt_StandardGetFile(filef, numt as i32, tl, replyp) }
-#[inline] pub unsafe fn StandardPutFile(prompt: ConstStringPtr, defaultname: ConstStringPtr, replyp: *mut StandardFileReply) { mrt::mrt_StandardPutFile(prompt, defaultname, replyp) }
-#[inline] pub unsafe fn CustomPutFile(prompt: ConstStringPtr, defaultName: ConstStringPtr, replyp: *mut StandardFileReply, dlgid: INTEGER, where_: Point, dlghook: DlgHookYDUPP, filterproc: ModalFilterYDUPP, activeList: Ptr, activateproc: ActivateYDUPP, yourdatap: *mut c_void) { mrt::mrt_CustomPutFile(prompt, defaultName, replyp, dlgid as i32, &where_, dlghook, filterproc, activeList, activateproc, yourdatap) }
-#[inline] pub unsafe fn CustomGetFile(filefilter: FileFilterYDUPP, numtypes: INTEGER, typelist: *mut OSType, replyp: *mut StandardFileReply, dlgid: INTEGER, where_: Point, dlghook: DlgHookYDUPP, filterproc: ModalFilterYDUPP, activeList: Ptr, activateproc: ActivateYDUPP, yourdatap: *mut c_void) { mrt::mrt_CustomGetFile(filefilter, numtypes as i32, typelist, replyp, dlgid as i32, &where_, dlghook, filterproc, activeList, activateproc, yourdatap) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SFPPutFile(p: Point, prompt: ConstStringPtr, name: ConstStringPtr, dh: DlgHookUPP, rep: *mut SFReply, dig: INTEGER, fp: ModalFilterUPP) { mrt::mrt_SFPPutFile(&p, prompt, name, dh, rep, dig as i32, fp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SFPutFile(p: Point, prompt: ConstStringPtr, name: ConstStringPtr, dh: DlgHookUPP, rep: *mut SFReply) { mrt::mrt_SFPutFile(&p, prompt, name, dh, rep) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SFPGetFile(p: Point, prompt: ConstStringPtr, filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, dh: DlgHookUPP, rep: *mut SFReply, dig: INTEGER, fp: ModalFilterUPP) { mrt::mrt_SFPGetFile(&p, prompt, filef, numt as i32, tl, dh, rep, dig as i32, fp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn SFGetFile(p: Point, prompt: ConstStringPtr, filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, dh: DlgHookUPP, rep: *mut SFReply) { mrt::mrt_SFGetFile(&p, prompt, filef, numt as i32, tl, dh, rep) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn StandardGetFile(filef: FileFilterUPP, numt: INTEGER, tl: *mut OSType, replyp: *mut StandardFileReply) { mrt::mrt_StandardGetFile(filef, numt as i32, tl, replyp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn StandardPutFile(prompt: ConstStringPtr, defaultname: ConstStringPtr, replyp: *mut StandardFileReply) { mrt::mrt_StandardPutFile(prompt, defaultname, replyp) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CustomPutFile(prompt: ConstStringPtr, defaultName: ConstStringPtr, replyp: *mut StandardFileReply, dlgid: INTEGER, where_: Point, dlghook: DlgHookYDUPP, filterproc: ModalFilterYDUPP, activeList: Ptr, activateproc: ActivateYDUPP, yourdatap: *mut c_void) { mrt::mrt_CustomPutFile(prompt, defaultName, replyp, dlgid as i32, &where_, dlghook, filterproc, activeList, activateproc, yourdatap) }
+#[cfg(not(macos_carbon))] #[inline] pub unsafe fn CustomGetFile(filefilter: FileFilterYDUPP, numtypes: INTEGER, typelist: *mut OSType, replyp: *mut StandardFileReply, dlgid: INTEGER, where_: Point, dlghook: DlgHookYDUPP, filterproc: ModalFilterYDUPP, activeList: Ptr, activateproc: ActivateYDUPP, yourdatap: *mut c_void) { mrt::mrt_CustomGetFile(filefilter, numtypes as i32, typelist, replyp, dlgid as i32, &where_, dlghook, filterproc, activeList, activateproc, yourdatap) }
 #[inline] pub unsafe fn SysError(errorcode: i16) { mrt::mrt_SysError(errorcode as i32) }
 #[inline] pub unsafe fn InsTime(taskp: QElemPtr) { mrt::mrt_InsTime(taskp) }
 #[inline] pub unsafe fn InsXTime(taskp: QElemPtr) { mrt::mrt_InsXTime(taskp) }
@@ -7227,6 +7402,8 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn WaitMouseUp() -> Boolean { mrt::mrt_WaitMouseUp() as Boolean }
 #[inline] pub unsafe fn GetKeys(keys: *mut u8) { mrt::mrt_GetKeys(keys) }
 #[inline] pub unsafe fn TickCount() -> ULONGINT { mrt::mrt_TickCount() as ULONGINT }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetDblTime() -> LONGINT { mrt::mrt_GetDblTime() as LONGINT }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetCaretTime() -> LONGINT { mrt::mrt_GetCaretTime() as LONGINT }
 #[inline] pub unsafe fn FracSqrt(x: Fract) -> Fract { mrt::mrt_FracSqrt(x as i32) as Fract }
 #[inline] pub unsafe fn FracSin(x: Fixed) -> Fract { mrt::mrt_FracSin(x as i32) as Fract }
 #[inline] pub unsafe fn FixATan2(x: LONGINT, y: LONGINT) -> Fixed { mrt::mrt_FixATan2(x as i32, y as i32) as Fixed }
@@ -7249,10 +7426,11 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn BitXor(a: LONGINT, b: LONGINT) -> LONGINT { mrt::mrt_BitXor(a as i32, b as i32) as LONGINT }
 #[inline] pub unsafe fn BitNot(a: LONGINT) -> LONGINT { mrt::mrt_BitNot(a as i32) as LONGINT }
 #[inline] pub unsafe fn BitShift(a: LONGINT, n: INTEGER) -> LONGINT { mrt::mrt_BitShift(a as i32, n as i32) as LONGINT }
-#[inline] pub unsafe fn HiWord(a: LONGINT) -> INTEGER { mrt::mrt_HiWord(a as i32) as INTEGER }
-#[inline] pub unsafe fn LoWord(a: LONGINT) -> INTEGER { mrt::mrt_LoWord(a as i32) as INTEGER }
-#[inline] pub unsafe fn LongMul(a: LONGINT, b: LONGINT, c: *mut Int64Bit) { mrt::mrt_LongMul(a as i32, b as i32, c) }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn HiWord(a: LONGINT) -> INTEGER { mrt::mrt_HiWord(a as i32) as INTEGER }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn LoWord(a: LONGINT) -> INTEGER { mrt::mrt_LoWord(a as i32) as INTEGER }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn LongMul(a: LONGINT, b: LONGINT, c: *mut Int64Bit) { mrt::mrt_LongMul(a as i32, b as i32, c) }
 #[inline] pub unsafe fn GetPattern(id: INTEGER) -> PatHandle { mrt::mrt_GetPattern(id as i32) as u32 as usize as PatHandle }
+#[cfg(target_arch = "powerpc")] #[inline] pub unsafe fn GetIndPattern(op: *mut Byte, plistid: INTEGER, index: INTEGER) { mrt::mrt_GetIndPattern(op, plistid as i32, index as i32) }
 #[inline] pub unsafe fn GetCursor(id: INTEGER) -> CursHandle { mrt::mrt_GetCursor(id as i32) as u32 as usize as CursHandle }
 #[inline] pub unsafe fn GetPicture(id: INTEGER) -> PicHandle { mrt::mrt_GetPicture(id as i32) as u32 as usize as PicHandle }
 #[inline] pub unsafe fn DeltaPoint(a: Point, b: Point) -> LONGINT { mrt::mrt_DeltaPoint(&a, &b) as LONGINT }
@@ -7265,8 +7443,8 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn Fix2Long(x: Fixed) -> LONGINT { mrt::mrt_Fix2Long(x as i32) as LONGINT }
 #[inline] pub unsafe fn Fix2Frac(x: Fixed) -> Fract { mrt::mrt_Fix2Frac(x as i32) as Fract }
 #[inline] pub unsafe fn Frac2Fix(x: Fract) -> Fixed { mrt::mrt_Frac2Fix(x as i32) as Fixed }
-#[inline] pub unsafe fn R_X2Fix(x: *mut extended80) -> Fixed { mrt::mrt_R_X2Fix(x) as Fixed }
-#[inline] pub unsafe fn R_X2Frac(x: *mut extended80) -> Fract { mrt::mrt_R_X2Frac(x) as Fract }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn R_X2Fix(x: *mut extended80) -> Fixed { mrt::mrt_R_X2Fix(x) as Fixed }
+#[cfg(target_arch = "m68k")] #[inline] pub unsafe fn R_X2Frac(x: *mut extended80) -> Fract { mrt::mrt_R_X2Frac(x) as Fract }
 
 // ---- callbacks (Pascal routines the Toolbox calls) ----
 
@@ -7574,36 +7752,45 @@ pub type ActivateYDProcPtrFn = unsafe extern "C" fn(a0: DialogPtr, a1: i32, a2: 
 mod mrt {
     use super::*;
     extern "C" {
-    pub fn mrt_ADBReInit();
-    pub fn mrt_CountADBs() -> i32;
-    pub fn mrt_GetIndADB(a0: *mut ADBDataBlock, a1: i32) -> i32;
-    pub fn mrt_GetADBInfo(a0: *mut ADBDataBlock, a1: i32) -> i32;
-    pub fn mrt_SetADBInfo(a0: *mut ADBSetInfoBlock, a1: i32) -> i32;
-    pub fn mrt_FSOpen(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
-    pub fn mrt_OpenRF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
-    pub fn mrt_OpenDF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ADBReInit();
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ADBOp(a0: Ptr, a1: ProcPtr, a2: Ptr, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CountADBs() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetIndADB(a0: *mut ADBDataBlock, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetADBInfo(a0: *mut ADBDataBlock, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetADBInfo(a0: *mut ADBSetInfoBlock, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FSOpen(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenRF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenDF(a0: ConstStringPtr, a1: i32, a2: *mut INTEGER) -> i32;
     pub fn mrt_FSRead(a0: i32, a1: *mut LONGINT, a2: *mut c_void) -> i32;
     pub fn mrt_FSWrite(a0: i32, a1: *mut LONGINT, a2: *const c_void) -> i32;
     pub fn mrt_GetFPos(a0: i32, a1: *mut LONGINT) -> i32;
     pub fn mrt_SetFPos(a0: i32, a1: i32, a2: i32) -> i32;
     pub fn mrt_GetEOF(a0: i32, a1: *mut LONGINT) -> i32;
     pub fn mrt_SetEOF(a0: i32, a1: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_Allocate(a0: i32, a1: *mut LONGINT) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_AllocContig(a0: i32, a1: *mut LONGINT) -> i32;
     pub fn mrt_FSClose(a0: i32) -> i32;
-    pub fn mrt_Create(a0: ConstStringPtr, a1: i32, a2: i32, a3: i32) -> i32;
-    pub fn mrt_FSDelete(a0: ConstStringPtr, a1: i32) -> i32;
-    pub fn mrt_GetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Create(a0: ConstStringPtr, a1: i32, a2: i32, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FSDelete(a0: ConstStringPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
     pub fn mrt_HGetFInfo(a0: i32, a1: i32, a2: ConstStringPtr, a3: *mut FInfo) -> i32;
-    pub fn mrt_SetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
-    pub fn mrt_Rename(a0: ConstStringPtr, a1: i32, a2: ConstStringPtr) -> i32;
-    pub fn mrt_FInitQueue();
+    #[cfg(not(macos_carbon))] pub fn mrt_SetFInfo(a0: ConstStringPtr, a1: i32, a2: *mut FInfo) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_SetFLock(a0: ConstStringPtr, a1: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RstFLock(a0: ConstStringPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Rename(a0: ConstStringPtr, a1: i32, a2: ConstStringPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FInitQueue();
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetFSQHdr() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetVCBQHdr() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetDrvQHdr() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetVInfo(a0: i32, a1: StringPtr, a2: *mut INTEGER, a3: *mut LONGINT) -> i32;
     pub fn mrt_GetVRefNum(a0: i32, a1: *mut INTEGER) -> i32;
-    pub fn mrt_GetVol(a0: StringPtr, a1: *mut INTEGER) -> i32;
-    pub fn mrt_SetVol(a0: ConstStringPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetVol(a0: StringPtr, a1: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetVol(a0: ConstStringPtr, a1: i32) -> i32;
     pub fn mrt_FlushVol(a0: ConstStringPtr, a1: i32) -> i32;
     pub fn mrt_UnmountVol(a0: ConstStringPtr, a1: i32) -> i32;
-    pub fn mrt_Eject(a0: ConstStringPtr, a1: i32) -> i32;
-    pub fn mrt_PBOpenSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Eject(a0: ConstStringPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenAsync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBCloseSync(a0: ParmBlkPtr) -> i32;
@@ -7612,36 +7799,36 @@ mod mrt {
     pub fn mrt_PBReadAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBWriteSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBWriteAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBGetVInfoSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBGetVInfoAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetVInfoSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetVInfoAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHGetVInfoSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHGetVInfoAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBCreateSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBCreateAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBCreateSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBCreateAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHCreateSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHCreateAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBDeleteSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBDeleteAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBDeleteSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBDeleteAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHDeleteSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHDeleteAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenRFSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenRFAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenRFSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenRFAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenRFSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenRFAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBRenameSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBRenameAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBRenameSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBRenameAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHRenameSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHRenameAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBGetFInfoSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBGetFInfoAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetFInfoSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetFInfoAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHGetFInfoSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHGetFInfoAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFInfoSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFInfoAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFInfoSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFInfoAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHSetFInfoSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHSetFInfoAsync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBUnmountVol(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBMountVol(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBMountVol(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBAllocateSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBAllocateAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBGetEOFSync(a0: ParmBlkPtr) -> i32;
@@ -7650,42 +7837,42 @@ mod mrt {
     pub fn mrt_PBSetEOFAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBFlushVolSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBFlushVolAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBGetVolSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBGetVolAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetVolSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetVolAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHGetVolSync(a0: WDPBPtr) -> i32;
     pub fn mrt_PBHGetVolAsync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBSetVolSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBSetVolAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetVolSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetVolAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHSetVolSync(a0: WDPBPtr) -> i32;
     pub fn mrt_PBHSetVolAsync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBEject(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBEject(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBGetFPosSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBGetFPosAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOffLine(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFLockSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFLockAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOffLine(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFLockSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFLockAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHSetFLockSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHSetFLockAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBRstFLockSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBRstFLockAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBRstFLockSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBRstFLockAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHRstFLockSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHRstFLockAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFVersSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBSetFVersAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFVersSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBSetFVersAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBSetFPosSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBSetFPosAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBFlushFileSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBFlushFileAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenWDSync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBOpenWDAsync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBCloseWDSync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBCloseWDAsync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenWDSync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenWDAsync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBCloseWDSync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBCloseWDAsync(a0: WDPBPtr) -> i32;
     pub fn mrt_PBCatMoveSync(a0: CMovePBPtr) -> i32;
     pub fn mrt_PBCatMoveAsync(a0: CMovePBPtr) -> i32;
     pub fn mrt_PBDirCreateSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBDirCreateAsync(a0: HParmBlkPtr) -> i32;
-    pub fn mrt_PBGetWDInfoSync(a0: WDPBPtr) -> i32;
-    pub fn mrt_PBGetWDInfoAsync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetWDInfoSync(a0: WDPBPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBGetWDInfoAsync(a0: WDPBPtr) -> i32;
     pub fn mrt_PBGetFCBInfoSync(a0: FCBPBPtr) -> i32;
     pub fn mrt_PBGetFCBInfoAsync(a0: FCBPBPtr) -> i32;
     pub fn mrt_PBGetCatInfoSync(a0: CInfoPBPtr) -> i32;
@@ -7708,8 +7895,8 @@ mod mrt {
     pub fn mrt_PBExchangeFilesAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBCatSearchSync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBCatSearchAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenDFSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBOpenDFAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenDFSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBOpenDFAsync(a0: ParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenDFSync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHOpenDFAsync(a0: HParmBlkPtr) -> i32;
     pub fn mrt_PBHGetVolParmsSync(a0: HParmBlkPtr) -> i32;
@@ -7753,7 +7940,7 @@ mod mrt {
     pub fn mrt_HOpenDF(a0: i32, a1: i32, a2: ConstStringPtr, a3: i32, a4: *mut INTEGER) -> i32;
     pub fn mrt_HRename(a0: i32, a1: i32, a2: ConstStringPtr, a3: ConstStringPtr) -> i32;
     pub fn mrt_HDelete(a0: i32, a1: i32, a2: ConstStringPtr) -> i32;
-    pub fn mrt_GetWDInfo(a0: i32, a1: *mut INTEGER, a2: *mut LONGINT, a3: *mut LONGINT) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetWDInfo(a0: i32, a1: *mut INTEGER, a2: *mut LONGINT, a3: *mut LONGINT) -> i32;
     pub fn mrt_FindFolder(a0: i32, a1: i32, a2: i32, a3: *mut i16, a4: *mut i32) -> i32;
     pub fn mrt_NewAlias(a0: FSSpecPtr, a1: FSSpecPtr, a2: *mut AliasHandle) -> i32;
     pub fn mrt_NewAliasMinimal(a0: FSSpecPtr, a1: *mut AliasHandle) -> i32;
@@ -7765,13 +7952,16 @@ mod mrt {
     pub fn mrt_GetAliasInfo(a0: AliasHandle, a1: i32, a2: *mut Byte) -> i32;
     pub fn mrt_NMInstall(a0: NMRecPtr) -> i32;
     pub fn mrt_NMRemove(a0: NMRecPtr) -> i32;
-    pub fn mrt__AE_hdlr_table_alloc(a0: *mut AE_hdlr_table_h, a1: i32, a2: *const c_void, a3: i32, a4: i32) -> i32;
-    pub fn mrt__AE_hdlr_table_free(a0: *const c_void, a1: *mut AE_hdlr_table_h) -> i32;
-    pub fn mrt__AE_hdlr_install_unique(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
-    pub fn mrt__AE_hdlr_install(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
-    pub fn mrt__AE_hdlr_delete(a0: *mut AE_hdlr_selector_t, a1: *const c_void, a2: AE_hdlr_table_h) -> i32;
-    pub fn mrt__AE_hdlr_lookup(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
-    pub fn mrt__AE_hdlr_get_key(a0: *mut AE_hdlr_selector_t, a1: i32, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeAEEventHandlerUPP(a0: AEEventHandlerUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeAECoercePtrUPP(a0: AECoercePtrUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeAECoerceDescUPP(a0: AECoerceDescUPP);
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_table_alloc(a0: *mut AE_hdlr_table_h, a1: i32, a2: *const c_void, a3: i32, a4: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_table_free(a0: *const c_void, a1: *mut AE_hdlr_table_h) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_install_unique(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_install(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_delete(a0: *mut AE_hdlr_selector_t, a1: *const c_void, a2: AE_hdlr_table_h) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_lookup(a0: *mut AE_hdlr_t, a1: *mut AE_hdlr_selector_t, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt__AE_hdlr_get_key(a0: *mut AE_hdlr_selector_t, a1: i32, a2: *const c_void, a3: AE_hdlr_table_h) -> i32;
     pub fn mrt_AEGetCoercionHandler(a0: i32, a1: i32, a2: *mut AECoerceDescUPP, a3: *mut i32, a4: *mut Boolean, a5: i32) -> i32;
     pub fn mrt_AECreateDesc(a0: i32, a1: *const c_void, a2: i32, a3: *mut AEDesc) -> i32;
     pub fn mrt_AEDisposeDesc(a0: *mut AEDesc) -> i32;
@@ -7828,6 +8018,18 @@ mod mrt {
     pub fn mrt_AESetObjectCallbacks(a0: ProcPtr, a1: ProcPtr, a2: ProcPtr, a3: ProcPtr, a4: ProcPtr, a5: ProcPtr, a6: ProcPtr) -> i32;
     pub fn mrt_NumToString(a0: i32, a1: StringPtr);
     pub fn mrt_StringToNum(a0: ConstStringPtr, a1: *mut LONGINT);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDTextUPP(a0: QDTextUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDLineUPP(a0: QDLineUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDRectUPP(a0: QDRectUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDRRectUPP(a0: QDRRectUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDOvalUPP(a0: QDOvalUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDArcUPP(a0: QDArcUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDPolyUPP(a0: QDPolyUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDRgnUPP(a0: QDRgnUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDBitsUPP(a0: QDBitsUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDCommentUPP(a0: QDCommentUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDGetPicUPP(a0: QDGetPicUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeQDPutPicUPP(a0: QDPutPicUPP);
     pub fn mrt_CopyBits(a0: *mut BitMap, a1: *mut BitMap, a2: *const Rect, a3: *const Rect, a4: i32, a5: RgnHandle);
     pub fn mrt_ScrollRect(a0: *mut Rect, a1: i32, a2: i32, a3: RgnHandle);
     pub fn mrt_ForeColor(a0: i32);
@@ -7839,11 +8041,11 @@ mod mrt {
     pub fn mrt_ShowCursor();
     pub fn mrt_ObscureCursor();
     pub fn mrt_ShieldCursor(a0: *mut Rect, a1: *const Point);
-    pub fn mrt_InitGraf(a0: *mut GrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitGraf(a0: *mut GrafPtr);
     pub fn mrt_SetPort(a0: GrafPtr);
-    pub fn mrt_InitPort(a0: GrafPtr);
-    pub fn mrt_OpenPort(a0: GrafPtr);
-    pub fn mrt_ClosePort(a0: GrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitPort(a0: GrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenPort(a0: GrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_ClosePort(a0: GrafPtr);
     pub fn mrt_GetPort(a0: *mut GrafPtr);
     pub fn mrt_GrafDevice(a0: i32);
     pub fn mrt_SetPortBits(a0: *mut BitMap);
@@ -7986,6 +8188,17 @@ mod mrt {
     pub fn mrt_SeedCFill(a0: *mut BitMap, a1: *mut BitMap, a2: *const Rect, a3: *const Rect, a4: i32, a5: i32, a6: ProcPtr, a7: i32);
     pub fn mrt_CalcCMask(a0: *mut BitMap, a1: *mut BitMap, a2: *const Rect, a3: *const Rect, a4: *mut RGBColor, a5: ProcPtr, a6: i32);
     pub fn mrt_CopyDeepMask(a0: *mut BitMap, a1: *mut BitMap, a2: *mut BitMap, a3: *const Rect, a4: *const Rect, a5: *const Rect, a6: i32, a7: RgnHandle);
+    #[cfg(macos_carbon)] pub fn mrt_GetPortTextFont(a0: CGrafPtr) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_GetPortTextSize(a0: CGrafPtr) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_GetPortTextFace(a0: CGrafPtr) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_QDFlushPortBuffer(a0: CGrafPtr, a1: RgnHandle);
+    #[cfg(macos_carbon)] pub fn mrt_GetPortBounds(a0: CGrafPtr, a1: *mut Rect);
+    #[cfg(macos_carbon)] pub fn mrt_GetPortVisibleRegion(a0: CGrafPtr, a1: RgnHandle);
+    #[cfg(macos_carbon)] pub fn mrt_GetRegionBounds(a0: RgnHandle, a1: *mut Rect);
+    #[cfg(macos_carbon)] pub fn mrt_GetPortBitMapForCopyBits(a0: CGrafPtr) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_GetQDGlobalsScreenBits(a0: *mut BitMap);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeWindowDefUPP(a0: WindowDefUPP);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetGrayRgn() -> i32;
     pub fn mrt_SetWTitle(a0: WindowPtr, a1: ConstStringPtr);
     pub fn mrt_GetWTitle(a0: WindowPtr, a1: StringPtr);
     pub fn mrt_FrontWindow() -> i32;
@@ -7997,11 +8210,11 @@ mod mrt {
     pub fn mrt_ShowWindow(a0: WindowPtr);
     pub fn mrt_SendBehind(a0: WindowPtr, a1: WindowPtr);
     pub fn mrt_DrawGrowIcon(a0: WindowPtr);
-    pub fn mrt_InitWindows();
-    pub fn mrt_GetWMgrPort(a0: *mut GrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitWindows();
+    #[cfg(not(macos_carbon))] pub fn mrt_GetWMgrPort(a0: *mut GrafPtr);
     pub fn mrt_NewWindow(a0: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: i32, a4: i32, a5: WindowPtr, a6: i32, a7: i32) -> i32;
     pub fn mrt_GetNewWindow(a0: i32, a1: *mut c_void, a2: WindowPtr) -> i32;
-    pub fn mrt_CloseWindow(a0: WindowPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseWindow(a0: WindowPtr);
     pub fn mrt_NewCWindow(a0: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: i32, a4: i32, a5: WindowPtr, a6: i32, a7: i32) -> i32;
     pub fn mrt_GetNewCWindow(a0: i32, a1: *mut c_void, a2: WindowPtr) -> i32;
     pub fn mrt_DisposeWindow(a0: WindowPtr);
@@ -8014,12 +8227,12 @@ mod mrt {
     pub fn mrt_DragGrayRgn(a0: RgnHandle, a1: *const Point, a2: *const Rect, a3: *const Rect, a4: i32, a5: ProcPtr) -> i32;
     pub fn mrt_ClipAbove(a0: WindowPeek);
     pub fn mrt_CheckUpdate(a0: *mut EventRecord) -> i32;
-    pub fn mrt_SaveOld(a0: WindowPeek);
+    #[cfg(not(macos_carbon))] pub fn mrt_SaveOld(a0: WindowPeek);
     pub fn mrt_PaintOne(a0: WindowPeek, a1: RgnHandle);
     pub fn mrt_PaintBehind(a0: WindowPeek, a1: RgnHandle);
     pub fn mrt_CalcVis(a0: WindowPeek);
     pub fn mrt_CalcVisBehind(a0: WindowPeek, a1: RgnHandle);
-    pub fn mrt_DrawNew(a0: WindowPeek, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_DrawNew(a0: WindowPeek, a1: i32);
     pub fn mrt_GetWVariant(a0: WindowPtr) -> i32;
     pub fn mrt_FindWindow(a0: *const Point, a1: *mut WindowPtr) -> i32;
     pub fn mrt_TrackBox(a0: WindowPtr, a1: *const Point, a2: i32) -> i32;
@@ -8029,19 +8242,25 @@ mod mrt {
     pub fn mrt_DragWindow(a0: WindowPtr, a1: *const Point, a2: *const Rect);
     pub fn mrt_GrowWindow(a0: WindowPtr, a1: *const Point, a2: *const Rect) -> i32;
     pub fn mrt_SizeWindow(a0: WindowPtr, a1: i32, a2: i32, a3: i32);
-    pub fn mrt_InvalRect(a0: *const Rect);
-    pub fn mrt_InvalRgn(a0: RgnHandle);
-    pub fn mrt_ValidRect(a0: *const Rect);
-    pub fn mrt_ValidRgn(a0: RgnHandle);
+    #[cfg(not(macos_carbon))] pub fn mrt_InvalRect(a0: *const Rect);
+    #[cfg(not(macos_carbon))] pub fn mrt_InvalRgn(a0: RgnHandle);
+    #[cfg(not(macos_carbon))] pub fn mrt_ValidRect(a0: *const Rect);
+    #[cfg(not(macos_carbon))] pub fn mrt_ValidRgn(a0: RgnHandle);
     pub fn mrt_BeginUpdate(a0: WindowPtr);
     pub fn mrt_EndUpdate(a0: WindowPtr);
-    pub fn mrt_SetWinColor(a0: WindowPtr, a1: CTabHandle);
-    pub fn mrt_SetDeskCPat(a0: PixPatHandle);
-    pub fn mrt_GetAuxWin(a0: WindowPtr, a1: *mut AuxWinHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetWinColor(a0: WindowPtr, a1: CTabHandle);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetDeskCPat(a0: PixPatHandle);
+    #[cfg(not(macos_carbon))] pub fn mrt_GetAuxWin(a0: WindowPtr, a1: *mut AuxWinHandle) -> i32;
+    pub fn mrt_GetWindowKind(a0: WindowRef) -> i32;
+    pub fn mrt_SetPortWindowPort(a0: WindowRef);
+    pub fn mrt_GetWindowPortBounds(a0: WindowRef, a1: *mut Rect);
+    #[cfg(macos_carbon)] pub fn mrt_GetWindowPort(a0: WindowRef) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_InvalWindowRect(a0: WindowRef, a1: *const Rect);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDeviceLoopDrawingUPP(a0: DeviceLoopDrawingUPP);
     pub fn mrt_SetStdCProcs(a0: *mut CQDProcs);
-    pub fn mrt_OpenCPort(a0: CGrafPtr);
-    pub fn mrt_InitCPort(a0: CGrafPtr);
-    pub fn mrt_CloseCPort(a0: CGrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenCPort(a0: CGrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitCPort(a0: CGrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseCPort(a0: CGrafPtr);
     pub fn mrt_RGBForeColor(a0: *mut RGBColor);
     pub fn mrt_RGBBackColor(a0: *mut RGBColor);
     pub fn mrt_GetForeColor(a0: *mut RGBColor);
@@ -8069,6 +8288,7 @@ mod mrt {
     pub fn mrt_GetNextDevice(a0: GDHandle) -> i32;
     pub fn mrt_DeviceLoop(a0: RgnHandle, a1: DeviceLoopDrawingUPP, a2: i32, a3: i32);
     pub fn mrt_TestDeviceAttribute(a0: GDHandle, a1: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_ScreenRes(a0: *mut INTEGER, a1: *mut INTEGER);
     pub fn mrt_HasDepth(a0: GDHandle, a1: i32, a2: i32, a3: i32) -> i32;
     pub fn mrt_SetDepth(a0: GDHandle, a1: i32, a2: i32, a3: i32) -> i32;
     pub fn mrt_MakeITable(a0: CTabHandle, a1: ITabHandle, a2: i32);
@@ -8111,6 +8331,7 @@ mod mrt {
     pub fn mrt_GetNewPalette(a0: i32) -> i32;
     pub fn mrt_DisposePalette(a0: PaletteHandle);
     pub fn mrt_ActivatePalette(a0: WindowPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_SetPalette(a0: WindowPtr, a1: PaletteHandle, a2: i32);
     pub fn mrt_NSetPalette(a0: WindowPtr, a1: PaletteHandle, a2: i32);
     pub fn mrt_GetPalette(a0: WindowPtr) -> i32;
     pub fn mrt_PmForeColor(a0: i32);
@@ -8137,7 +8358,7 @@ mod mrt {
     pub fn mrt_SetPaletteUpdates(a0: PaletteHandle, a1: i32);
     pub fn mrt_GetPaletteUpdates(a0: PaletteHandle) -> i32;
     pub fn mrt_CopyPalette(a0: PaletteHandle, a1: PaletteHandle, a2: i32, a3: i32, a4: i32);
-    pub fn mrt_GetCWMgrPort(a0: *mut CGrafPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_GetCWMgrPort(a0: *mut CGrafPtr);
     pub fn mrt_NewGWorld(a0: *mut GWorldPtr, a1: i32, a2: *const Rect, a3: CTabHandle, a4: GDHandle, a5: i32) -> i32;
     pub fn mrt_LockPixels(a0: PixMapHandle) -> i32;
     pub fn mrt_UnlockPixels(a0: PixMapHandle);
@@ -8181,6 +8402,13 @@ mod mrt {
     pub fn mrt_GetMemFragment(a0: *mut c_void, a1: i32, a2: ConstStr63Param, a3: i32, a4: *mut ConnectionID, a5: *mut Ptr, a6: *mut Byte) -> i32;
     pub fn mrt_CountSymbols(a0: ConnectionID, a1: *mut LONGINT) -> i32;
     pub fn mrt_GetIndSymbol(a0: ConnectionID, a1: i32, a2: *mut Byte, a3: *mut Ptr, a4: *mut SymClass) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CRMGetCRMVersion() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CRMGetHeader() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CRMInstall(a0: QElemPtr);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CRMRemove(a0: QElemPtr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CRMSearch(a0: QElemPtr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_InitCRM() -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeControlActionUPP(a0: ControlActionUPP);
     pub fn mrt_SetControlTitle(a0: ControlHandle, a1: ConstStringPtr);
     pub fn mrt_GetControlTitle(a0: ControlHandle, a1: StringPtr);
     pub fn mrt_HideControl(a0: ControlHandle);
@@ -8198,7 +8426,7 @@ mod mrt {
     pub fn mrt_SetControlAction(a0: ControlHandle, a1: ControlActionUPP);
     pub fn mrt_GetControlAction(a0: ControlHandle) -> i32;
     pub fn mrt_GetControlVariant(a0: ControlHandle) -> i32;
-    pub fn mrt_GetAuxiliaryControlRecord(a0: ControlHandle, a1: *mut AuxCtlHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetAuxiliaryControlRecord(a0: ControlHandle, a1: *mut AuxCtlHandle) -> i32;
     pub fn mrt_FindControl(a0: *const Point, a1: WindowPtr, a2: *mut ControlHandle) -> i32;
     pub fn mrt_TrackControl(a0: ControlHandle, a1: *const Point, a2: ControlActionUPP) -> i32;
     pub fn mrt_TestControl(a0: ControlHandle, a1: *const Point) -> i32;
@@ -8211,24 +8439,27 @@ mod mrt {
     pub fn mrt_MoveControl(a0: ControlHandle, a1: i32, a2: i32);
     pub fn mrt_DragControl(a0: ControlHandle, a1: *const Point, a2: *const Rect, a3: *const Rect, a4: i32);
     pub fn mrt_SizeControl(a0: ControlHandle, a1: i32, a2: i32);
-    pub fn mrt_SetControlColor(a0: ControlHandle, a1: CCTabHandle);
-    pub fn mrt_OpenDeskAcc(a0: ConstStringPtr) -> i32;
-    pub fn mrt_CloseDeskAcc(a0: i32);
-    pub fn mrt_SystemClick(a0: *mut EventRecord, a1: WindowPtr);
-    pub fn mrt_SystemEdit(a0: i32) -> i32;
-    pub fn mrt_SystemTask();
-    pub fn mrt_SystemEvent(a0: *mut EventRecord) -> i32;
-    pub fn mrt_SystemMenu(a0: i32);
-    pub fn mrt_PBControlSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBControlAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBStatusSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBStatusAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBKillIOSync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_PBKillIOAsync(a0: ParmBlkPtr) -> i32;
-    pub fn mrt_OpenDriver(a0: ConstStringPtr, a1: *mut INTEGER) -> i32;
-    pub fn mrt_CloseDriver(a0: i32) -> i32;
-    pub fn mrt_Control(a0: i32, a1: i32, a2: *const c_void) -> i32;
-    pub fn mrt_Status(a0: i32, a1: i32, a2: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetControlColor(a0: ControlHandle, a1: CCTabHandle);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeControlDefUPP(a0: ControlDefUPP);
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenDeskAcc(a0: ConstStringPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseDeskAcc(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SystemClick(a0: *mut EventRecord, a1: WindowPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_SystemEdit(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SystemTask();
+    #[cfg(not(macos_carbon))] pub fn mrt_SystemEvent(a0: *mut EventRecord) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SystemMenu(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_PBControlSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBControlAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBStatusSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBStatusAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBKillIOSync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PBKillIOAsync(a0: ParmBlkPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenDriver(a0: ConstStringPtr, a1: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseDriver(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Control(a0: i32, a1: i32, a2: *const c_void) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Status(a0: i32, a1: i32, a2: Ptr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_KillIO(a0: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetDCtlEntry(a0: i32) -> i32;
     pub fn mrt_TESetText(a0: Ptr, a1: i32, a2: TEHandle);
     pub fn mrt_TEGetText(a0: TEHandle) -> i32;
     pub fn mrt_TESetAlignment(a0: i32, a1: TEHandle);
@@ -8260,7 +8491,7 @@ mod mrt {
     pub fn mrt_TEUseStyleScrap(a0: i32, a1: i32, a2: StScrpHandle, a3: i32, a4: TEHandle);
     pub fn mrt_TECustomHook(a0: i32, a1: *mut ProcPtr, a2: TEHandle);
     pub fn mrt_TENumStyles(a0: i32, a1: i32, a2: TEHandle) -> i32;
-    pub fn mrt_TEInit();
+    #[cfg(not(macos_carbon))] pub fn mrt_TEInit();
     pub fn mrt_TENew(a0: *const Rect, a1: *const Rect) -> i32;
     pub fn mrt_TEDispose(a0: TEHandle);
     pub fn mrt_TEIdle(a0: TEHandle);
@@ -8268,19 +8499,29 @@ mod mrt {
     pub fn mrt_TESetSelect(a0: i32, a1: i32, a2: TEHandle);
     pub fn mrt_TEActivate(a0: TEHandle);
     pub fn mrt_TEDeactivate(a0: TEHandle);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_TESetWordBreak(a0: ProcPtr, a1: TEHandle);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TESetClickLoop(a0: ProcPtr, a1: TEHandle);
     pub fn mrt_TECalText(a0: TEHandle);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TEFromScrap() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TEToScrap() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TEScrapHandle() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TEGetScrapLength() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TESetScrapLength(a0: i32);
     pub fn mrt_TEFeatureFlag(a0: i32, a1: i32, a2: TEHandle) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeModalFilterUPP(a0: ModalFilterUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeModalFilterYDUPP(a0: ModalFilterYDUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeUserItemUPP(a0: UserItemUPP);
     pub fn mrt_Alert(a0: i32, a1: ModalFilterUPP) -> i32;
     pub fn mrt_StopAlert(a0: i32, a1: ModalFilterUPP) -> i32;
     pub fn mrt_NoteAlert(a0: i32, a1: ModalFilterUPP) -> i32;
     pub fn mrt_CautionAlert(a0: i32, a1: ModalFilterUPP) -> i32;
-    pub fn mrt_CouldAlert(a0: i32);
-    pub fn mrt_FreeAlert(a0: i32);
-    pub fn mrt_CouldDialog(a0: i32);
-    pub fn mrt_FreeDialog(a0: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_CouldAlert(a0: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_FreeAlert(a0: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_CouldDialog(a0: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_FreeDialog(a0: i32);
     pub fn mrt_NewDialog(a0: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: i32, a4: i32, a5: WindowPtr, a6: i32, a7: i32, a8: Handle) -> i32;
     pub fn mrt_GetNewDialog(a0: i32, a1: *mut c_void, a2: WindowPtr) -> i32;
-    pub fn mrt_CloseDialog(a0: DialogPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseDialog(a0: DialogPtr);
     pub fn mrt_DisposeDialog(a0: DialogPtr);
     pub fn mrt_ModalDialog(a0: ModalFilterUPP, a1: *mut INTEGER);
     pub fn mrt_IsDialogEvent(a0: *mut EventRecord) -> i32;
@@ -8288,14 +8529,21 @@ mod mrt {
     pub fn mrt_FindDialogItem(a0: DialogPtr, a1: *const Point) -> i32;
     pub fn mrt_UpdateDialog(a0: DialogPtr, a1: RgnHandle);
     pub fn mrt_DialogSelect(a0: *mut EventRecord, a1: *mut DialogPtr, a2: *mut INTEGER) -> i32;
-    pub fn mrt_ErrorSound(a0: SoundUPP);
-    pub fn mrt_InitDialogs(a0: ProcPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_DialogCut(a0: DialogPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_DialogCopy(a0: DialogPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_DialogPaste(a0: DialogPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_DialogDelete(a0: DialogPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_ErrorSound(a0: SoundUPP);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitDialogs(a0: ProcPtr);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_SetDialogFont(a0: i32);
     pub fn mrt_ParamText(a0: ConstStringPtr, a1: ConstStringPtr, a2: ConstStringPtr, a3: ConstStringPtr);
     pub fn mrt_GetDialogItem(a0: DialogPtr, a1: i32, a2: *mut INTEGER, a3: *mut Handle, a4: *mut Rect);
     pub fn mrt_SetDialogItem(a0: DialogPtr, a1: i32, a2: i32, a3: Handle, a4: *const Rect);
     pub fn mrt_GetDialogItemText(a0: Handle, a1: StringPtr);
     pub fn mrt_SetDialogItemText(a0: Handle, a1: ConstStringPtr);
     pub fn mrt_SelectDialogItemText(a0: DialogPtr, a1: i32, a2: i32, a3: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetAlertStage() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_ResetAlertStage();
     pub fn mrt_HideDialogItem(a0: DialogPtr, a1: i32);
     pub fn mrt_ShowDialogItem(a0: DialogPtr, a1: i32);
     pub fn mrt_NewColorDialog(a0: *mut c_void, a1: *const Rect, a2: ConstStringPtr, a3: i32, a4: i32, a5: WindowPtr, a6: i32, a7: i32, a8: Handle) -> i32;
@@ -8303,22 +8551,34 @@ mod mrt {
     pub fn mrt_SetDialogDefaultItem(a0: DialogPtr, a1: i32) -> i32;
     pub fn mrt_SetDialogCancelItem(a0: DialogPtr, a1: i32) -> i32;
     pub fn mrt_SetDialogTracksCursor(a0: DialogPtr, a1: i32) -> i32;
-    pub fn mrt_DILoad();
-    pub fn mrt_DIUnload();
-    pub fn mrt_DIBadMount(a0: *const Point, a1: i32) -> i32;
-    pub fn mrt_DIFormat(a0: i32) -> i32;
-    pub fn mrt_DIVerify(a0: i32) -> i32;
-    pub fn mrt_DIZero(a0: i32, a1: StringPtr) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_AppendDITL(a0: DialogPtr, a1: Handle, a2: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_ShortenDITL(a0: DialogPtr, a1: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_CountDITL(a0: DialogPtr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_DiskEject(a0: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_SetTagBuffer(a0: Ptr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_DriveStatus(a0: i32, a1: *mut DrvSts) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DILoad();
+    #[cfg(not(macos_carbon))] pub fn mrt_DIUnload();
+    #[cfg(not(macos_carbon))] pub fn mrt_DIBadMount(a0: *const Point, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DIFormat(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DIVerify(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DIZero(a0: i32, a1: StringPtr) -> i32;
     pub fn mrt_GetCurrentProcess(a0: *mut ProcessSerialNumber) -> i32;
     pub fn mrt_GetNextProcess(a0: *mut ProcessSerialNumber) -> i32;
     pub fn mrt_GetProcessInformation(a0: *mut ProcessSerialNumber, a1: ProcessInfoPtr) -> i32;
     pub fn mrt_SameProcess(a0: *mut ProcessSerialNumber, a1: *mut ProcessSerialNumber, a2: *mut Boolean) -> i32;
     pub fn mrt_SetFrontProcess(a0: *mut ProcessSerialNumber) -> i32;
     pub fn mrt_WakeUpProcess(a0: *mut ProcessSerialNumber) -> i32;
-    pub fn mrt_GetProcessSerialNumberFromPortName(a0: PPCPortPtr, a1: *mut ProcessSerialNumber) -> i32;
-    pub fn mrt_GetPortNameFromProcessSerialNumber(a0: PPCPortPtr, a1: *mut ProcessSerialNumber) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetProcessSerialNumberFromPortName(a0: PPCPortPtr, a1: *mut ProcessSerialNumber) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetPortNameFromProcessSerialNumber(a0: PPCPortPtr, a1: *mut ProcessSerialNumber) -> i32;
     pub fn mrt_LaunchApplication(a0: *mut LaunchParamBlockRec) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDMNotificationUPP(a0: DMNotificationUPP);
     pub fn mrt_DMRegisterNotifyProc(a0: DMNotificationUPP, a1: *mut ProcessSerialNumber) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDragTrackingHandlerUPP(a0: DragTrackingHandlerUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDragReceiveHandlerUPP(a0: DragReceiveHandlerUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDragSendDataUPP(a0: DragSendDataUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDragInputUPP(a0: DragInputUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeDragDrawingUPP(a0: DragDrawingUPP);
     pub fn mrt_InstallTrackingHandler(a0: DragTrackingHandlerUPP, a1: WindowRef, a2: *mut c_void) -> i32;
     pub fn mrt_InstallReceiveHandler(a0: DragReceiveHandlerUPP, a1: WindowRef, a2: *mut c_void) -> i32;
     pub fn mrt_RemoveTrackingHandler(a0: DragTrackingHandlerUPP, a1: WindowRef) -> i32;
@@ -8363,22 +8623,22 @@ mod mrt {
     pub fn mrt_SndChannelStatus(a0: SndChannelPtr, a1: i32, a2: SCStatusPtr) -> i32;
     pub fn mrt_SndManagerStatus(a0: i32, a1: SMStatusPtr) -> i32;
     pub fn mrt_SndSoundManagerVersion() -> i32;
-    pub fn mrt_MACEVersion() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_MACEVersion() -> i32;
     pub fn mrt_SPBVersion() -> i32;
-    pub fn mrt_SndStartFilePlay(a0: SndChannelPtr, a1: i32, a2: i32, a3: i32, a4: Ptr, a5: AudioSelectionPtr, a6: ProcPtr, a7: i32) -> i32;
-    pub fn mrt_SndPauseFilePlay(a0: SndChannelPtr) -> i32;
-    pub fn mrt_SndStopFilePlay(a0: SndChannelPtr, a1: i32) -> i32;
-    pub fn mrt_SndPlayDoubleBuffer(a0: SndChannelPtr, a1: SndDoubleBufferHeaderPtr) -> i32;
-    pub fn mrt_Comp3to1(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
-    pub fn mrt_Comp6to1(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
-    pub fn mrt_Exp1to3(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
-    pub fn mrt_Exp1to6(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SndStartFilePlay(a0: SndChannelPtr, a1: i32, a2: i32, a3: i32, a4: Ptr, a5: AudioSelectionPtr, a6: ProcPtr, a7: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndPauseFilePlay(a0: SndChannelPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndStopFilePlay(a0: SndChannelPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndPlayDoubleBuffer(a0: SndChannelPtr, a1: SndDoubleBufferHeaderPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Comp3to1(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_Comp6to1(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_Exp1to3(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_Exp1to6(a0: Ptr, a1: Ptr, a2: i32, a3: Ptr, a4: Ptr, a5: i32, a6: i32);
     pub fn mrt_SndRecord(a0: ProcPtr, a1: *const Point, a2: i32, a3: *mut Handle) -> i32;
-    pub fn mrt_SndRecordToFile(a0: ProcPtr, a1: *const Point, a2: i32, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndRecordToFile(a0: ProcPtr, a1: *const Point, a2: i32, a3: i32) -> i32;
     pub fn mrt_SPBOpenDevice(a0: ConstStringPtr, a1: i32, a2: *mut LONGINT) -> i32;
     pub fn mrt_SPBCloseDevice(a0: i32) -> i32;
     pub fn mrt_SPBRecord(a0: SPBPtr, a1: i32) -> i32;
-    pub fn mrt_SPBRecordToFile(a0: i32, a1: SPBPtr, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SPBRecordToFile(a0: i32, a1: SPBPtr, a2: i32) -> i32;
     pub fn mrt_SPBPauseRecording(a0: i32) -> i32;
     pub fn mrt_SPBResumeRecording(a0: i32) -> i32;
     pub fn mrt_SPBStopRecording(a0: i32) -> i32;
@@ -8405,46 +8665,65 @@ mod mrt {
     pub fn mrt_SndSetInfo(a0: SndChannelPtr, a1: i32, a2: *mut c_void) -> i32;
     pub fn mrt_SndPlay(a0: SndChannelPtr, a1: Handle, a2: i32) -> i32;
     pub fn mrt_SndNewChannel(a0: *mut SndChannelPtr, a1: i32, a2: i32, a3: SndCallbackUPP) -> i32;
-    pub fn mrt_SndAddModifier(a0: SndChannelPtr, a1: ProcPtr, a2: i32, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndAddModifier(a0: SndChannelPtr, a1: ProcPtr, a2: i32, a3: i32) -> i32;
     pub fn mrt_SndDoCommand(a0: SndChannelPtr, a1: *mut SndCommand, a2: i32) -> i32;
     pub fn mrt_SndDoImmediate(a0: SndChannelPtr, a1: *mut SndCommand) -> i32;
-    pub fn mrt_SndControl(a0: i32, a1: *mut SndCommand) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SndControl(a0: i32, a1: *mut SndCommand) -> i32;
     pub fn mrt_SndDisposeChannel(a0: SndChannelPtr, a1: i32) -> i32;
-    pub fn mrt_FinaleUnknown1();
-    pub fn mrt_FinaleUnknown2(a0: i32, a1: i32, a2: Ptr, a3: Ptr) -> i32;
-    pub fn mrt_DirectorUnknown3() -> i32;
-    pub fn mrt_DirectorUnknown4(a0: i32, a1: i32, a2: Ptr, a3: Ptr) -> i32;
-    pub fn mrt_InitEditionPackVersion(a0: i32) -> i32;
-    pub fn mrt_NewSection(a0: EditionContainerSpecPtr, a1: FSSpecPtr, a2: i32, a3: i32, a4: i32, a5: *mut SectionHandle) -> i32;
-    pub fn mrt_RegisterSection(a0: FSSpecPtr, a1: SectionHandle, a2: *mut Boolean) -> i32;
-    pub fn mrt_UnRegisterSection(a0: SectionHandle) -> i32;
-    pub fn mrt_IsRegisteredSection(a0: SectionHandle) -> i32;
-    pub fn mrt_AssociateSection(a0: SectionHandle, a1: FSSpecPtr) -> i32;
-    pub fn mrt_CreateEditionContainerFile(a0: FSSpecPtr, a1: i32, a2: i32) -> i32;
-    pub fn mrt_DeleteEditionContainerFile(a0: FSSpecPtr) -> i32;
-    pub fn mrt_SetEditionFormatMark(a0: EditionRefNum, a1: *mut i8, a2: i32) -> i32;
-    pub fn mrt_GetEditionFormatMark(a0: EditionRefNum, a1: *mut i8, a2: *mut i32) -> i32;
-    pub fn mrt_OpenEdition(a0: SectionHandle, a1: *mut EditionRefNum) -> i32;
-    pub fn mrt_EditionHasFormat(a0: EditionRefNum, a1: *mut i8, a2: *mut Size) -> i32;
-    pub fn mrt_ReadEdition(a0: EditionRefNum, a1: *mut i8, a2: Ptr, a3: i32) -> i32;
-    pub fn mrt_OpenNewEdition(a0: SectionHandle, a1: i32, a2: FSSpecPtr, a3: *mut EditionRefNum) -> i32;
-    pub fn mrt_WriteEdition(a0: EditionRefNum, a1: *mut i8, a2: Ptr, a3: i32) -> i32;
-    pub fn mrt_CloseEdition(a0: EditionRefNum, a1: i32) -> i32;
-    pub fn mrt_GetLastEditionContainerUsed(a0: EditionContainerSpecPtr) -> i32;
-    pub fn mrt_NewSubscriberDialog(a0: NewSubscriberReplyPtr) -> i32;
-    pub fn mrt_NewPublisherDialog(a0: NewSubscriberReplyPtr) -> i32;
-    pub fn mrt_SectionOptionsDialog(a0: *mut SectionOptionsReply) -> i32;
-    pub fn mrt_NewSubscriberExpDialog(a0: NewSubscriberReplyPtr, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
-    pub fn mrt_NewPublisherExpDialog(a0: NewPublisherReplyPtr, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
-    pub fn mrt_SectionOptionsExpDialog(a0: *mut SectionOptionsReply, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
-    pub fn mrt_GetEditionInfo(a0: SectionHandle, a1: EditionInfoPtr) -> i32;
-    pub fn mrt_GoToPublisherSection(a0: EditionContainerSpecPtr) -> i32;
-    pub fn mrt_GetStandardFormats(a0: EditionContainerSpecPtr, a1: *mut FormatType, a2: Handle, a3: Handle, a4: Handle) -> i32;
-    pub fn mrt_GetEditionOpenerProc(a0: *mut EditionOpenerUPP) -> i32;
-    pub fn mrt_SetEditionOpenerProc(a0: EditionOpenerUPP) -> i32;
-    pub fn mrt_CallEditionOpenerProc(a0: i32, a1: *mut EditionOpenerParamBlock, a2: EditionOpenerUPP) -> i32;
-    pub fn mrt_CallFormatIOProc(a0: i32, a1: *mut FormatIOParamBlock, a2: FormatIOUPP) -> i32;
-    pub fn mrt_ExecutorUnixMount(a0: *mut CInfoPBRec) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_FinaleUnknown1();
+    #[cfg(target_arch = "m68k")] pub fn mrt_FinaleUnknown2(a0: i32, a1: i32, a2: Ptr, a3: Ptr) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_DirectorUnknown3() -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_DirectorUnknown4(a0: i32, a1: i32, a2: Ptr, a3: Ptr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CurrentExecutionLevel() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_UpTime(out: *mut AbsoluteTime);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_AbsoluteDeltaToDuration(a0: *const AbsoluteTime, a1: *const AbsoluteTime) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_DurationToAbsolute(a0: i32, out: *mut AbsoluteTime);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_AddDurationToAbsolute(a0: i32, a1: *const AbsoluteTime, out: *mut AbsoluteTime);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_DelayFor(a0: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_DelayForHardware(a0: *const AbsoluteTime) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_SetInterruptTimer(a0: *const AbsoluteTime, a1: SecondaryInterruptHandler2, a2: *mut c_void, a3: *mut TimerID) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CancelTimer(a0: TimerID, a1: *mut AbsoluteTime) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_SynchronizeIO();
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_InstallInterruptFunctions(a0: InterruptSetID, a1: i32, a2: *mut c_void, a3: InterruptHandler, a4: InterruptEnabler, a5: InterruptDisabler) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetInterruptFunctions(a0: InterruptSetID, a1: i32, a2: *mut *mut c_void, a3: *mut InterruptHandler, a4: *mut InterruptEnabler, a5: *mut InterruptDisabler) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_PoolAllocateResident(a0: i32, a1: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_PoolDeallocate(a0: LogicalAddress) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_MemAllocatePhysicallyContiguous(a0: i32, a1: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_MemDeallocatePhysicallyContiguous(a0: LogicalAddress) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetLogicalPageSize() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_PrepareMemoryForIO(a0: *mut IOPreparationTable) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_CheckpointIO(a0: IOPreparationID, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_InitEditionPackVersion(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewSection(a0: EditionContainerSpecPtr, a1: FSSpecPtr, a2: i32, a3: i32, a4: i32, a5: *mut SectionHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_RegisterSection(a0: FSSpecPtr, a1: SectionHandle, a2: *mut Boolean) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_UnRegisterSection(a0: SectionHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IsRegisteredSection(a0: SectionHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_AssociateSection(a0: SectionHandle, a1: FSSpecPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CreateEditionContainerFile(a0: FSSpecPtr, a1: i32, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DeleteEditionContainerFile(a0: FSSpecPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetEditionFormatMark(a0: EditionRefNum, a1: *mut i8, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetEditionFormatMark(a0: EditionRefNum, a1: *mut i8, a2: *mut i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenEdition(a0: SectionHandle, a1: *mut EditionRefNum) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_EditionHasFormat(a0: EditionRefNum, a1: *mut i8, a2: *mut Size) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ReadEdition(a0: EditionRefNum, a1: *mut i8, a2: Ptr, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenNewEdition(a0: SectionHandle, a1: i32, a2: FSSpecPtr, a3: *mut EditionRefNum) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_WriteEdition(a0: EditionRefNum, a1: *mut i8, a2: Ptr, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CloseEdition(a0: EditionRefNum, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetLastEditionContainerUsed(a0: EditionContainerSpecPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewSubscriberDialog(a0: NewSubscriberReplyPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewPublisherDialog(a0: NewSubscriberReplyPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SectionOptionsDialog(a0: *mut SectionOptionsReply) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewSubscriberExpDialog(a0: NewSubscriberReplyPtr, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewPublisherExpDialog(a0: NewPublisherReplyPtr, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SectionOptionsExpDialog(a0: *mut SectionOptionsReply, a1: *const Point, a2: i32, a3: ExpDialogHookUPP, a4: ExpModalFilterUPP, a5: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetEditionInfo(a0: SectionHandle, a1: EditionInfoPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GoToPublisherSection(a0: EditionContainerSpecPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetStandardFormats(a0: EditionContainerSpecPtr, a1: *mut FormatType, a2: Handle, a3: Handle, a4: Handle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetEditionOpenerProc(a0: *mut EditionOpenerUPP) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetEditionOpenerProc(a0: EditionOpenerUPP) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CallEditionOpenerProc(a0: i32, a1: *mut EditionOpenerParamBlock, a2: EditionOpenerUPP) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CallFormatIOProc(a0: i32, a1: *mut FormatIOParamBlock, a2: FormatIOUPP) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_ExecutorUnixMount(a0: *mut CInfoPBRec) -> i32;
     pub fn mrt_PBDTGetPath(a0: DTPBPtr) -> i32;
     pub fn mrt_PBDTCloseDown(a0: DTPBPtr) -> i32;
     pub fn mrt_PBDTAddIconSync(a0: DTPBPtr) -> i32;
@@ -8474,11 +8753,11 @@ mod mrt {
     pub fn mrt_PBDTOpenInform(a0: DTPBPtr) -> i32;
     pub fn mrt_PBDTDeleteSync(a0: DTPBPtr) -> i32;
     pub fn mrt_PBDTDeleteAsync(a0: DTPBPtr) -> i32;
-    pub fn mrt_InitFonts();
+    #[cfg(not(macos_carbon))] pub fn mrt_InitFonts();
     pub fn mrt_GetFontName(a0: i32, a1: StringPtr);
     pub fn mrt_GetFNum(a0: ConstStringPtr, a1: *mut INTEGER);
     pub fn mrt_RealFont(a0: i32, a1: i32) -> i32;
-    pub fn mrt_SetFontLock(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetFontLock(a0: i32);
     pub fn mrt_FMSwapFont(a0: *mut FMInput) -> i32;
     pub fn mrt_FontMetrics(a0: *mut FMetricRec);
     pub fn mrt_SetFScaleDisable(a0: i32);
@@ -8489,13 +8768,14 @@ mod mrt {
     pub fn mrt_OutlineMetrics(a0: i32, a1: Ptr, a2: *const Point, a3: *const Point, a4: *mut i16, a5: *mut i16, a6: *mut Fixed, a7: *mut Fixed, a8: *mut Rect) -> i32;
     pub fn mrt_SetPreserveGlyph(a0: i32);
     pub fn mrt_GetPreserveGlyph() -> i32;
-    pub fn mrt_FlushFonts() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FlushFonts() -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeSelectorFunctionUPP(a0: SelectorFunctionUPP);
     pub fn mrt_Gestalt(a0: i32, a1: *mut LONGINT) -> i32;
     pub fn mrt_NewGestalt(a0: i32, a1: SelectorFunctionUPP) -> i32;
     pub fn mrt_ReplaceGestalt(a0: i32, a1: SelectorFunctionUPP, a2: *mut SelectorFunctionUPP) -> i32;
     pub fn mrt_DrawMenuBar();
     pub fn mrt_ClearMenuBar();
-    pub fn mrt_InitMenus();
+    #[cfg(not(macos_carbon))] pub fn mrt_InitMenus();
     pub fn mrt_NewMenu(a0: i32, a1: ConstStringPtr) -> i32;
     pub fn mrt_CalcMenuSize(a0: MenuHandle);
     pub fn mrt_GetMenu(a0: i32) -> i32;
@@ -8516,19 +8796,19 @@ mod mrt {
     pub fn mrt_MenuKey(a0: i32) -> i32;
     pub fn mrt_SetMenuItemText(a0: MenuHandle, a1: i32, a2: ConstStringPtr);
     pub fn mrt_GetMenuItemText(a0: MenuHandle, a1: i32, a2: StringPtr);
-    pub fn mrt_DisableItem(a0: MenuHandle, a1: i32);
-    pub fn mrt_EnableItem(a0: MenuHandle, a1: i32);
-    pub fn mrt_CheckItem(a0: MenuHandle, a1: i32, a2: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_DisableItem(a0: MenuHandle, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_EnableItem(a0: MenuHandle, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_CheckItem(a0: MenuHandle, a1: i32, a2: i32);
     pub fn mrt_SetItemMark(a0: MenuHandle, a1: i32, a2: i32);
     pub fn mrt_GetItemMark(a0: MenuHandle, a1: i32, a2: *mut INTEGER);
     pub fn mrt_SetItemIcon(a0: MenuHandle, a1: i32, a2: i32);
     pub fn mrt_GetItemIcon(a0: MenuHandle, a1: i32, a2: *mut INTEGER);
     pub fn mrt_SetItemStyle(a0: MenuHandle, a1: i32, a2: i32);
     pub fn mrt_GetItemStyle(a0: MenuHandle, a1: i32, a2: *mut INTEGER);
-    pub fn mrt_CountMItems(a0: MenuHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CountMItems(a0: MenuHandle) -> i32;
     pub fn mrt_GetMenuHandle(a0: i32) -> i32;
-    pub fn mrt_SetMenuFlash(a0: i32);
-    pub fn mrt_InitProcMenu(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetMenuFlash(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitProcMenu(a0: i32);
     pub fn mrt_MenuChoice() -> i32;
     pub fn mrt_GetItemCmd(a0: MenuHandle, a1: i32, a2: *mut CharParameter);
     pub fn mrt_SetItemCmd(a0: MenuHandle, a1: i32, a2: i32);
@@ -8540,27 +8820,31 @@ mod mrt {
     pub fn mrt_GetMCEntry(a0: i32, a1: i32) -> i32;
     pub fn mrt_SetMCEntries(a0: i32, a1: MCTablePtr);
     pub fn mrt_InvalMenuBar();
-    pub fn mrt_HMGetBalloons() -> i32;
-    pub fn mrt_HMSetBalloons(a0: i32) -> i32;
-    pub fn mrt_HMIsBalloon() -> i32;
-    pub fn mrt_HMShowBalloon(a0: *mut HMMessageRecord, a1: *const Point, a2: RectPtr, a3: Ptr, a4: i32, a5: i32, a6: i32) -> i32;
-    pub fn mrt_HMShowMenuBalloon(a0: i32, a1: i32, a2: i32, a3: i32, a4: *const Point, a5: RectPtr, a6: Ptr, a7: i32, a8: i32) -> i32;
-    pub fn mrt_HMRemoveBalloon() -> i32;
-    pub fn mrt_HMGetHelpMenuHandle(a0: *mut MenuHandle) -> i32;
-    pub fn mrt_HMGetFont(a0: *mut INTEGER) -> i32;
-    pub fn mrt_HMGetFontSize(a0: *mut INTEGER) -> i32;
-    pub fn mrt_HMSetFont(a0: i32) -> i32;
-    pub fn mrt_HMSetFontSize(a0: i32) -> i32;
-    pub fn mrt_HMSetDialogResID(a0: i32) -> i32;
-    pub fn mrt_HMGetDialogResID(a0: *mut INTEGER) -> i32;
-    pub fn mrt_HMSetMenuResID(a0: i32, a1: i32) -> i32;
-    pub fn mrt_HMGetMenuResID(a0: *mut INTEGER, a1: *mut INTEGER) -> i32;
-    pub fn mrt_HMScanTemplateItems(a0: i32, a1: i32, a2: i32) -> i32;
-    pub fn mrt_HMBalloonRect(a0: *mut HMMessageRecord, a1: *mut Rect) -> i32;
-    pub fn mrt_HMBalloonPict(a0: *mut HMMessageRecord, a1: *mut PicHandle) -> i32;
-    pub fn mrt_HMGetBalloonWindow(a0: *mut WindowPtr) -> i32;
-    pub fn mrt_HMExtractHelpMsg(a0: i32, a1: i32, a2: i32, a3: i32, a4: *mut HMMessageRecord) -> i32;
-    pub fn mrt_HMGetIndHelpMsg(a0: i32, a1: i32, a2: i32, a3: i32, a4: *mut LONGINT, a5: *const Point, a6: *mut Rect, a7: *mut INTEGER, a8: *mut INTEGER, a9: *mut HMMessageRecord, a10: *mut INTEGER) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeMenuDefUPP(a0: MenuDefUPP);
+    pub fn mrt_CheckMenuItem(a0: MenuHandle, a1: i32, a2: i32);
+    #[cfg(macos_carbon)] pub fn mrt_EnableMenuItem(a0: MenuHandle, a1: i32);
+    #[cfg(macos_carbon)] pub fn mrt_DisableMenuItem(a0: MenuHandle, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetBalloons() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMSetBalloons(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMIsBalloon() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMShowBalloon(a0: *mut HMMessageRecord, a1: *const Point, a2: RectPtr, a3: Ptr, a4: i32, a5: i32, a6: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMShowMenuBalloon(a0: i32, a1: i32, a2: i32, a3: i32, a4: *const Point, a5: RectPtr, a6: Ptr, a7: i32, a8: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMRemoveBalloon() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetHelpMenuHandle(a0: *mut MenuHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetFont(a0: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetFontSize(a0: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMSetFont(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMSetFontSize(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMSetDialogResID(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetDialogResID(a0: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMSetMenuResID(a0: i32, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetMenuResID(a0: *mut INTEGER, a1: *mut INTEGER) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMScanTemplateItems(a0: i32, a1: i32, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMBalloonRect(a0: *mut HMMessageRecord, a1: *mut Rect) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMBalloonPict(a0: *mut HMMessageRecord, a1: *mut PicHandle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetBalloonWindow(a0: *mut WindowPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMExtractHelpMsg(a0: i32, a1: i32, a2: i32, a3: i32, a4: *mut HMMessageRecord) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HMGetIndHelpMsg(a0: i32, a1: i32, a2: i32, a3: i32, a4: *mut LONGINT, a5: *const Point, a6: *mut Rect, a7: *mut INTEGER, a8: *mut INTEGER, a9: *mut HMMessageRecord, a10: *mut INTEGER) -> i32;
     pub fn mrt_PlotIconID(a0: *const Rect, a1: i32, a2: i32, a3: i32) -> i32;
     pub fn mrt_PlotIconMethod(a0: *const Rect, a1: i32, a2: i32, a3: IconGetterUPP, a4: *mut c_void) -> i32;
     pub fn mrt_PlotCIcon(a0: *const Rect, a1: CIconHandle);
@@ -8596,25 +8880,29 @@ mod mrt {
     pub fn mrt_SetIconCacheData(a0: Handle, a1: *mut c_void) -> i32;
     pub fn mrt_GetIconCacheProc(a0: Handle, a1: *mut IconGetterUPP) -> i32;
     pub fn mrt_SetIconCacheProc(a0: Handle, a1: IconGetterUPP) -> i32;
-    pub fn mrt_IUDatePString(a0: i32, a1: i32, a2: StringPtr, a3: Handle);
+    #[cfg(not(macos_carbon))] pub fn mrt_IUDatePString(a0: i32, a1: i32, a2: StringPtr, a3: Handle);
     pub fn mrt_GetIntlResource(a0: i32) -> i32;
-    pub fn mrt_IUDateString(a0: i32, a1: i32, a2: StringPtr);
-    pub fn mrt_IUTimePString(a0: i32, a1: i32, a2: StringPtr, a3: Handle);
-    pub fn mrt_IUTimeString(a0: i32, a1: i32, a2: StringPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_IUDateString(a0: i32, a1: i32, a2: StringPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_IUTimePString(a0: i32, a1: i32, a2: StringPtr, a3: Handle);
+    #[cfg(not(macos_carbon))] pub fn mrt_IUTimeString(a0: i32, a1: i32, a2: StringPtr);
     pub fn mrt_IsMetric() -> i32;
-    pub fn mrt_SetIntlResource(a0: i32, a1: i32, a2: Handle);
-    pub fn mrt_IUMagString(a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32;
-    pub fn mrt_IUMagIDString(a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32;
-    pub fn mrt_IUMystery(a0: Ptr, a1: Ptr, a2: i32, a3: i32);
-    pub fn mrt_IULDateString(a0: *mut LongDateTime, a1: i32, a2: *mut Byte, a3: Handle);
-    pub fn mrt_IULTimeString(a0: *mut LongDateTime, a1: i32, a2: *mut Byte, a3: Handle);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetIntlResource(a0: i32, a1: i32, a2: Handle);
+    #[cfg(not(macos_carbon))] pub fn mrt_IUMagString(a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_IUCompString(a0: ConstStringPtr, a1: ConstStringPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IUMagIDString(a0: Ptr, a1: Ptr, a2: i32, a3: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_IUEqualString(a0: ConstStringPtr, a1: ConstStringPtr) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_IUMystery(a0: Ptr, a1: Ptr, a2: i32, a3: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_IULDateString(a0: *mut LongDateTime, a1: i32, a2: *mut Byte, a3: Handle);
+    #[cfg(not(macos_carbon))] pub fn mrt_IULTimeString(a0: *mut LongDateTime, a1: i32, a2: *mut Byte, a3: Handle);
     pub fn mrt_ClearIntlResourceCache();
-    pub fn mrt_IUMagPString(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Handle) -> i32;
-    pub fn mrt_IUMagIDPString(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Handle) -> i32;
-    pub fn mrt_IUScriptOrder(a0: i32, a1: i32) -> i32;
-    pub fn mrt_IULangOrder(a0: i32, a1: i32) -> i32;
-    pub fn mrt_IUTextOrder(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: i32, a5: i32, a6: i32, a7: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IUMagPString(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Handle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IUMagIDPString(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: Handle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IUScriptOrder(a0: i32, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IULangOrder(a0: i32, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_IUTextOrder(a0: Ptr, a1: Ptr, a2: i32, a3: i32, a4: i32, a5: i32, a6: i32, a7: i32) -> i32;
     pub fn mrt_GetIntlResourceTable(a0: i32, a1: i32, a2: *mut Handle, a3: *mut LONGINT, a4: *mut LONGINT);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeListClickLoopUPP(a0: ListClickLoopUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeListDefUPP(a0: ListDefUPP);
     pub fn mrt_LGetCellDataLocation(a0: *mut INTEGER, a1: *mut INTEGER, a2: *const Cell, a3: ListHandle);
     pub fn mrt_LNextCell(a0: i32, a1: i32, a2: *mut Cell, a3: ListHandle) -> i32;
     pub fn mrt_LRect(a0: *mut Rect, a1: *const Cell, a2: ListHandle);
@@ -8641,30 +8929,31 @@ mod mrt {
     pub fn mrt_LSetCell(a0: Ptr, a1: i32, a2: *const Cell, a3: ListHandle);
     pub fn mrt_LCellSize(a0: *const Point, a1: ListHandle);
     pub fn mrt_LGetSelect(a0: i32, a1: *mut Cell, a2: ListHandle) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeGrowZoneUPP(a0: GrowZoneUPP);
     pub fn mrt_NewEmptyHandle() -> i32;
-    pub fn mrt_NewEmptyHandleSys() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewEmptyHandleSys() -> i32;
     pub fn mrt_NewHandle(a0: i32) -> i32;
     pub fn mrt_NewHandleClear(a0: i32) -> i32;
-    pub fn mrt_NewHandleSys(a0: i32) -> i32;
-    pub fn mrt_NewHandleSysClear(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewHandleSys(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewHandleSysClear(a0: i32) -> i32;
     pub fn mrt_RecoverHandle(a0: Ptr) -> i32;
-    pub fn mrt_RecoverHandleSys(a0: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_RecoverHandleSys(a0: Ptr) -> i32;
     pub fn mrt_NewPtr(a0: i32) -> i32;
     pub fn mrt_NewPtrClear(a0: i32) -> i32;
-    pub fn mrt_NewPtrSys(a0: i32) -> i32;
-    pub fn mrt_NewPtrSysClear(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewPtrSys(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewPtrSysClear(a0: i32) -> i32;
     pub fn mrt_FreeMem() -> i32;
-    pub fn mrt_FreeMemSys() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FreeMemSys() -> i32;
     pub fn mrt_MaxMem(a0: *mut Size) -> i32;
-    pub fn mrt_MaxMemSys(a0: *mut Size) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_MaxMemSys(a0: *mut Size) -> i32;
     pub fn mrt_CompactMem(a0: i32) -> i32;
-    pub fn mrt_CompactMemSys(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CompactMemSys(a0: i32) -> i32;
     pub fn mrt_ReserveMem(a0: i32);
-    pub fn mrt_ReserveMemSys(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_ReserveMemSys(a0: i32);
     pub fn mrt_PurgeMem(a0: i32);
-    pub fn mrt_PurgeMemSys(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_PurgeMemSys(a0: i32);
     pub fn mrt_MaxBlock() -> i32;
-    pub fn mrt_MaxBlockSys() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_MaxBlockSys() -> i32;
     pub fn mrt_PurgeSpace(a0: *mut Size, a1: *mut Size);
     pub fn mrt_HGetState(a0: Handle) -> i32;
     pub fn mrt_HSetState(a0: Handle, a1: i32);
@@ -8674,29 +8963,35 @@ mod mrt {
     pub fn mrt_HNoPurge(a0: Handle);
     pub fn mrt_HSetRBit(a0: Handle);
     pub fn mrt_HClrRBit(a0: Handle);
-    pub fn mrt_InitApplZone();
-    pub fn mrt_SetApplBase(a0: Ptr);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitApplZone();
+    #[cfg(not(macos_carbon))] pub fn mrt_SetApplBase(a0: Ptr);
     pub fn mrt_MoreMasters();
-    pub fn mrt_GetZone() -> i32;
-    pub fn mrt_SetZone(a0: THz);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_InitZone(a0: GrowZoneUPP, a1: i32, a2: Ptr, a3: THz);
+    #[cfg(not(macos_carbon))] pub fn mrt_GetZone() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SetZone(a0: THz);
     pub fn mrt_DisposeHandle(a0: Handle);
     pub fn mrt_GetHandleSize(a0: Handle) -> i32;
     pub fn mrt_SetHandleSize(a0: Handle, a1: i32);
-    pub fn mrt_HandleZone(a0: Handle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_HandleZone(a0: Handle) -> i32;
     pub fn mrt_ReallocateHandle(a0: Handle, a1: i32);
     pub fn mrt_DisposePtr(a0: Ptr);
     pub fn mrt_GetPtrSize(a0: Ptr) -> i32;
     pub fn mrt_SetPtrSize(a0: Ptr, a1: i32);
-    pub fn mrt_PtrZone(a0: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PtrZone(a0: Ptr) -> i32;
     pub fn mrt_BlockMove(a0: *const c_void, a1: *mut c_void, a2: i32);
     pub fn mrt_BlockMoveData(a0: *const c_void, a1: *mut c_void, a2: i32);
-    pub fn mrt_MaxApplZone();
+    #[cfg(not(macos_carbon))] pub fn mrt_MaxApplZone();
     pub fn mrt_MoveHHi(a0: Handle);
-    pub fn mrt_SetApplLimit(a0: Ptr);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetApplLimit(a0: Ptr);
     pub fn mrt_SetGrowZone(a0: GrowZoneUPP);
     pub fn mrt_EmptyHandle(a0: Handle);
-    pub fn mrt_ApplicationZone() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_HLockHi(a0: Handle);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_SystemZone() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ApplicationZone() -> i32;
     pub fn mrt_StackSpace() -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetApplLimit() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_TopMem() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GZSaveHnd() -> i32;
     pub fn mrt_TempFreeMem() -> i32;
     pub fn mrt_TempMaxMem(a0: *mut Size) -> i32;
     pub fn mrt_TempTopMem() -> i32;
@@ -8704,80 +8999,132 @@ mod mrt {
     pub fn mrt_TempHLock(a0: Handle, a1: *mut OSErr);
     pub fn mrt_TempHUnlock(a0: Handle, a1: *mut OSErr);
     pub fn mrt_TempDisposeHandle(a0: Handle, a1: *mut OSErr);
-    pub fn mrt_NewRoutineDescriptor(a0: ProcPtr, a1: i32, a2: i32) -> i32;
-    pub fn mrt_DisposeRoutineDescriptor(a0: UniversalProcPtr);
-    pub fn mrt_NewFatRoutineDescriptor(a0: ProcPtr, a1: ProcPtr, a2: i32) -> i32;
-    pub fn mrt_SaveMixedModeState(a0: *mut c_void, a1: i32) -> i32;
-    pub fn mrt_RestoreMixedModeState(a0: *mut c_void, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_NewRoutineDescriptor(a0: ProcPtr, a1: i32, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_DisposeRoutineDescriptor(a0: UniversalProcPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_NewFatRoutineDescriptor(a0: ProcPtr, a1: ProcPtr, a2: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_SaveMixedModeState(a0: *mut c_void, a1: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_RestoreMixedModeState(a0: *mut c_void, a1: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryEntryIDDispose(a0: *mut RegEntryID);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryEntryIterateCreate(a0: *mut RegEntryIter) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryEntryIterateDispose(a0: *mut RegEntryIter);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryEntryIterate(a0: *mut RegEntryIter, a1: i32, a2: *mut RegEntryID, a3: *mut Boolean) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryPropertyCreate(a0: *const RegEntryID, a1: *const RegPropertyName, a2: *const c_void, a3: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryPropertyGetSize(a0: *const RegEntryID, a1: *const RegPropertyName, a2: *mut RegPropertyValueSize) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryPropertyGet(a0: *const RegEntryID, a1: *const RegPropertyName, a2: *mut c_void, a3: *mut RegPropertyValueSize) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_RegistryPropertySet(a0: *const RegEntryID, a1: *const RegPropertyName, a2: *const c_void, a3: i32) -> i32;
+    #[cfg(macos_carbon)] pub fn mrt_DisposeNavEventUPP(a0: NavEventUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeNavPreviewUPP(a0: NavPreviewUPP);
+    #[cfg(macos_carbon)] pub fn mrt_DisposeNavObjectFilterUPP(a0: NavObjectFilterUPP);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavServicesCanRun() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavLibraryVersion() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavLoad() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavUnload() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavDisposeReply(a0: *mut NavReplyRecord) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavGetFile(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: NavPreviewUPP, a5: NavObjectFilterUPP, a6: NavTypeListHandle, a7: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavChooseFile(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: NavPreviewUPP, a5: NavObjectFilterUPP, a6: NavTypeListHandle, a7: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavTranslateFile(a0: *mut NavReplyRecord, a1: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavChooseVolume(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: NavObjectFilterUPP, a5: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavChooseFolder(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: NavObjectFilterUPP, a5: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavChooseObject(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: NavObjectFilterUPP, a5: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavNewFolder(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavPutFile(a0: *mut AEDesc, a1: *mut NavReplyRecord, a2: *mut NavDialogOptions, a3: NavEventUPP, a4: i32, a5: i32, a6: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavAskSaveChanges(a0: *mut NavDialogOptions, a1: i32, a2: *mut NavAskSaveChangesResult, a3: NavEventUPP, a4: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavCustomAskSaveChanges(a0: *mut NavDialogOptions, a1: *mut NavAskSaveChangesResult, a2: NavEventUPP, a3: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavAskDiscardChanges(a0: *mut NavDialogOptions, a1: *mut NavAskDiscardChangesResult, a2: NavEventUPP, a3: *mut c_void) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavCompleteSave(a0: *mut NavReplyRecord, a1: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavCreatePreview(a0: *mut AEDesc, a1: i32, a2: *const c_void, a3: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_NavCustomControl(a0: NavContext, a1: i32, a2: *mut c_void) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_PPostEvent(a0: i32, a1: i32, a2: *mut EvQElPtr) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_PostEvent(a0: i32, a1: i32) -> i32;
     pub fn mrt_FlushEvents(a0: i32, a1: i32);
-    pub fn mrt_GetOSEvent(a0: i32, a1: *mut EventRecord) -> i32;
-    pub fn mrt_OSEventAvail(a0: i32, a1: *mut EventRecord) -> i32;
-    pub fn mrt_AcceptHighLevelEvent(a0: *mut TargetID, a1: *mut i32, a2: Ptr, a3: *mut i32) -> i32;
-    pub fn mrt_GetSpecificHighLevelEvent(a0: GetSpecificFilterUPP, a1: Ptr, a2: *mut OSErr) -> i32;
-    pub fn mrt_PostHighLevelEvent(a0: *mut EventRecord, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: i32) -> i32;
-    pub fn mrt_VInstall(a0: VBLTaskPtr) -> i32;
-    pub fn mrt_VRemove(a0: VBLTaskPtr) -> i32;
-    pub fn mrt_SlotVInstall(a0: VBLTaskPtr, a1: i32) -> i32;
-    pub fn mrt_SlotVRemove(a0: VBLTaskPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetOSEvent(a0: i32, a1: *mut EventRecord) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OSEventAvail(a0: i32, a1: *mut EventRecord) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_SetEventMask(a0: i32);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetEvQHdr() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_AcceptHighLevelEvent(a0: *mut TargetID, a1: *mut i32, a2: Ptr, a3: *mut i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetSpecificHighLevelEvent(a0: GetSpecificFilterUPP, a1: Ptr, a2: *mut OSErr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PostHighLevelEvent(a0: *mut EventRecord, a1: Ptr, a2: i32, a3: Ptr, a4: i32, a5: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_VInstall(a0: VBLTaskPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_VRemove(a0: VBLTaskPtr) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_GetVBLQHdr() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SlotVInstall(a0: VBLTaskPtr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SlotVRemove(a0: VBLTaskPtr, a1: i32) -> i32;
     pub fn mrt_HandToHand(a0: *mut Handle) -> i32;
     pub fn mrt_PtrToHand(a0: *const c_void, a1: *mut Handle, a2: i32) -> i32;
     pub fn mrt_PtrToXHand(a0: *const c_void, a1: Handle, a2: i32) -> i32;
     pub fn mrt_HandAndHand(a0: Handle, a1: Handle) -> i32;
     pub fn mrt_PtrAndHand(a0: *const c_void, a1: Handle, a2: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_RelString(a0: ConstStringPtr, a1: ConstStringPtr, a2: i32, a3: i32) -> i32;
     pub fn mrt_EqualString(a0: ConstStringPtr, a1: ConstStringPtr, a2: i32, a3: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_UpperString(a0: StringPtr, a1: i32);
     pub fn mrt_ReadDateTime(a0: *mut ULONGINT) -> i32;
     pub fn mrt_SetDateTime(a0: i32) -> i32;
     pub fn mrt_DateToSeconds(a0: *mut DateTimeRec, a1: *mut ULONGINT);
     pub fn mrt_SecondsToDate(a0: i32, a1: *mut DateTimeRec);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetTime(a0: *mut DateTimeRec);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_SetTime(a0: *mut DateTimeRec);
     pub fn mrt_InitUtil() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetSysPPtr() -> i32;
     pub fn mrt_WriteParam() -> i32;
     pub fn mrt_Enqueue(a0: QElemPtr, a1: QHdrPtr);
     pub fn mrt_Dequeue(a0: QElemPtr, a1: QHdrPtr) -> i32;
-    pub fn mrt_NGetTrapAddress(a0: i32, a1: i32) -> i32;
-    pub fn mrt_GetTrapAddress(a0: i32) -> i32;
-    pub fn mrt_INVALID_GetTrapAddress(a0: i32) -> i32;
-    pub fn mrt_GetOSTrapAddress(a0: i32) -> i32;
-    pub fn mrt_GetToolTrapAddress(a0: i32) -> i32;
-    pub fn mrt_SetTrapAddress(a0: ProcPtr, a1: i32);
-    pub fn mrt_INVALID_SetTrapAddress(a0: ProcPtr, a1: i32);
-    pub fn mrt_SetOSTrapAddress(a0: ProcPtr, a1: i32);
-    pub fn mrt_SetToolTrapAddress(a0: ProcPtr, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_NGetTrapAddress(a0: i32, a1: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_NSetTrapAddress(a0: ProcPtr, a1: i32, a2: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_GetTrapAddress(a0: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_INVALID_GetTrapAddress(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetOSTrapAddress(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetToolTrapAddress(a0: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_SetTrapAddress(a0: ProcPtr, a1: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_INVALID_SetTrapAddress(a0: ProcPtr, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetOSTrapAddress(a0: ProcPtr, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_SetToolTrapAddress(a0: ProcPtr, a1: i32);
     pub fn mrt_Delay(a0: i32, a1: *mut LONGINT);
     pub fn mrt_SysBeep(a0: i32);
-    pub fn mrt_SysEnvirons(a0: i32, a1: SysEnvRecPtr) -> i32;
-    pub fn mrt_SwapMMUMode(a0: *mut Byte);
-    pub fn mrt_StripAddress(a0: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SysEnvirons(a0: i32, a1: SysEnvRecPtr) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_SwapMMUMode(a0: *mut Byte);
+    #[cfg(target_arch = "m68k")] pub fn mrt_StripAddress(a0: Ptr) -> i32;
     pub fn mrt_DebugStr(a0: ConstStringPtr);
     pub fn mrt_Debugger();
-    pub fn mrt_FlushCodeCache();
-    pub fn mrt_HWPriv(a0: i32, a1: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_MakeDataExecutable(a0: *mut c_void, a1: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_FlushCodeCache();
+    #[cfg(target_arch = "m68k")] pub fn mrt_HWPriv(a0: i32, a1: i32);
     pub fn mrt_SetCurrentA5() -> i32;
     pub fn mrt_SetA5(a0: i32) -> i32;
-    pub fn mrt_InitPack(a0: i32);
-    pub fn mrt_InitAllPacks();
-    pub fn mrt_PrError() -> i32;
-    pub fn mrt_PrSetError(a0: i32);
-    pub fn mrt_PrOpen();
-    pub fn mrt_PrClose();
-    pub fn mrt_PrDrvrOpen();
-    pub fn mrt_PrDrvrClose();
-    pub fn mrt_PrCtlCall(a0: i32, a1: i32, a2: i32, a3: i32);
-    pub fn mrt_PrDrvrDCE() -> i32;
-    pub fn mrt_PrDrvrVers() -> i32;
-    pub fn mrt_PrJobInit(a0: THPrint) -> i32;
-    pub fn mrt_PrStlInit(a0: THPrint) -> i32;
-    pub fn mrt_PrDlgMain(a0: THPrint, a1: ProcPtr) -> i32;
-    pub fn mrt_PrGeneral(a0: Ptr);
-    pub fn mrt_PrOpenDoc(a0: THPrint, a1: TPPrPort, a2: Ptr) -> i32;
-    pub fn mrt_PrOpenPage(a0: TPPrPort, a1: TPRect);
-    pub fn mrt_PrClosePage(a0: TPPrPort);
-    pub fn mrt_PrCloseDoc(a0: TPPrPort);
-    pub fn mrt_PrPicFile(a0: THPrint, a1: TPPrPort, a2: Ptr, a3: Ptr, a4: *mut TPrStatus);
-    pub fn mrt_PrintDefault(a0: THPrint);
-    pub fn mrt_PrValidate(a0: THPrint) -> i32;
-    pub fn mrt_PrStlDialog(a0: THPrint) -> i32;
-    pub fn mrt_PrJobDialog(a0: THPrint) -> i32;
-    pub fn mrt_PrJobMerge(a0: THPrint, a1: THPrint);
+    #[cfg(macos_carbon)] pub fn mrt_c2pstrcpy(a0: *mut Byte, a1: *const i8);
+    #[cfg(macos_carbon)] pub fn mrt_p2cstrcpy(a0: *mut i8, a1: ConstStr255Param);
+    #[cfg(macos_carbon)] pub fn mrt_CopyCStringToPascal(a0: *const i8, a1: *mut Byte);
+    #[cfg(macos_carbon)] pub fn mrt_CopyPascalStringToC(a0: ConstStr255Param, a1: *mut i8);
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigReadByte(a0: RegEntryIDPtr, a1: LogicalAddress, a2: *mut UInt8) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigReadWord(a0: RegEntryIDPtr, a1: LogicalAddress, a2: *mut UInt16) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigReadLong(a0: RegEntryIDPtr, a1: LogicalAddress, a2: *mut UInt32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigWriteByte(a0: RegEntryIDPtr, a1: LogicalAddress, a2: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigWriteWord(a0: RegEntryIDPtr, a1: LogicalAddress, a2: i32) -> i32;
+    #[cfg(all(target_arch = "powerpc", not(macos_carbon)))] pub fn mrt_ExpMgrConfigWriteLong(a0: RegEntryIDPtr, a1: LogicalAddress, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_InitPack(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_InitAllPacks();
+    #[cfg(not(macos_carbon))] pub fn mrt_PrError() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrSetError(a0: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrOpen();
+    #[cfg(not(macos_carbon))] pub fn mrt_PrClose();
+    #[cfg(not(macos_carbon))] pub fn mrt_PrDrvrOpen();
+    #[cfg(not(macos_carbon))] pub fn mrt_PrDrvrClose();
+    #[cfg(not(macos_carbon))] pub fn mrt_PrCtlCall(a0: i32, a1: i32, a2: i32, a3: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrDrvrDCE() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrDrvrVers() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrJobInit(a0: THPrint) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrStlInit(a0: THPrint) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrDlgMain(a0: THPrint, a1: ProcPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrGeneral(a0: Ptr);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrOpenDoc(a0: THPrint, a1: TPPrPort, a2: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrOpenPage(a0: TPPrPort, a1: TPRect);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrClosePage(a0: TPPrPort);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrCloseDoc(a0: TPPrPort);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrPicFile(a0: THPrint, a1: TPPrPort, a2: Ptr, a3: Ptr, a4: *mut TPrStatus);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrintDefault(a0: THPrint);
+    #[cfg(not(macos_carbon))] pub fn mrt_PrValidate(a0: THPrint) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrStlDialog(a0: THPrint) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrJobDialog(a0: THPrint) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PrJobMerge(a0: THPrint, a1: THPrint);
     pub fn mrt_EnterMovies() -> i32;
     pub fn mrt_ExitMovies();
     pub fn mrt_MoviesTask(a0: Movie, a1: i32);
@@ -8821,10 +9168,10 @@ mod mrt {
     pub fn mrt_GetIndType(a0: *mut ResType, a1: i32);
     pub fn mrt_Get1IndType(a0: *mut ResType, a1: i32);
     pub fn mrt_GetMaxResourceSize(a0: Handle) -> i32;
-    pub fn mrt_RsrcMapEntry(a0: Handle) -> i32;
-    pub fn mrt_RGetResource(a0: i32, a1: i32) -> i32;
-    pub fn mrt_InitResources() -> i32;
-    pub fn mrt_RsrcZoneInit();
+    #[cfg(not(macos_carbon))] pub fn mrt_RsrcMapEntry(a0: Handle) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_RGetResource(a0: i32, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_InitResources() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_RsrcZoneInit();
     pub fn mrt_ResError() -> i32;
     pub fn mrt_GetResFileAttrs(a0: i32) -> i32;
     pub fn mrt_SetResFileAttrs(a0: i32, a1: i32);
@@ -8836,9 +9183,9 @@ mod mrt {
     pub fn mrt_UpdateResFile(a0: i32);
     pub fn mrt_WriteResource(a0: Handle);
     pub fn mrt_SetResPurge(a0: i32);
-    pub fn mrt_CreateResFile(a0: ConstStringPtr);
+    #[cfg(not(macos_carbon))] pub fn mrt_CreateResFile(a0: ConstStringPtr);
     pub fn mrt_OpenRFPerm(a0: ConstStringPtr, a1: i32, a2: i32) -> i32;
-    pub fn mrt_OpenResFile(a0: ConstStringPtr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_OpenResFile(a0: ConstStringPtr) -> i32;
     pub fn mrt_CloseResFile(a0: i32);
     pub fn mrt_CurResFile() -> i32;
     pub fn mrt_HomeResFile(a0: Handle) -> i32;
@@ -8847,12 +9194,12 @@ mod mrt {
     pub fn mrt_WritePartialResource(a0: Handle, a1: i32, a2: Ptr, a3: i32);
     pub fn mrt_SetResourceSize(a0: Handle, a1: i32);
     pub fn mrt_GetNextFOND(a0: Handle) -> i32;
-    pub fn mrt_InfoScrap() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_InfoScrap() -> i32;
     pub fn mrt_UnloadScrap() -> i32;
     pub fn mrt_LoadScrap() -> i32;
-    pub fn mrt_ZeroScrap() -> i32;
-    pub fn mrt_PutScrap(a0: i32, a1: i32, a2: Ptr) -> i32;
-    pub fn mrt_GetScrap(a0: Handle, a1: i32, a2: *mut LONGINT) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ZeroScrap() -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_PutScrap(a0: i32, a1: i32, a2: Ptr) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_GetScrap(a0: Handle, a1: i32, a2: *mut LONGINT) -> i32;
     pub fn mrt_VisibleLength(a0: Ptr, a1: i32) -> i32;
     pub fn mrt_LongDateToSeconds(a0: *mut LongDateRec, a1: *mut ULONGINT);
     pub fn mrt_LongSecondsToDate(a0: *mut ULONGINT, a1: *mut LongDateRec);
@@ -8861,24 +9208,26 @@ mod mrt {
     pub fn mrt_GetScriptVariable(a0: i32, a1: i32) -> i32;
     pub fn mrt_SetScriptVariable(a0: i32, a1: i32, a2: i32) -> i32;
     pub fn mrt_FontToScript(a0: i32) -> i32;
-    pub fn mrt_Transliterate(a0: Handle, a1: Handle, a2: i32, a3: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Transliterate(a0: Handle, a1: Handle, a2: i32, a3: i32) -> i32;
     pub fn mrt_FontScript() -> i32;
     pub fn mrt_IntlScript() -> i32;
     pub fn mrt_KeyScript(a0: i32);
-    pub fn mrt_CharType(a0: Ptr, a1: i32) -> i32;
-    pub fn mrt_MeasureJust(a0: Ptr, a1: i32, a2: i32, a3: Ptr);
-    pub fn mrt_Pixel2Char(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: *mut Boolean) -> i32;
-    pub fn mrt_Char2Pixel(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: i32) -> i32;
-    pub fn mrt_FindWord(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr, a5: *mut INTEGER);
+    #[cfg(not(macos_carbon))] pub fn mrt_CharType(a0: Ptr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_MeasureJust(a0: Ptr, a1: i32, a2: i32, a3: Ptr);
+    #[cfg(not(macos_carbon))] pub fn mrt_Pixel2Char(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: *mut Boolean) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_Char2Pixel(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_FindWord(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: Ptr, a5: *mut INTEGER);
     pub fn mrt_HiliteText(a0: Ptr, a1: i32, a2: i32, a3: *mut INTEGER);
-    pub fn mrt_DrawJust(a0: Ptr, a1: i32, a2: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_DrawJust(a0: Ptr, a1: i32, a2: i32);
     pub fn mrt_StringToTime(a0: Ptr, a1: i32, a2: Ptr, a3: *mut LONGINT, a4: *mut Ptr) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetSysDirection() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_SetSysDirection(a0: i32);
     pub fn mrt_InitDateCache(a0: DateCachePtr) -> i32;
-    pub fn mrt_CharByte(a0: Ptr, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_CharByte(a0: Ptr, a1: i32) -> i32;
     pub fn mrt_StringToDate(a0: Ptr, a1: i32, a2: DateCachePtr, a3: *mut i32, a4: LongDatePtr) -> i32;
     pub fn mrt_StyledLineBreak(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: i32, a5: *mut Fixed, a6: *mut i32) -> i32;
     pub fn mrt_MeasureJustified(a0: Ptr, a1: i32, a2: i32, a3: Ptr, a4: i32, a5: *const Point, a6: *const Point);
-    pub fn mrt_ParseTable(a0: *mut i8) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ParseTable(a0: *mut i8) -> i32;
     pub fn mrt_FillParseTable(a0: *mut i8, a1: i32) -> i32;
     pub fn mrt_ReplaceText(a0: Handle, a1: Handle, a2: *mut Byte) -> i32;
     pub fn mrt_TruncString(a0: i32, a1: *mut Byte, a2: i32) -> i32;
@@ -8891,27 +9240,31 @@ mod mrt {
     pub fn mrt_FindScriptRun(a0: Ptr, a1: i32, a2: *mut LONGINT) -> i32;
     pub fn mrt_PixelToChar(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: *mut Boolean, a5: *mut Fixed, a6: i32, a7: *const Point, a8: *const Point) -> i32;
     pub fn mrt_CharToPixel(a0: Ptr, a1: i32, a2: i32, a3: i32, a4: i32, a5: i32, a6: *const Point, a7: *const Point) -> i32;
-    pub fn mrt_TextUtilFunctions(a0: i32, a1: Ptr, a2: i32, a3: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_LowercaseText(a0: Ptr, a1: i32, a2: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_UppercaseText(a0: Ptr, a1: i32, a2: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_StripDiacritics(a0: Ptr, a1: i32, a2: i32);
+    #[cfg(target_arch = "powerpc")] pub fn mrt_UppercaseStripDiacritics(a0: Ptr, a1: i32, a2: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_TextUtilFunctions(a0: i32, a1: Ptr, a2: i32, a3: i32);
     pub fn mrt_CharacterByteType(a0: Ptr, a1: i32, a2: i32) -> i32;
     pub fn mrt_CharacterType(a0: Ptr, a1: i32, a2: i32) -> i32;
     pub fn mrt_TransliterateText(a0: Handle, a1: Handle, a2: i32, a3: i32, a4: i32) -> i32;
     pub fn mrt_ExitToShell();
-    pub fn mrt_CountAppFiles(a0: *mut INTEGER, a1: *mut INTEGER);
-    pub fn mrt_GetAppFiles(a0: i32, a1: *mut AppFile);
-    pub fn mrt_ClrAppFiles(a0: i32);
-    pub fn mrt_GetAppParms(a0: StringPtr, a1: *mut INTEGER, a2: *mut Handle);
-    pub fn mrt_UnloadSeg(a0: *mut c_void);
-    pub fn mrt_SerReset(a0: i32, a1: i32) -> i32;
-    pub fn mrt_SerSetBuf(a0: i32, a1: Ptr, a2: i32) -> i32;
-    pub fn mrt_SerHShake(a0: i32, a1: *const SerShk) -> i32;
-    pub fn mrt_SerSetBrk(a0: i32) -> i32;
-    pub fn mrt_SerClrBrk(a0: i32) -> i32;
-    pub fn mrt_SerGetBuf(a0: i32, a1: *mut LONGINT) -> i32;
-    pub fn mrt_SerStatus(a0: i32, a1: *mut SerStaRec) -> i32;
-    pub fn mrt_ShutDwnPower();
-    pub fn mrt_ShutDwnStart();
-    pub fn mrt_ShutDwnInstall(a0: ProcPtr, a1: i32);
-    pub fn mrt_ShutDwnRemove(a0: ProcPtr);
+    #[cfg(target_arch = "m68k")] pub fn mrt_CountAppFiles(a0: *mut INTEGER, a1: *mut INTEGER);
+    #[cfg(target_arch = "m68k")] pub fn mrt_GetAppFiles(a0: i32, a1: *mut AppFile);
+    #[cfg(target_arch = "m68k")] pub fn mrt_ClrAppFiles(a0: i32);
+    #[cfg(target_arch = "m68k")] pub fn mrt_GetAppParms(a0: StringPtr, a1: *mut INTEGER, a2: *mut Handle);
+    #[cfg(target_arch = "m68k")] pub fn mrt_UnloadSeg(a0: *mut c_void);
+    #[cfg(not(macos_carbon))] pub fn mrt_SerReset(a0: i32, a1: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerSetBuf(a0: i32, a1: Ptr, a2: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerHShake(a0: i32, a1: *const SerShk) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerSetBrk(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerClrBrk(a0: i32) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerGetBuf(a0: i32, a1: *mut LONGINT) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_SerStatus(a0: i32, a1: *mut SerStaRec) -> i32;
+    #[cfg(not(macos_carbon))] pub fn mrt_ShutDwnPower();
+    #[cfg(not(macos_carbon))] pub fn mrt_ShutDwnStart();
+    #[cfg(not(macos_carbon))] pub fn mrt_ShutDwnInstall(a0: ProcPtr, a1: i32);
+    #[cfg(not(macos_carbon))] pub fn mrt_ShutDwnRemove(a0: ProcPtr);
     pub fn mrt_SpeechManagerVersion() -> i32;
     pub fn mrt_SpeechBusy() -> i32;
     pub fn mrt_SpeechBusySystemWide() -> i32;
@@ -8937,14 +9290,14 @@ mod mrt {
     pub fn mrt_GetSpeechInfo(a0: SpeechChannel, a1: i32, a2: *mut c_void) -> i32;
     pub fn mrt_SpeakBuffer(a0: SpeechChannel, a1: *const c_void, a2: i32, a3: i32) -> i32;
     pub fn mrt_TextToPhonemes(a0: SpeechChannel, a1: *const c_void, a2: i32, a3: Handle, a4: *mut LONGINT) -> i32;
-    pub fn mrt_SFPPutFile(a0: *const Point, a1: ConstStringPtr, a2: ConstStringPtr, a3: DlgHookUPP, a4: *mut SFReply, a5: i32, a6: ModalFilterUPP);
-    pub fn mrt_SFPutFile(a0: *const Point, a1: ConstStringPtr, a2: ConstStringPtr, a3: DlgHookUPP, a4: *mut SFReply);
-    pub fn mrt_SFPGetFile(a0: *const Point, a1: ConstStringPtr, a2: FileFilterUPP, a3: i32, a4: *mut OSType, a5: DlgHookUPP, a6: *mut SFReply, a7: i32, a8: ModalFilterUPP);
-    pub fn mrt_SFGetFile(a0: *const Point, a1: ConstStringPtr, a2: FileFilterUPP, a3: i32, a4: *mut OSType, a5: DlgHookUPP, a6: *mut SFReply);
-    pub fn mrt_StandardGetFile(a0: FileFilterUPP, a1: i32, a2: *mut OSType, a3: *mut StandardFileReply);
-    pub fn mrt_StandardPutFile(a0: ConstStringPtr, a1: ConstStringPtr, a2: *mut StandardFileReply);
-    pub fn mrt_CustomPutFile(a0: ConstStringPtr, a1: ConstStringPtr, a2: *mut StandardFileReply, a3: i32, a4: *const Point, a5: DlgHookYDUPP, a6: ModalFilterYDUPP, a7: Ptr, a8: ActivateYDUPP, a9: *mut c_void);
-    pub fn mrt_CustomGetFile(a0: FileFilterYDUPP, a1: i32, a2: *mut OSType, a3: *mut StandardFileReply, a4: i32, a5: *const Point, a6: DlgHookYDUPP, a7: ModalFilterYDUPP, a8: Ptr, a9: ActivateYDUPP, a10: *mut c_void);
+    #[cfg(not(macos_carbon))] pub fn mrt_SFPPutFile(a0: *const Point, a1: ConstStringPtr, a2: ConstStringPtr, a3: DlgHookUPP, a4: *mut SFReply, a5: i32, a6: ModalFilterUPP);
+    #[cfg(not(macos_carbon))] pub fn mrt_SFPutFile(a0: *const Point, a1: ConstStringPtr, a2: ConstStringPtr, a3: DlgHookUPP, a4: *mut SFReply);
+    #[cfg(not(macos_carbon))] pub fn mrt_SFPGetFile(a0: *const Point, a1: ConstStringPtr, a2: FileFilterUPP, a3: i32, a4: *mut OSType, a5: DlgHookUPP, a6: *mut SFReply, a7: i32, a8: ModalFilterUPP);
+    #[cfg(not(macos_carbon))] pub fn mrt_SFGetFile(a0: *const Point, a1: ConstStringPtr, a2: FileFilterUPP, a3: i32, a4: *mut OSType, a5: DlgHookUPP, a6: *mut SFReply);
+    #[cfg(not(macos_carbon))] pub fn mrt_StandardGetFile(a0: FileFilterUPP, a1: i32, a2: *mut OSType, a3: *mut StandardFileReply);
+    #[cfg(not(macos_carbon))] pub fn mrt_StandardPutFile(a0: ConstStringPtr, a1: ConstStringPtr, a2: *mut StandardFileReply);
+    #[cfg(not(macos_carbon))] pub fn mrt_CustomPutFile(a0: ConstStringPtr, a1: ConstStringPtr, a2: *mut StandardFileReply, a3: i32, a4: *const Point, a5: DlgHookYDUPP, a6: ModalFilterYDUPP, a7: Ptr, a8: ActivateYDUPP, a9: *mut c_void);
+    #[cfg(not(macos_carbon))] pub fn mrt_CustomGetFile(a0: FileFilterYDUPP, a1: i32, a2: *mut OSType, a3: *mut StandardFileReply, a4: i32, a5: *const Point, a6: DlgHookYDUPP, a7: ModalFilterYDUPP, a8: Ptr, a9: ActivateYDUPP, a10: *mut c_void);
     pub fn mrt_SysError(a0: i32);
     pub fn mrt_InsTime(a0: QElemPtr);
     pub fn mrt_InsXTime(a0: QElemPtr);
@@ -8960,6 +9313,8 @@ mod mrt {
     pub fn mrt_WaitMouseUp() -> i32;
     pub fn mrt_GetKeys(a0: *mut u8);
     pub fn mrt_TickCount() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetDblTime() -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetCaretTime() -> i32;
     pub fn mrt_FracSqrt(a0: i32) -> i32;
     pub fn mrt_FracSin(a0: i32) -> i32;
     pub fn mrt_FixATan2(a0: i32, a1: i32) -> i32;
@@ -8982,10 +9337,11 @@ mod mrt {
     pub fn mrt_BitXor(a0: i32, a1: i32) -> i32;
     pub fn mrt_BitNot(a0: i32) -> i32;
     pub fn mrt_BitShift(a0: i32, a1: i32) -> i32;
-    pub fn mrt_HiWord(a0: i32) -> i32;
-    pub fn mrt_LoWord(a0: i32) -> i32;
-    pub fn mrt_LongMul(a0: i32, a1: i32, a2: *mut Int64Bit);
+    #[cfg(target_arch = "m68k")] pub fn mrt_HiWord(a0: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_LoWord(a0: i32) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_LongMul(a0: i32, a1: i32, a2: *mut Int64Bit);
     pub fn mrt_GetPattern(a0: i32) -> i32;
+    #[cfg(target_arch = "powerpc")] pub fn mrt_GetIndPattern(a0: *mut Byte, a1: i32, a2: i32);
     pub fn mrt_GetCursor(a0: i32) -> i32;
     pub fn mrt_GetPicture(a0: i32) -> i32;
     pub fn mrt_DeltaPoint(a0: *const Point, a1: *const Point) -> i32;
@@ -8998,8 +9354,8 @@ mod mrt {
     pub fn mrt_Fix2Long(a0: i32) -> i32;
     pub fn mrt_Fix2Frac(a0: i32) -> i32;
     pub fn mrt_Frac2Fix(a0: i32) -> i32;
-    pub fn mrt_R_X2Fix(a0: *mut extended80) -> i32;
-    pub fn mrt_R_X2Frac(a0: *mut extended80) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_R_X2Fix(a0: *mut extended80) -> i32;
+    #[cfg(target_arch = "m68k")] pub fn mrt_R_X2Frac(a0: *mut extended80) -> i32;
     pub fn mrt_cbset_VoidProcPtr(f: VoidProcPtrFn) -> i32;
     pub fn mrt_cbset_AEEventHandlerProcPtr(f: AEEventHandlerProcPtrFn) -> i32;
     pub fn mrt_cbset_AECoercePtrProcPtr(f: AECoercePtrProcPtrFn) -> i32;

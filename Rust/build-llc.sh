@@ -4,7 +4,9 @@
 # Copies SRC/llvm-project (pristine LLVM), applies Rust/llvm-patches/,
 # builds llc for M68k only and installs it as
 # PREFIX/bin/m68k-apple-macos-llc. RustRetro68.cmake uses it in place of
-# the LLVM inside rustc. Assertions stay on: a backend bug then stops
+# the LLVM inside rustc. llvm-mc comes along as
+# PREFIX/bin/m68k-apple-macos-llvm-mc, for the assembler tests
+# (AutomatedTests/torture/asm-probe.sh). Assertions stay on: a backend bug then stops
 # the build instead of producing wrong code.
 #
 # Skipped when the sources and patches have not changed since the last
@@ -20,7 +22,7 @@ B=$(cd "$B" && pwd)
 stamp=$( (cat "$R"/llvm-patches/*.patch; cat "$R/build-llc.sh"; \
 	cd "$SRC/llvm-project" && find llvm/lib/Target/M68k -type f | sort | xargs cat) \
 	| cksum | cut -d' ' -f1)
-if [ -x "$P/bin/m68k-apple-macos-llc" ] && [ "$(cat "$B/llc.stamp" 2>/dev/null)" = "$stamp" ]; then
+if [ -x "$P/bin/m68k-apple-macos-llc" ] && [ -x "$P/bin/m68k-apple-macos-llvm-mc" ] && [ "$(cat "$B/llc.stamp" 2>/dev/null)" = "$stamp" ]; then
 	echo "build-llc: m68k-apple-macos-llc is up to date"
 	exit 0
 fi
@@ -40,8 +42,9 @@ cmake $GEN -S "$B/llvm-src/llvm" -B "$B/llvm-build" \
 	-DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF \
 	-DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF \
 	-DLLVM_ENABLE_LIBXML2=OFF -DLLVM_PARALLEL_LINK_JOBS=1
-cmake --build "$B/llvm-build" --target llc -j "${BUILD_JOBS:-$(nproc 2>/dev/null || echo 4)}"
+cmake --build "$B/llvm-build" --target llc llvm-mc -j "${BUILD_JOBS:-$(nproc 2>/dev/null || echo 4)}"
 mkdir -p "$P/bin"
 cp "$B/llvm-build/bin/llc" "$P/bin/m68k-apple-macos-llc"
+cp "$B/llvm-build/bin/llvm-mc" "$P/bin/m68k-apple-macos-llvm-mc"
 echo "$stamp" > "$B/llc.stamp"
 echo "build-llc: installed $P/bin/m68k-apple-macos-llc"

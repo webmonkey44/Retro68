@@ -1,0 +1,100 @@
+# Plain computation, no Toolbox: what the optimizers change most.
+# Built at every optimization level (optlevels.sh); C and Rust must
+# agree at all of them. No overflow except where wrapping is spelled.
+
+c-top: static long fib(long k) { return k < 2 ? k : fib(k - 1) + fib(k - 2); }
+rust-top: fn fib(k: i32) -> i32 { if k < 2 { k } else { fib(k - 1) + fib(k - 2) } }
+c-top: static double root(double x) { double r = x; for (int i = 0; i < 30; i++) r = 0.5 * (r + x / r); return r; }
+rust-top: fn root(x: f64) -> f64 { let mut r = x; for _ in 0..30 { r = 0.5 * (r + x / r); } r }
+
+case int32
+    var long a
+    var long b
+    var unsigned long u
+    a = -123456789
+    b = 1000
+    out a / b : long
+    out a % b : long
+    out (a / 7) * 7 + a % 7 : long
+    out a >> 3 : long
+    out (a / 1000) * 37 : long
+    c: u = 0xF0000001u;
+    rust: u = 0xF0000001u32;
+    out cast(long, u / 3) : long
+    out cast(long, u % 1000) : long
+    out cast(long, u >> 7) : long
+
+case int64
+    var long long x
+    var unsigned long long y
+    var long long q
+    c: x = -9876543210123LL;
+    rust: x = -9876543210123i64;
+    c: y = 0xFEDCBA9876543210ULL;
+    rust: y = 0xFEDCBA9876543210u64;
+    out x
+    q = x / 12345
+    out q
+    q = x % 12345
+    out q
+    q = cast(long long, y / 1000003)
+    out q
+    q = cast(long long, y % 1000003)
+    out q
+    q = cast(long long, y >> 13) ^ (x << 5)
+    out q
+    c: q = (long long)((unsigned long long)x * 1103515245ULL + 12345ULL);
+    rust: q = x.wrapping_mul(1103515245).wrapping_add(12345);
+    out q
+
+case float
+    var double d
+    var float f
+    d = root(2.0) * 1000000.0
+    out cast(long, d) : long
+    d = 1.0 / 3.0
+    out cast(long, d * 1e9) : long
+    c: f = 3.25f; f = f * f - 0.5f;
+    rust: f = 3.25f32; f = f * f - 0.5f32;
+    out cast(long, f * 1000.0) : long
+    d = -7.75
+    out cast(long, d) : long
+    c: for (int i = 1; i <= 100; i++) d += 1.0 / i;
+    rust: for i in 1..=100 { d += 1.0 / (i as f64); }
+    out cast(long, d * 1e6) : long
+
+case loops
+    var unsigned long seed
+    var long[32] v
+    var long t
+    var unsigned long crc
+    seed = 12345
+    c: for (int i = 0; i < 32; i++) { seed = seed * 1103515245u + 12345u; v[i] = (long)((seed >> 16) % 1000) - 500; }
+    rust: for i in 0..32 { seed = seed.wrapping_mul(1103515245).wrapping_add(12345); v[i] = ((seed >> 16) % 1000) as i32 - 500; }
+    c: for (int i = 0; i < 32; i++) for (int j = 0; j < 31 - i; j++) if (v[j] > v[j + 1]) { long s = v[j]; v[j] = v[j + 1]; v[j + 1] = s; }
+    rust: for i in 0..32 { for j in 0..31 - i { if v[j] > v[j + 1] { v.swap(j, j + 1); } } }
+    out v[0] : long
+    out v[15] : long
+    out v[31] : long
+    c: crc = 0xFFFFFFFFu; for (unsigned long i = 0; i < 256; i++) { crc ^= i; for (int j = 0; j < 8; j++) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u))); } crc = ~crc;
+    rust: crc = 0xFFFFFFFFu32; for i in 0..256u32 { crc ^= i; for _ in 0..8 { crc = (crc >> 1) ^ (0xEDB88320u32 & 0u32.wrapping_sub(crc & 1)); } } crc = !crc;
+    out cast(long, crc) : long
+    t = 0
+    c: for (long i = 0; i < 1000; i++) switch (i % 7) { case 0: t += 3; break; case 1: t -= 1; break; case 2: t ^= i; break; case 3: t += i * 2; break; case 4: t >>= 1; break; case 5: t = t % 100000 * 3; break; default: t = -t; }
+    rust: for i in 0..1000i32 { match i % 7 { 0 => t += 3, 1 => t -= 1, 2 => t ^= i, 3 => t += i * 2, 4 => t >>= 1, 5 => t = t % 100000 * 3, _ => t = -t } }
+    out t
+
+case recursion
+    var long n
+    n = fib(22)
+    out n
+    var short s
+    s = 32000
+    c: s = (short)(s + 1000);
+    rust: s = s.wrapping_add(1000);
+    out s
+    var unsigned char b
+    b = 250
+    c: b = (unsigned char)(b + 10);
+    rust: b = b.wrapping_add(10);
+    out b : long

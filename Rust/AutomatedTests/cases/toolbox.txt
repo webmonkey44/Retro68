@@ -1,0 +1,379 @@
+# Toolbox calls made from C and from Rust; the outputs must match.
+# Syntax: see gen_calls.py. Only calls that are safe anywhere: no
+# dialogs, no changes outside the test's own files.
+
+case rects
+    var Rect r
+    var Rect s
+    var Rect u
+    var Boolean b
+    SetRect(&r, 10, 20, 110, 220)
+    out r
+    OffsetRect(&r, 5, -5)
+    out r
+    InsetRect(&r, 8, 4)
+    out r
+    SetRect(&s, 50, 50, 300, 90)
+    b = SectRect(&r, &s, &u)
+    out b
+    out u
+    UnionRect(&r, &s, &u)
+    out u
+    b = PtInRect(pt(60, 60), &r)
+    out b
+    b = PtInRect(pt(1, 1), &r)
+    out b
+    b = EqualRect(&r, &r)
+    out b
+    b = EmptyRect(&u)
+    out b
+    var Point p
+    Pt2Rect(pt(40, 30), pt(5, 6), &u)
+    out u
+    p = pt(7, 9)
+    AddPt(pt(1, 2), &p)
+    out p
+    SubPt(pt(10, 10), &p)
+    out p
+    SetPt(&p, 300, -4)
+    out p
+    b = EqualPt(p, pt(300, -4))
+    out b
+    var short a
+    PtToAngle(&r, pt(200, 0), &a)
+    out a
+
+case regions
+    var RgnHandle a = NewRgn()
+    var RgnHandle b = NewRgn()
+    var RgnHandle c = NewRgn()
+    var Rect r
+    var Boolean t
+    SetRect(&r, 0, 0, 100, 100)
+    RectRgn(a, &r)
+    SetRect(&r, 50, 50, 150, 120)
+    RectRgn(b, &r)
+    UnionRgn(a, b, c)
+    out (**c).rgnBBox : Rect
+    out (**c).rgnSize : short
+    SectRgn(a, b, c)
+    out (**c).rgnBBox : Rect
+    DiffRgn(a, b, c)
+    out (**c).rgnBBox : Rect
+    out (**c).rgnSize : short
+    XorRgn(a, b, c)
+    out (**c).rgnSize : short
+    t = PtInRgn(pt(75, 75), c)
+    out t
+    t = PtInRgn(pt(10, 10), c)
+    out t
+    t = EqualRgn(a, a)
+    out t
+    t = EmptyRgn(c)
+    out t
+    OffsetRgn(a, 3, 4)
+    out (**a).rgnBBox : Rect
+    InsetRgn(a, 10, 10)
+    out (**a).rgnBBox : Rect
+    SetEmptyRgn(c)
+    t = EmptyRgn(c)
+    out t
+    SetRectRgn(c, 1, 2, 3, 4)
+    out (**c).rgnBBox : Rect
+    CopyRgn(b, c)
+    t = EqualRgn(b, c)
+    out t
+    t = RectInRgn(&r, c)
+    out t
+    DisposeRgn(a)
+    DisposeRgn(b)
+    DisposeRgn(c)
+
+case fixed
+    var Fixed f
+    var Fract q
+    var long l
+    f = FixRatio(1, 3)
+    out f
+    f = FixMul(0x00028000, 0x00018000)
+    out f
+    f = FixDiv(0x00050000, 0x00020000)
+    out f
+    out FixRound(0x00028000) : short
+    l = Fix2Long(0x0003C000)
+    out l
+    f = Long2Fix(-7)
+    out f
+    q = FracSqrt(0x10000000)
+    out q
+    q = FracMul(0x20000000, 0x20000000)
+    out q
+    q = FracDiv(0x10000000, 0x40000000)
+    out q
+    f = FixATan2(1, 1)
+    out f
+    q = Fix2Frac(0x00008000)
+    out q
+    f = Frac2Fix(0x20000000)
+    out f
+
+case bits
+    var long v
+    var Boolean b
+    var long buf
+    v = BitAnd(0x0F0F1234, 0x00FF00FF)
+    out v
+    v = BitOr(0x0F000000, 0x000000F0)
+    out v
+    v = BitXor(-65536, 0x0F0F0F0F)
+    out v
+    v = BitNot(0x12345678)
+    out v
+    v = BitShift(0x00000101, 4)
+    out v
+    v = BitShift(0x00000100, -3)
+    out v
+    buf = 0
+    BitSet(cast(Ptr, &buf), 3)
+    out buf
+    b = BitTst(cast(Ptr, &buf), 3)
+    out b
+    BitClr(cast(Ptr, &buf), 3)
+    out buf
+    # PowerPC has no HiWord/LoWord routines; see README.md.
+    m68k: out HiWord(0x12345678) : short
+    m68k: out LoWord(0x12345678) : short
+
+case strings
+    var Str255 s
+    var long n
+    var short c
+    var Boolean e
+    NumToString(-123456, &s[0])
+    out s
+    StringToNum(ps(98765), &n)
+    out n
+    NumToString(0, &s[0])
+    out s
+    e = EqualString(ps(Hello), ps(hello), 0, 0)
+    out e
+    e = EqualString(ps(Hello), ps(hello), 1, 0)
+    out e
+    carbon: c = RelString(ps(abc), ps(abd), 1, 1)
+    carbon: out c
+    var Handle h = NewHandle(0)
+    PtrToXHand(cast(const void*, "hello world"), h, 11)
+    n = Munger(h, 0, cast(Ptr, "world"), 5, cast(Ptr, "there!"), 6)
+    out n
+    out GetHandleSize(h) : long
+    out at(*h, 6) : char
+    DisposeHandle(h)
+
+case memory
+    var Handle h = NewHandle(16)
+    var Handle g
+    var Ptr p = NewPtr(24)
+    var long n
+    var char st
+    out h
+    out GetHandleSize(h) : long
+    SetHandleSize(h, 40)
+    out GetHandleSize(h) : long
+    HLock(h)
+    st = HGetState(h)
+    out cast(long, st) & 0x80 : long
+    HUnlock(h)
+    st = HGetState(h)
+    out cast(long, st) & 0x80 : long
+    out GetPtrSize(p) : long
+    BlockMove(cast(const void*, "0123456789"), cast(void*, p), 10)
+    out at(p, 9) : char
+    var OSErr err
+    err = PtrToHand(cast(const void*, p), &g, 10)
+    out err
+    out GetHandleSize(g) : long
+    err = HandAndHand(g, h)
+    out GetHandleSize(h) : long
+    err = PtrAndHand(cast(const void*, p), g, 5)
+    out GetHandleSize(g) : long
+    err = HandToHand(&g)
+    out GetHandleSize(g) : long
+    out at(*g, 14) : char
+    DisposeHandle(g)
+    DisposeHandle(h)
+    DisposePtr(p)
+
+case dates
+    var DateTimeRec d
+    var unsigned long secs
+    SecondsToDate(0x7A123456, &d)
+    out d
+    DateToSeconds(&d, &secs)
+    out secs
+    d.year = 1999
+    d.month = 12
+    d.day = 31
+    d.hour = 23
+    d.minute = 59
+    d.second = 58
+    DateToSeconds(&d, &secs)
+    out secs
+    SecondsToDate(secs + 3, &d)
+    out d.year : short
+    out d.dayOfWeek : short
+
+case files
+    var FSSpec spec
+    var short refnum
+    var long n
+    var long eof
+    var OSErr err
+    var char[16] buf
+    err = FSMakeFSSpec(0, 0, ps(apitest.tmp), &spec)
+    out err
+    FSpDelete(&spec)
+    err = FSpCreate(&spec, os(R68T), os(TEXT), 0)
+    out err
+    err = FSpOpenDF(&spec, 3, &refnum)
+    out err
+    n = 11
+    err = FSWrite(refnum, &n, cast(const void*, "hello files"))
+    out err
+    out n
+    err = GetEOF(refnum, &eof)
+    out eof
+    err = SetFPos(refnum, 1, 6)
+    out err
+    n = 5
+    err = FSRead(refnum, &n, cast(void*, &buf))
+    out n
+    out buf[0] : char
+    out buf[4] : char
+    err = SetEOF(refnum, 3)
+    err = GetEOF(refnum, &eof)
+    out eof
+    err = FSClose(refnum)
+    out err
+    var FInfo fi
+    err = FSpGetFInfo(&spec, &fi)
+    out fi.fdType : OSType
+    out fi.fdCreator : OSType
+    err = FSpDelete(&spec)
+    out err
+    err = FSpDelete(&spec)
+    out err
+
+# Drawing into a 1-bit offscreen GWorld; the pixels are summed.
+case drawing
+    var GWorldPtr gw
+    var CGrafPtr oldPort
+    var GDHandle oldDev
+    var Rect r
+    var OSErr err
+    var PixMapHandle pm
+    var unsigned long sum
+    var short row
+    var short col
+    var short rb
+    var Ptr base
+    SetRect(&r, 0, 0, 128, 64)
+    err = NewGWorld(&gw, 1, &r, nil, nil, 0)
+    out err
+    GetGWorld(&oldPort, &oldDev)
+    SetGWorld(cast(CGrafPtr, gw), nil)
+    pm = GetGWorldPixMap(gw)
+    out LockPixels(pm) : Boolean
+    EraseRect(&r)
+    PenSize(2, 2)
+    MoveTo(4, 4)
+    LineTo(120, 60)
+    PenNormal()
+    SetRect(&r, 10, 10, 50, 40)
+    FrameRect(&r)
+    PaintOval(&r)
+    SetRect(&r, 60, 5, 120, 30)
+    FrameRoundRect(&r, 12, 12)
+    InvertRect(&r)
+    PaintArc(&r, 0, 90)
+    TextFont(0)
+    TextSize(12)
+    MoveTo(5, 58)
+    DrawString(ps(Rust & C))
+    out StringWidth(ps(Rust & C)) : short
+    out CharWidth(77) : short
+    out TextWidth(cast(Ptr, "abcdef"), 1, 4) : short
+    var FontInfo fi
+    GetFontInfo(&fi)
+    out fi
+    var PolyHandle poly = OpenPoly()
+    MoveTo(70, 40)
+    LineTo(100, 62)
+    LineTo(126, 40)
+    LineTo(70, 40)
+    ClosePoly()
+    out (**poly).polyBBox : Rect
+    PaintPoly(poly)
+    KillPoly(poly)
+    var RgnHandle rgn = NewRgn()
+    OpenRgn()
+    SetRect(&r, 0, 30, 20, 50)
+    FrameOval(&r)
+    CloseRgn(rgn)
+    out (**rgn).rgnBBox : Rect
+    InvertRgn(rgn)
+    DisposeRgn(rgn)
+    SetRect(&r, 0, 0, 128, 64)
+    rgn = NewRgn()
+    ScrollRect(&r, 3, 2, rgn)
+    out (**rgn).rgnBBox : Rect
+    DisposeRgn(rgn)
+    base = GetPixBaseAddr(pm)
+    rb = (**pm).rowBytes & 0x3FFF
+    sum = 0
+    c: for (row = 0; row < 64; row++) for (col = 0; col < 16; col++) sum = sum * 31 + (unsigned char)base[row * rb + col];
+    rust: for row in 0..64isize { for col in 0..16isize { sum = sum.wrapping_mul(31).wrapping_add(*base.offset(row * rb as isize + col) as u8 as u32); } }
+    out sum
+    UnlockPixels(pm)
+    SetGWorld(oldPort, oldDev)
+    DisposeGWorld(gw)
+
+case textedit
+    var GWorldPtr gw
+    var CGrafPtr oldPort
+    var GDHandle oldDev
+    var Rect r
+    var TEHandle te
+    SetRect(&r, 0, 0, 200, 100)
+    NewGWorld(&gw, 1, &r, nil, nil, 0)
+    GetGWorld(&oldPort, &oldDev)
+    SetGWorld(cast(CGrafPtr, gw), nil)
+    te = TENew(&r, &r)
+    out te
+    TESetText(cast(Ptr, "The quick brown fox jumps over the lazy dog"), 43, te)
+    out (**te).teLength : short
+    out (**te).nLines : short
+    TESetSelect(4, 9, te)
+    out (**te).selStart : short
+    out (**te).selEnd : short
+    TEDelete(te)
+    out (**te).teLength : short
+    TEInsert(cast(Ptr, "slow"), 4, te)
+    out (**te).teLength : short
+    out at(*(**te).hText, 4) : char
+    TEKey(65, te)
+    out (**te).teLength : short
+    TEDispose(te)
+    SetGWorld(oldPort, oldDev)
+    DisposeGWorld(gw)
+
+case misc
+    var long r
+    var short v
+    classic: qd.randSeed = 12345
+    classic: v = Random()
+    classic: out v
+    classic: v = Random()
+    classic: out v
+    r = 0
+    out Gestalt(os(sysv), &r) : OSErr
+    out r > 0x0700 : Boolean

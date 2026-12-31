@@ -3,45 +3,68 @@
  * Pascal calling and register traps stay with the C header. */
 #include "Multiverse.h"
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ADBReInit(void)
 {
     ADBReInit();
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ADBOp(Ptr a0, ProcPtr a1, Ptr a2, long a3)
+{
+    return (long)ADBOp(a0, a1, a2, (INTEGER)a3);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_CountADBs(void)
 {
     return (long)CountADBs();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetIndADB(ADBDataBlock * a0, long a1)
 {
     return (long)GetIndADB(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetADBInfo(ADBDataBlock * a0, long a1)
 {
     return (long)GetADBInfo(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SetADBInfo(ADBSetInfoBlock * a0, long a1)
 {
     return (long)SetADBInfo(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_FSOpen(ConstStringPtr a0, long a1, INTEGER * a2)
 {
     return (long)FSOpen(a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenRF(ConstStringPtr a0, long a1, INTEGER * a2)
 {
     return (long)OpenRF(a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenDF(ConstStringPtr a0, long a1, INTEGER * a2)
 {
     return (long)OpenDF(a0, (INTEGER)a1, a2);
 }
+#endif
 
 long mrt_FSRead(long a0, LONGINT * a1, void * a2)
 {
@@ -73,60 +96,132 @@ long mrt_SetEOF(long a0, long a1)
     return (long)SetEOF((INTEGER)a0, (LONGINT)a1);
 }
 
+#if TARGET_CPU_PPC
+long mrt_Allocate(long a0, LONGINT * a1)
+{
+    return (long)Allocate((INTEGER)a0, a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_AllocContig(long a0, LONGINT * a1)
+{
+    return (long)AllocContig((INTEGER)a0, a1);
+}
+#endif
+
 long mrt_FSClose(long a0)
 {
     return (long)FSClose((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Create(ConstStringPtr a0, long a1, long a2, long a3)
 {
     return (long)Create(a0, (INTEGER)a1, (OSType)a2, (OSType)a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_FSDelete(ConstStringPtr a0, long a1)
 {
     return (long)FSDelete(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetFInfo(ConstStringPtr a0, long a1, FInfo * a2)
 {
     return (long)GetFInfo(a0, (INTEGER)a1, a2);
 }
+#endif
 
 long mrt_HGetFInfo(long a0, long a1, ConstStringPtr a2, FInfo * a3)
 {
     return (long)HGetFInfo((INTEGER)a0, (LONGINT)a1, a2, a3);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SetFInfo(ConstStringPtr a0, long a1, FInfo * a2)
 {
     return (long)SetFInfo(a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_SetFLock(ConstStringPtr a0, long a1)
+{
+    return (long)SetFLock(a0, (INTEGER)a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RstFLock(ConstStringPtr a0, long a1)
+{
+    return (long)RstFLock(a0, (INTEGER)a1);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_Rename(ConstStringPtr a0, long a1, ConstStringPtr a2)
 {
     return (long)Rename(a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_FInitQueue(void)
 {
     FInitQueue();
 }
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetFSQHdr(void)
+{
+    return (long)GetFSQHdr();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetVCBQHdr(void)
+{
+    return (long)GetVCBQHdr();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetDrvQHdr(void)
+{
+    return (long)GetDrvQHdr();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetVInfo(long a0, StringPtr a1, INTEGER * a2, LONGINT * a3)
+{
+    return (long)GetVInfo((INTEGER)a0, a1, a2, a3);
+}
+#endif
 
 long mrt_GetVRefNum(long a0, INTEGER * a1)
 {
     return (long)GetVRefNum((INTEGER)a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetVol(StringPtr a0, INTEGER * a1)
 {
     return (long)GetVol(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SetVol(ConstStringPtr a0, long a1)
 {
     return (long)SetVol(a0, (INTEGER)a1);
 }
+#endif
 
 long mrt_FlushVol(ConstStringPtr a0, long a1)
 {
@@ -138,20 +233,26 @@ long mrt_UnmountVol(ConstStringPtr a0, long a1)
     return (long)UnmountVol(a0, (INTEGER)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Eject(ConstStringPtr a0, long a1)
 {
     return (long)Eject(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenSync(ParmBlkPtr a0)
 {
     return (long)PBOpenSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenAsync(ParmBlkPtr a0)
 {
     return (long)PBOpenAsync(a0);
 }
+#endif
 
 long mrt_PBHOpenSync(HParmBlkPtr a0)
 {
@@ -193,15 +294,19 @@ long mrt_PBWriteAsync(ParmBlkPtr a0)
     return (long)PBWriteAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetVInfoSync(ParmBlkPtr a0)
 {
     return (long)PBGetVInfoSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetVInfoAsync(ParmBlkPtr a0)
 {
     return (long)PBGetVInfoAsync(a0);
 }
+#endif
 
 long mrt_PBHGetVInfoSync(HParmBlkPtr a0)
 {
@@ -213,15 +318,19 @@ long mrt_PBHGetVInfoAsync(HParmBlkPtr a0)
     return (long)PBHGetVInfoAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBCreateSync(ParmBlkPtr a0)
 {
     return (long)PBCreateSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBCreateAsync(ParmBlkPtr a0)
 {
     return (long)PBCreateAsync(a0);
 }
+#endif
 
 long mrt_PBHCreateSync(HParmBlkPtr a0)
 {
@@ -233,15 +342,19 @@ long mrt_PBHCreateAsync(HParmBlkPtr a0)
     return (long)PBHCreateAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBDeleteSync(ParmBlkPtr a0)
 {
     return (long)PBDeleteSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBDeleteAsync(ParmBlkPtr a0)
 {
     return (long)PBDeleteAsync(a0);
 }
+#endif
 
 long mrt_PBHDeleteSync(HParmBlkPtr a0)
 {
@@ -253,15 +366,19 @@ long mrt_PBHDeleteAsync(HParmBlkPtr a0)
     return (long)PBHDeleteAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenRFSync(ParmBlkPtr a0)
 {
     return (long)PBOpenRFSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenRFAsync(ParmBlkPtr a0)
 {
     return (long)PBOpenRFAsync(a0);
 }
+#endif
 
 long mrt_PBHOpenRFSync(HParmBlkPtr a0)
 {
@@ -273,15 +390,19 @@ long mrt_PBHOpenRFAsync(HParmBlkPtr a0)
     return (long)PBHOpenRFAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBRenameSync(ParmBlkPtr a0)
 {
     return (long)PBRenameSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBRenameAsync(ParmBlkPtr a0)
 {
     return (long)PBRenameAsync(a0);
 }
+#endif
 
 long mrt_PBHRenameSync(HParmBlkPtr a0)
 {
@@ -293,15 +414,19 @@ long mrt_PBHRenameAsync(HParmBlkPtr a0)
     return (long)PBHRenameAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetFInfoSync(ParmBlkPtr a0)
 {
     return (long)PBGetFInfoSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetFInfoAsync(ParmBlkPtr a0)
 {
     return (long)PBGetFInfoAsync(a0);
 }
+#endif
 
 long mrt_PBHGetFInfoSync(HParmBlkPtr a0)
 {
@@ -313,15 +438,19 @@ long mrt_PBHGetFInfoAsync(HParmBlkPtr a0)
     return (long)PBHGetFInfoAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFInfoSync(ParmBlkPtr a0)
 {
     return (long)PBSetFInfoSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFInfoAsync(ParmBlkPtr a0)
 {
     return (long)PBSetFInfoAsync(a0);
 }
+#endif
 
 long mrt_PBHSetFInfoSync(HParmBlkPtr a0)
 {
@@ -338,10 +467,12 @@ long mrt_PBUnmountVol(ParmBlkPtr a0)
     return (long)PBUnmountVol(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBMountVol(ParmBlkPtr a0)
 {
     return (long)PBMountVol(a0);
 }
+#endif
 
 long mrt_PBAllocateSync(ParmBlkPtr a0)
 {
@@ -383,15 +514,19 @@ long mrt_PBFlushVolAsync(ParmBlkPtr a0)
     return (long)PBFlushVolAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetVolSync(ParmBlkPtr a0)
 {
     return (long)PBGetVolSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetVolAsync(ParmBlkPtr a0)
 {
     return (long)PBGetVolAsync(a0);
 }
+#endif
 
 long mrt_PBHGetVolSync(WDPBPtr a0)
 {
@@ -403,15 +538,19 @@ long mrt_PBHGetVolAsync(WDPBPtr a0)
     return (long)PBHGetVolAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetVolSync(ParmBlkPtr a0)
 {
     return (long)PBSetVolSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetVolAsync(ParmBlkPtr a0)
 {
     return (long)PBSetVolAsync(a0);
 }
+#endif
 
 long mrt_PBHSetVolSync(WDPBPtr a0)
 {
@@ -423,10 +562,12 @@ long mrt_PBHSetVolAsync(WDPBPtr a0)
     return (long)PBHSetVolAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBEject(ParmBlkPtr a0)
 {
     return (long)PBEject(a0);
 }
+#endif
 
 long mrt_PBGetFPosSync(ParmBlkPtr a0)
 {
@@ -438,20 +579,26 @@ long mrt_PBGetFPosAsync(ParmBlkPtr a0)
     return (long)PBGetFPosAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOffLine(ParmBlkPtr a0)
 {
     return (long)PBOffLine(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFLockSync(ParmBlkPtr a0)
 {
     return (long)PBSetFLockSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFLockAsync(ParmBlkPtr a0)
 {
     return (long)PBSetFLockAsync(a0);
 }
+#endif
 
 long mrt_PBHSetFLockSync(HParmBlkPtr a0)
 {
@@ -463,15 +610,19 @@ long mrt_PBHSetFLockAsync(HParmBlkPtr a0)
     return (long)PBHSetFLockAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBRstFLockSync(ParmBlkPtr a0)
 {
     return (long)PBRstFLockSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBRstFLockAsync(ParmBlkPtr a0)
 {
     return (long)PBRstFLockAsync(a0);
 }
+#endif
 
 long mrt_PBHRstFLockSync(HParmBlkPtr a0)
 {
@@ -483,15 +634,19 @@ long mrt_PBHRstFLockAsync(HParmBlkPtr a0)
     return (long)PBHRstFLockAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFVersSync(ParmBlkPtr a0)
 {
     return (long)PBSetFVersSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBSetFVersAsync(ParmBlkPtr a0)
 {
     return (long)PBSetFVersAsync(a0);
 }
+#endif
 
 long mrt_PBSetFPosSync(ParmBlkPtr a0)
 {
@@ -513,25 +668,33 @@ long mrt_PBFlushFileAsync(ParmBlkPtr a0)
     return (long)PBFlushFileAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenWDSync(WDPBPtr a0)
 {
     return (long)PBOpenWDSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenWDAsync(WDPBPtr a0)
 {
     return (long)PBOpenWDAsync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBCloseWDSync(WDPBPtr a0)
 {
     return (long)PBCloseWDSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBCloseWDAsync(WDPBPtr a0)
 {
     return (long)PBCloseWDAsync(a0);
 }
+#endif
 
 long mrt_PBCatMoveSync(CMovePBPtr a0)
 {
@@ -553,15 +716,19 @@ long mrt_PBDirCreateAsync(HParmBlkPtr a0)
     return (long)PBDirCreateAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetWDInfoSync(WDPBPtr a0)
 {
     return (long)PBGetWDInfoSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBGetWDInfoAsync(WDPBPtr a0)
 {
     return (long)PBGetWDInfoAsync(a0);
 }
+#endif
 
 long mrt_PBGetFCBInfoSync(FCBPBPtr a0)
 {
@@ -673,15 +840,19 @@ long mrt_PBCatSearchAsync(ParmBlkPtr a0)
     return (long)PBCatSearchAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenDFSync(ParmBlkPtr a0)
 {
     return (long)PBOpenDFSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBOpenDFAsync(ParmBlkPtr a0)
 {
     return (long)PBOpenDFAsync(a0);
 }
+#endif
 
 long mrt_PBHOpenDFSync(HParmBlkPtr a0)
 {
@@ -898,10 +1069,12 @@ long mrt_HDelete(long a0, long a1, ConstStringPtr a2)
     return (long)HDelete((INTEGER)a0, (LONGINT)a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetWDInfo(long a0, INTEGER * a1, LONGINT * a2, LONGINT * a3)
 {
     return (long)GetWDInfo((INTEGER)a0, a1, a2, a3);
 }
+#endif
 
 long mrt_FindFolder(long a0, long a1, long a2, int16_t * a3, int32_t * a4)
 {
@@ -958,40 +1131,75 @@ long mrt_NMRemove(NMRecPtr a0)
     return (long)NMRemove(a0);
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeAEEventHandlerUPP(AEEventHandlerUPP a0)
+{
+    DisposeAEEventHandlerUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeAECoercePtrUPP(AECoercePtrUPP a0)
+{
+    DisposeAECoercePtrUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeAECoerceDescUPP(AECoerceDescUPP a0)
+{
+    DisposeAECoerceDescUPP(a0);
+}
+#endif
+
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_table_alloc(AE_hdlr_table_h * a0, long a1, const void * a2, long a3, long a4)
 {
     return (long)_AE_hdlr_table_alloc(a0, (uint8_t)a1, a2, (int32_t)a3, (int32_t)a4);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_table_free(const void * a0, AE_hdlr_table_h * a1)
 {
     return (long)_AE_hdlr_table_free(a0, a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_install_unique(AE_hdlr_t * a0, AE_hdlr_selector_t * a1, const void * a2, AE_hdlr_table_h a3)
 {
     return (long)_AE_hdlr_install_unique(a0, a1, a2, a3);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_install(AE_hdlr_t * a0, AE_hdlr_selector_t * a1, const void * a2, AE_hdlr_table_h a3)
 {
     return (long)_AE_hdlr_install(a0, a1, a2, a3);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_delete(AE_hdlr_selector_t * a0, const void * a1, AE_hdlr_table_h a2)
 {
     return (long)_AE_hdlr_delete(a0, a1, a2);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_lookup(AE_hdlr_t * a0, AE_hdlr_selector_t * a1, const void * a2, AE_hdlr_table_h a3)
 {
     return (long)_AE_hdlr_lookup(a0, a1, a2, a3);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt__AE_hdlr_get_key(AE_hdlr_selector_t * a0, long a1, const void * a2, AE_hdlr_table_h a3)
 {
     return (long)_AE_hdlr_get_key(a0, (int32_t)a1, a2, a3);
 }
+#endif
 
 long mrt_AEGetCoercionHandler(long a0, long a1, AECoerceDescUPP * a2, int32_t * a3, Boolean * a4, long a5)
 {
@@ -1273,6 +1481,90 @@ void mrt_StringToNum(ConstStringPtr a0, LONGINT * a1)
     StringToNum(a0, a1);
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDTextUPP(QDTextUPP a0)
+{
+    DisposeQDTextUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDLineUPP(QDLineUPP a0)
+{
+    DisposeQDLineUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDRectUPP(QDRectUPP a0)
+{
+    DisposeQDRectUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDRRectUPP(QDRRectUPP a0)
+{
+    DisposeQDRRectUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDOvalUPP(QDOvalUPP a0)
+{
+    DisposeQDOvalUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDArcUPP(QDArcUPP a0)
+{
+    DisposeQDArcUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDPolyUPP(QDPolyUPP a0)
+{
+    DisposeQDPolyUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDRgnUPP(QDRgnUPP a0)
+{
+    DisposeQDRgnUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDBitsUPP(QDBitsUPP a0)
+{
+    DisposeQDBitsUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDCommentUPP(QDCommentUPP a0)
+{
+    DisposeQDCommentUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDGetPicUPP(QDGetPicUPP a0)
+{
+    DisposeQDGetPicUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeQDPutPicUPP(QDPutPicUPP a0)
+{
+    DisposeQDPutPicUPP(a0);
+}
+#endif
+
 void mrt_CopyBits(BitMap * a0, BitMap * a1, const Rect * a2, const Rect * a3, long a4, RgnHandle a5)
 {
     CopyBits(a0, a1, a2, a3, (INTEGER)a4, a5);
@@ -1328,30 +1620,38 @@ void mrt_ShieldCursor(Rect * a0, const Point *a1)
     ShieldCursor(a0, *a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitGraf(GrafPtr * a0)
 {
     InitGraf(a0);
 }
+#endif
 
 void mrt_SetPort(GrafPtr a0)
 {
     SetPort(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitPort(GrafPtr a0)
 {
     InitPort(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_OpenPort(GrafPtr a0)
 {
     OpenPort(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ClosePort(GrafPtr a0)
 {
     ClosePort(a0);
 }
+#endif
 
 void mrt_GetPort(GrafPtr * a0)
 {
@@ -2063,6 +2363,83 @@ void mrt_CopyDeepMask(BitMap * a0, BitMap * a1, BitMap * a2, const Rect * a3, co
     CopyDeepMask(a0, a1, a2, a3, a4, a5, (INTEGER)a6, a7);
 }
 
+#if TARGET_API_MAC_CARBON
+long mrt_GetPortTextFont(CGrafPtr a0)
+{
+    return (long)GetPortTextFont(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+long mrt_GetPortTextSize(CGrafPtr a0)
+{
+    return (long)GetPortTextSize(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+long mrt_GetPortTextFace(CGrafPtr a0)
+{
+    return (long)GetPortTextFace(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_QDFlushPortBuffer(CGrafPtr a0, RgnHandle a1)
+{
+    QDFlushPortBuffer(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_GetPortBounds(CGrafPtr a0, Rect * a1)
+{
+    GetPortBounds(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_GetPortVisibleRegion(CGrafPtr a0, RgnHandle a1)
+{
+    GetPortVisibleRegion(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_GetRegionBounds(RgnHandle a0, Rect * a1)
+{
+    GetRegionBounds(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+long mrt_GetPortBitMapForCopyBits(CGrafPtr a0)
+{
+    return (long)GetPortBitMapForCopyBits(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_GetQDGlobalsScreenBits(BitMap * a0)
+{
+    GetQDGlobalsScreenBits(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeWindowDefUPP(WindowDefUPP a0)
+{
+    DisposeWindowDefUPP(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_GetGrayRgn(void)
+{
+    return (long)GetGrayRgn();
+}
+#endif
+
 void mrt_SetWTitle(WindowPtr a0, ConstStringPtr a1)
 {
     SetWTitle(a0, a1);
@@ -2118,15 +2495,19 @@ void mrt_DrawGrowIcon(WindowPtr a0)
     DrawGrowIcon(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitWindows(void)
 {
     InitWindows();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_GetWMgrPort(GrafPtr * a0)
 {
     GetWMgrPort(a0);
 }
+#endif
 
 long mrt_NewWindow(void * a0, const Rect * a1, ConstStringPtr a2, long a3, long a4, WindowPtr a5, long a6, long a7)
 {
@@ -2138,10 +2519,12 @@ long mrt_GetNewWindow(long a0, void * a1, WindowPtr a2)
     return (long)GetNewWindow((INTEGER)a0, a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CloseWindow(WindowPtr a0)
 {
     CloseWindow(a0);
 }
+#endif
 
 long mrt_NewCWindow(void * a0, const Rect* a1, ConstStringPtr a2, long a3, long a4, WindowPtr a5, long a6, long a7)
 {
@@ -2203,10 +2586,12 @@ long mrt_CheckUpdate(EventRecord * a0)
     return (long)CheckUpdate(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SaveOld(WindowPeek a0)
 {
     SaveOld(a0);
 }
+#endif
 
 void mrt_PaintOne(WindowPeek a0, RgnHandle a1)
 {
@@ -2228,10 +2613,12 @@ void mrt_CalcVisBehind(WindowPeek a0, RgnHandle a1)
     CalcVisBehind(a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_DrawNew(WindowPeek a0, long a1)
 {
     DrawNew(a0, (Boolean)a1);
 }
+#endif
 
 long mrt_GetWVariant(WindowPtr a0)
 {
@@ -2278,25 +2665,33 @@ void mrt_SizeWindow(WindowPtr a0, long a1, long a2, long a3)
     SizeWindow(a0, (INTEGER)a1, (INTEGER)a2, (Boolean)a3);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InvalRect(const Rect * a0)
 {
     InvalRect(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InvalRgn(RgnHandle a0)
 {
     InvalRgn(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ValidRect(const Rect * a0)
 {
     ValidRect(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ValidRgn(RgnHandle a0)
 {
     ValidRgn(a0);
 }
+#endif
 
 void mrt_BeginUpdate(WindowPtr a0)
 {
@@ -2308,40 +2703,88 @@ void mrt_EndUpdate(WindowPtr a0)
     EndUpdate(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetWinColor(WindowPtr a0, CTabHandle a1)
 {
     SetWinColor(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetDeskCPat(PixPatHandle a0)
 {
     SetDeskCPat(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetAuxWin(WindowPtr a0, AuxWinHandle* a1)
 {
     return (long)GetAuxWin(a0, a1);
 }
+#endif
+
+long mrt_GetWindowKind(WindowRef a0)
+{
+    return (long)GetWindowKind(a0);
+}
+
+void mrt_SetPortWindowPort(WindowRef a0)
+{
+    SetPortWindowPort(a0);
+}
+
+void mrt_GetWindowPortBounds(WindowRef a0, Rect * a1)
+{
+    GetWindowPortBounds(a0, a1);
+}
+
+#if TARGET_API_MAC_CARBON
+long mrt_GetWindowPort(WindowRef a0)
+{
+    return (long)GetWindowPort(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_InvalWindowRect(WindowRef a0, const Rect * a1)
+{
+    InvalWindowRect(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDeviceLoopDrawingUPP(DeviceLoopDrawingUPP a0)
+{
+    DisposeDeviceLoopDrawingUPP(a0);
+}
+#endif
 
 void mrt_SetStdCProcs(CQDProcs * a0)
 {
     SetStdCProcs(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_OpenCPort(CGrafPtr a0)
 {
     OpenCPort(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitCPort(CGrafPtr a0)
 {
     InitCPort(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CloseCPort(CGrafPtr a0)
 {
     CloseCPort(a0);
 }
+#endif
 
 void mrt_RGBForeColor(RGBColor* a0)
 {
@@ -2477,6 +2920,13 @@ long mrt_TestDeviceAttribute(GDHandle a0, long a1)
 {
     return (long)TestDeviceAttribute(a0, (INTEGER)a1);
 }
+
+#if TARGET_CPU_PPC
+void mrt_ScreenRes(INTEGER* a0, INTEGER* a1)
+{
+    ScreenRes(a0, a1);
+}
+#endif
 
 long mrt_HasDepth(GDHandle a0, long a1, long a2, long a3)
 {
@@ -2688,6 +3138,13 @@ void mrt_ActivatePalette(WindowPtr a0)
     ActivatePalette(a0);
 }
 
+#if TARGET_CPU_PPC
+void mrt_SetPalette(WindowPtr a0, PaletteHandle a1, long a2)
+{
+    SetPalette(a0, a1, (Boolean)a2);
+}
+#endif
+
 void mrt_NSetPalette(WindowPtr a0, PaletteHandle a1, long a2)
 {
     NSetPalette(a0, a1, (INTEGER)a2);
@@ -2818,10 +3275,12 @@ void mrt_CopyPalette(PaletteHandle a0, PaletteHandle a1, long a2, long a3, long 
     CopyPalette(a0, a1, (int16_t)a2, (int16_t)a3, (int16_t)a4);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_GetCWMgrPort(CGrafPtr* a0)
 {
     GetCWMgrPort(a0);
 }
+#endif
 
 long mrt_NewGWorld(GWorldPtr* a0, long a1, const Rect* a2, CTabHandle a3, GDHandle a4, long a5)
 {
@@ -3038,6 +3497,55 @@ long mrt_GetIndSymbol(ConnectionID a0, long a1, Str255 a2, Ptr * a3, SymClass * 
     return (long)GetIndSymbol(a0, (LONGINT)a1, a2, a3, a4);
 }
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CRMGetCRMVersion(void)
+{
+    return (long)CRMGetCRMVersion();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CRMGetHeader(void)
+{
+    return (long)CRMGetHeader();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_CRMInstall(QElemPtr a0)
+{
+    CRMInstall(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CRMRemove(QElemPtr a0)
+{
+    return (long)CRMRemove(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CRMSearch(QElemPtr a0)
+{
+    return (long)CRMSearch(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_InitCRM(void)
+{
+    return (long)InitCRM();
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeControlActionUPP(ControlActionUPP a0)
+{
+    DisposeControlActionUPP(a0);
+}
+#endif
+
 void mrt_SetControlTitle(ControlHandle a0, ConstStringPtr a1)
 {
     SetControlTitle(a0, a1);
@@ -3123,10 +3631,12 @@ long mrt_GetControlVariant(ControlHandle a0)
     return (long)GetControlVariant(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetAuxiliaryControlRecord(ControlHandle a0, AuxCtlHandle * a1)
 {
     return (long)GetAuxiliaryControlRecord(a0, a1);
 }
+#endif
 
 long mrt_FindControl(const Point *a0, WindowPtr a1, ControlHandle * a2)
 {
@@ -3188,95 +3698,152 @@ void mrt_SizeControl(ControlHandle a0, long a1, long a2)
     SizeControl(a0, (INTEGER)a1, (INTEGER)a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetControlColor(ControlHandle a0, CCTabHandle a1)
 {
     SetControlColor(a0, a1);
 }
+#endif
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeControlDefUPP(ControlDefUPP a0)
+{
+    DisposeControlDefUPP(a0);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenDeskAcc(ConstStringPtr a0)
 {
     return (long)OpenDeskAcc(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CloseDeskAcc(long a0)
 {
     CloseDeskAcc((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SystemClick(EventRecord * a0, WindowPtr a1)
 {
     SystemClick(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SystemEdit(long a0)
 {
     return (long)SystemEdit((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SystemTask(void)
 {
     SystemTask();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SystemEvent(EventRecord * a0)
 {
     return (long)SystemEvent(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SystemMenu(long a0)
 {
     SystemMenu((LONGINT)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBControlSync(ParmBlkPtr a0)
 {
     return (long)PBControlSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBControlAsync(ParmBlkPtr a0)
 {
     return (long)PBControlAsync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBStatusSync(ParmBlkPtr a0)
 {
     return (long)PBStatusSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBStatusAsync(ParmBlkPtr a0)
 {
     return (long)PBStatusAsync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBKillIOSync(ParmBlkPtr a0)
 {
     return (long)PBKillIOSync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PBKillIOAsync(ParmBlkPtr a0)
 {
     return (long)PBKillIOAsync(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenDriver(ConstStringPtr a0, INTEGER * a1)
 {
     return (long)OpenDriver(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CloseDriver(long a0)
 {
     return (long)CloseDriver((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Control(long a0, long a1, const void * a2)
 {
     return (long)Control((INTEGER)a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Status(long a0, long a1, Ptr a2)
 {
     return (long)Status((INTEGER)a0, (INTEGER)a1, a2);
 }
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_KillIO(long a0)
+{
+    return (long)KillIO((INTEGER)a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetDCtlEntry(long a0)
+{
+    return (long)GetDCtlEntry((INTEGER)a0);
+}
+#endif
 
 void mrt_TESetText(Ptr a0, long a1, TEHandle a2)
 {
@@ -3433,10 +4000,12 @@ long mrt_TENumStyles(long a0, long a1, TEHandle a2)
     return (long)TENumStyles((LONGINT)a0, (LONGINT)a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_TEInit(void)
 {
     TEInit();
 }
+#endif
 
 long mrt_TENew(const Rect * a0, const Rect * a1)
 {
@@ -3473,15 +4042,85 @@ void mrt_TEDeactivate(TEHandle a0)
     TEDeactivate(a0);
 }
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_TESetWordBreak(ProcPtr a0, TEHandle a1)
+{
+    TESetWordBreak(a0, a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_TESetClickLoop(ProcPtr a0, TEHandle a1)
+{
+    TESetClickLoop(a0, a1);
+}
+#endif
+
 void mrt_TECalText(TEHandle a0)
 {
     TECalText(a0);
 }
 
+#if TARGET_CPU_PPC
+long mrt_TEFromScrap(void)
+{
+    return (long)TEFromScrap();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_TEToScrap(void)
+{
+    return (long)TEToScrap();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_TEScrapHandle(void)
+{
+    return (long)TEScrapHandle();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_TEGetScrapLength(void)
+{
+    return (long)TEGetScrapLength();
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_TESetScrapLength(long a0)
+{
+    TESetScrapLength((LONGINT)a0);
+}
+#endif
+
 long mrt_TEFeatureFlag(long a0, long a1, TEHandle a2)
 {
     return (long)TEFeatureFlag((int16_t)a0, (int16_t)a1, a2);
 }
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeModalFilterUPP(ModalFilterUPP a0)
+{
+    DisposeModalFilterUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeModalFilterYDUPP(ModalFilterYDUPP a0)
+{
+    DisposeModalFilterYDUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeUserItemUPP(UserItemUPP a0)
+{
+    DisposeUserItemUPP(a0);
+}
+#endif
 
 long mrt_Alert(long a0, ModalFilterUPP a1)
 {
@@ -3503,25 +4142,33 @@ long mrt_CautionAlert(long a0, ModalFilterUPP a1)
     return (long)CautionAlert((INTEGER)a0, a1);
 }
 
+#if TARGET_CPU_68K
 void mrt_CouldAlert(long a0)
 {
     CouldAlert((INTEGER)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_FreeAlert(long a0)
 {
     FreeAlert((INTEGER)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_CouldDialog(long a0)
 {
     CouldDialog((INTEGER)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_FreeDialog(long a0)
 {
     FreeDialog((INTEGER)a0);
 }
+#endif
 
 long mrt_NewDialog(void * a0, const Rect * a1, ConstStringPtr a2, long a3, long a4, WindowPtr a5, long a6, long a7, Handle a8)
 {
@@ -3533,10 +4180,12 @@ long mrt_GetNewDialog(long a0, void * a1, WindowPtr a2)
     return (long)GetNewDialog((INTEGER)a0, a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CloseDialog(DialogPtr a0)
 {
     CloseDialog(a0);
 }
+#endif
 
 void mrt_DisposeDialog(DialogPtr a0)
 {
@@ -3573,15 +4222,54 @@ long mrt_DialogSelect(EventRecord * a0, DialogPtr * a1, INTEGER * a2)
     return (long)DialogSelect(a0, a1, a2);
 }
 
+#if TARGET_CPU_PPC
+void mrt_DialogCut(DialogPtr a0)
+{
+    DialogCut(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_DialogCopy(DialogPtr a0)
+{
+    DialogCopy(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_DialogPaste(DialogPtr a0)
+{
+    DialogPaste(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_DialogDelete(DialogPtr a0)
+{
+    DialogDelete(a0);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 void mrt_ErrorSound(SoundUPP a0)
 {
     ErrorSound(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitDialogs(ProcPtr a0)
 {
     InitDialogs(a0);
 }
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_SetDialogFont(long a0)
+{
+    SetDialogFont((INTEGER)a0);
+}
+#endif
 
 void mrt_ParamText(ConstStringPtr a0, ConstStringPtr a1, ConstStringPtr a2, ConstStringPtr a3)
 {
@@ -3612,6 +4300,20 @@ void mrt_SelectDialogItemText(DialogPtr a0, long a1, long a2, long a3)
 {
     SelectDialogItemText(a0, (INTEGER)a1, (INTEGER)a2, (INTEGER)a3);
 }
+
+#if TARGET_CPU_PPC
+long mrt_GetAlertStage(void)
+{
+    return (long)GetAlertStage();
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_ResetAlertStage(void)
+{
+    ResetAlertStage();
+}
+#endif
 
 void mrt_HideDialogItem(DialogPtr a0, long a1)
 {
@@ -3648,35 +4350,89 @@ long mrt_SetDialogTracksCursor(DialogPtr a0, long a1)
     return (long)SetDialogTracksCursor(a0, (Boolean)a1);
 }
 
+#if TARGET_CPU_PPC
+void mrt_AppendDITL(DialogPtr a0, Handle a1, long a2)
+{
+    AppendDITL(a0, a1, (DITLMethod)a2);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_ShortenDITL(DialogPtr a0, long a1)
+{
+    ShortenDITL(a0, (int16_t)a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_CountDITL(DialogPtr a0)
+{
+    return (long)CountDITL(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_DiskEject(long a0)
+{
+    return (long)DiskEject((INTEGER)a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_SetTagBuffer(Ptr a0)
+{
+    return (long)SetTagBuffer(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_DriveStatus(long a0, DrvSts * a1)
+{
+    return (long)DriveStatus((INTEGER)a0, a1);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 void mrt_DILoad(void)
 {
     DILoad();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_DIUnload(void)
 {
     DIUnload();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_DIBadMount(const Point *a0, long a1)
 {
     return (long)DIBadMount(*a0, (LONGINT)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_DIFormat(long a0)
 {
     return (long)DIFormat((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_DIVerify(long a0)
 {
     return (long)DIVerify((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_DIZero(long a0, StringPtr a1)
 {
     return (long)DIZero((INTEGER)a0, a1);
 }
+#endif
 
 long mrt_GetCurrentProcess(ProcessSerialNumber * a0)
 {
@@ -3708,25 +4464,71 @@ long mrt_WakeUpProcess(ProcessSerialNumber * a0)
     return (long)WakeUpProcess(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetProcessSerialNumberFromPortName(PPCPortPtr a0, ProcessSerialNumber * a1)
 {
     return (long)GetProcessSerialNumberFromPortName(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetPortNameFromProcessSerialNumber(PPCPortPtr a0, ProcessSerialNumber * a1)
 {
     return (long)GetPortNameFromProcessSerialNumber(a0, a1);
 }
+#endif
 
 long mrt_LaunchApplication(LaunchParamBlockRec * a0)
 {
     return (long)LaunchApplication(a0);
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDMNotificationUPP(DMNotificationUPP a0)
+{
+    DisposeDMNotificationUPP(a0);
+}
+#endif
+
 long mrt_DMRegisterNotifyProc(DMNotificationUPP a0, ProcessSerialNumber * a1)
 {
     return (long)DMRegisterNotifyProc(a0, a1);
 }
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDragTrackingHandlerUPP(DragTrackingHandlerUPP a0)
+{
+    DisposeDragTrackingHandlerUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDragReceiveHandlerUPP(DragReceiveHandlerUPP a0)
+{
+    DisposeDragReceiveHandlerUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDragSendDataUPP(DragSendDataUPP a0)
+{
+    DisposeDragSendDataUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDragInputUPP(DragInputUPP a0)
+{
+    DisposeDragInputUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeDragDrawingUPP(DragDrawingUPP a0)
+{
+    DisposeDragDrawingUPP(a0);
+}
+#endif
 
 long mrt_InstallTrackingHandler(DragTrackingHandlerUPP a0, WindowRef a1, void * a2)
 {
@@ -3948,65 +4750,85 @@ long mrt_SndSoundManagerVersion(void)
     return (long)SndSoundManagerVersion();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_MACEVersion(void)
 {
     return (long)MACEVersion();
 }
+#endif
 
 long mrt_SPBVersion(void)
 {
     return (long)SPBVersion();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndStartFilePlay(SndChannelPtr a0, long a1, long a2, long a3, Ptr a4, AudioSelectionPtr a5, ProcPtr a6, long a7)
 {
     return (long)SndStartFilePlay(a0, (INTEGER)a1, (INTEGER)a2, (LONGINT)a3, a4, a5, a6, (Boolean)a7);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndPauseFilePlay(SndChannelPtr a0)
 {
     return (long)SndPauseFilePlay(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndStopFilePlay(SndChannelPtr a0, long a1)
 {
     return (long)SndStopFilePlay(a0, (Boolean)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndPlayDoubleBuffer(SndChannelPtr a0, SndDoubleBufferHeaderPtr a1)
 {
     return (long)SndPlayDoubleBuffer(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_Comp3to1(Ptr a0, Ptr a1, long a2, Ptr a3, Ptr a4, long a5, long a6)
 {
     Comp3to1(a0, a1, (LONGINT)a2, a3, a4, (LONGINT)a5, (LONGINT)a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_Comp6to1(Ptr a0, Ptr a1, long a2, Ptr a3, Ptr a4, long a5, long a6)
 {
     Comp6to1(a0, a1, (LONGINT)a2, a3, a4, (LONGINT)a5, (LONGINT)a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_Exp1to3(Ptr a0, Ptr a1, long a2, Ptr a3, Ptr a4, long a5, long a6)
 {
     Exp1to3(a0, a1, (LONGINT)a2, a3, a4, (LONGINT)a5, (LONGINT)a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_Exp1to6(Ptr a0, Ptr a1, long a2, Ptr a3, Ptr a4, long a5, long a6)
 {
     Exp1to6(a0, a1, (LONGINT)a2, a3, a4, (LONGINT)a5, (LONGINT)a6);
 }
+#endif
 
 long mrt_SndRecord(ProcPtr a0, const Point *a1, long a2, Handle * a3)
 {
     return (long)SndRecord(a0, *a1, (OSType)a2, a3);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndRecordToFile(ProcPtr a0, const Point *a1, long a2, long a3)
 {
     return (long)SndRecordToFile(a0, *a1, (OSType)a2, (INTEGER)a3);
 }
+#endif
 
 long mrt_SPBOpenDevice(ConstStringPtr a0, long a1, LONGINT * a2)
 {
@@ -4023,10 +4845,12 @@ long mrt_SPBRecord(SPBPtr a0, long a1)
     return (long)SPBRecord(a0, (Boolean)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SPBRecordToFile(long a0, SPBPtr a1, long a2)
 {
     return (long)SPBRecordToFile((INTEGER)a0, a1, (Boolean)a2);
 }
+#endif
 
 long mrt_SPBPauseRecording(long a0)
 {
@@ -4158,10 +4982,12 @@ long mrt_SndNewChannel(SndChannelPtr * a0, long a1, long a2, SndCallbackUPP a3)
     return (long)SndNewChannel(a0, (INTEGER)a1, (LONGINT)a2, a3);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndAddModifier(SndChannelPtr a0, ProcPtr a1, long a2, long a3)
 {
     return (long)SndAddModifier(a0, a1, (INTEGER)a2, (LONGINT)a3);
 }
+#endif
 
 long mrt_SndDoCommand(SndChannelPtr a0, SndCommand * a1, long a2)
 {
@@ -4173,190 +4999,395 @@ long mrt_SndDoImmediate(SndChannelPtr a0, SndCommand * a1)
     return (long)SndDoImmediate(a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SndControl(long a0, SndCommand * a1)
 {
     return (long)SndControl((INTEGER)a0, a1);
 }
+#endif
 
 long mrt_SndDisposeChannel(SndChannelPtr a0, long a1)
 {
     return (long)SndDisposeChannel(a0, (Boolean)a1);
 }
 
+#if TARGET_CPU_68K
 void mrt_FinaleUnknown1(void)
 {
     FinaleUnknown1();
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_FinaleUnknown2(long a0, long a1, Ptr a2, Ptr a3)
 {
     return (long)FinaleUnknown2((ResType)a0, (LONGINT)a1, a2, a3);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_DirectorUnknown3(void)
 {
     return (long)DirectorUnknown3();
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_DirectorUnknown4(long a0, long a1, Ptr a2, Ptr a3)
 {
     return (long)DirectorUnknown4((ResType)a0, (INTEGER)a1, a2, a3);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CurrentExecutionLevel(void)
+{
+    return (long)CurrentExecutionLevel();
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_UpTime(AbsoluteTime *out)
+{
+    *out = UpTime();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_AbsoluteDeltaToDuration(const AbsoluteTime *a0, const AbsoluteTime *a1)
+{
+    return (long)AbsoluteDeltaToDuration(*a0, *a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_DurationToAbsolute(long a0, AbsoluteTime *out)
+{
+    *out = DurationToAbsolute((Duration)a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_AddDurationToAbsolute(long a0, const AbsoluteTime *a1, AbsoluteTime *out)
+{
+    *out = AddDurationToAbsolute((Duration)a0, *a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_DelayFor(long a0)
+{
+    return (long)DelayFor((Duration)a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_DelayForHardware(const AbsoluteTime *a0)
+{
+    return (long)DelayForHardware(*a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_SetInterruptTimer(const AbsoluteTime * a0, SecondaryInterruptHandler2 a1, void * a2, TimerID * a3)
+{
+    return (long)SetInterruptTimer(a0, a1, a2, a3);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CancelTimer(TimerID a0, AbsoluteTime * a1)
+{
+    return (long)CancelTimer(a0, a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_SynchronizeIO(void)
+{
+    SynchronizeIO();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_InstallInterruptFunctions(InterruptSetID a0, long a1, void * a2, InterruptHandler a3, InterruptEnabler a4, InterruptDisabler a5)
+{
+    return (long)InstallInterruptFunctions(a0, (InterruptMemberNumber)a1, a2, a3, a4, a5);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetInterruptFunctions(InterruptSetID a0, long a1, void ** a2, InterruptHandler * a3, InterruptEnabler * a4, InterruptDisabler * a5)
+{
+    return (long)GetInterruptFunctions(a0, (InterruptMemberNumber)a1, a2, a3, a4, a5);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_PoolAllocateResident(long a0, long a1)
+{
+    return (long)PoolAllocateResident((ByteCount)a0, (Boolean)a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_PoolDeallocate(LogicalAddress a0)
+{
+    return (long)PoolDeallocate(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_MemAllocatePhysicallyContiguous(long a0, long a1)
+{
+    return (long)MemAllocatePhysicallyContiguous((ByteCount)a0, (Boolean)a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_MemDeallocatePhysicallyContiguous(LogicalAddress a0)
+{
+    return (long)MemDeallocatePhysicallyContiguous(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetLogicalPageSize(void)
+{
+    return (long)GetLogicalPageSize();
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_PrepareMemoryForIO(IOPreparationTable * a0)
+{
+    return (long)PrepareMemoryForIO(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_CheckpointIO(IOPreparationID a0, long a1)
+{
+    return (long)CheckpointIO(a0, (IOCheckpointOptions)a1);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_InitEditionPackVersion(long a0)
 {
     return (long)InitEditionPackVersion((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewSection(EditionContainerSpecPtr a0, FSSpecPtr a1, long a2, long a3, long a4, SectionHandle * a5)
 {
     return (long)NewSection(a0, a1, (SectionType)a2, (int32_t)a3, (UpdateMode)a4, a5);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_RegisterSection(FSSpecPtr a0, SectionHandle a1, Boolean * a2)
 {
     return (long)RegisterSection(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_UnRegisterSection(SectionHandle a0)
 {
     return (long)UnRegisterSection(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IsRegisteredSection(SectionHandle a0)
 {
     return (long)IsRegisteredSection(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_AssociateSection(SectionHandle a0, FSSpecPtr a1)
 {
     return (long)AssociateSection(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CreateEditionContainerFile(FSSpecPtr a0, long a1, long a2)
 {
     return (long)CreateEditionContainerFile(a0, (OSType)a1, (ScriptCode)a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_DeleteEditionContainerFile(FSSpecPtr a0)
 {
     return (long)DeleteEditionContainerFile(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SetEditionFormatMark(EditionRefNum a0, FormatType a1, long a2)
 {
     return (long)SetEditionFormatMark(a0, a1, (int32_t)a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetEditionFormatMark(EditionRefNum a0, FormatType a1, int32_t * a2)
 {
     return (long)GetEditionFormatMark(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenEdition(SectionHandle a0, EditionRefNum * a1)
 {
     return (long)OpenEdition(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_EditionHasFormat(EditionRefNum a0, FormatType a1, Size * a2)
 {
     return (long)EditionHasFormat(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_ReadEdition(EditionRefNum a0, FormatType a1, Ptr a2, long a3)
 {
     return (long)ReadEdition(a0, a1, a2, (Size)a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenNewEdition(SectionHandle a0, long a1, FSSpecPtr a2, EditionRefNum * a3)
 {
     return (long)OpenNewEdition(a0, (OSType)a1, a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_WriteEdition(EditionRefNum a0, FormatType a1, Ptr a2, long a3)
 {
     return (long)WriteEdition(a0, a1, a2, (Size)a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CloseEdition(EditionRefNum a0, long a1)
 {
     return (long)CloseEdition(a0, (Boolean)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetLastEditionContainerUsed(EditionContainerSpecPtr a0)
 {
     return (long)GetLastEditionContainerUsed(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewSubscriberDialog(NewSubscriberReplyPtr a0)
 {
     return (long)NewSubscriberDialog(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewPublisherDialog(NewSubscriberReplyPtr a0)
 {
     return (long)NewPublisherDialog(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SectionOptionsDialog(SectionOptionsReply * a0)
 {
     return (long)SectionOptionsDialog(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewSubscriberExpDialog(NewSubscriberReplyPtr a0, const Point *a1, long a2, ExpDialogHookUPP a3, ExpModalFilterUPP a4, Ptr a5)
 {
     return (long)NewSubscriberExpDialog(a0, *a1, (int16_t)a2, a3, a4, a5);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewPublisherExpDialog(NewPublisherReplyPtr a0, const Point *a1, long a2, ExpDialogHookUPP a3, ExpModalFilterUPP a4, Ptr a5)
 {
     return (long)NewPublisherExpDialog(a0, *a1, (int16_t)a2, a3, a4, a5);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SectionOptionsExpDialog(SectionOptionsReply * a0, const Point *a1, long a2, ExpDialogHookUPP a3, ExpModalFilterUPP a4, Ptr a5)
 {
     return (long)SectionOptionsExpDialog(a0, *a1, (int16_t)a2, a3, a4, a5);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetEditionInfo(SectionHandle a0, EditionInfoPtr a1)
 {
     return (long)GetEditionInfo(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GoToPublisherSection(EditionContainerSpecPtr a0)
 {
     return (long)GoToPublisherSection(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetStandardFormats(EditionContainerSpecPtr a0, FormatType * a1, Handle a2, Handle a3, Handle a4)
 {
     return (long)GetStandardFormats(a0, a1, a2, a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetEditionOpenerProc(EditionOpenerUPP * a0)
 {
     return (long)GetEditionOpenerProc(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SetEditionOpenerProc(EditionOpenerUPP a0)
 {
     return (long)SetEditionOpenerProc(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CallEditionOpenerProc(long a0, EditionOpenerParamBlock * a1, EditionOpenerUPP a2)
 {
     return (long)CallEditionOpenerProc((EditionOpenerVerb)a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CallFormatIOProc(long a0, FormatIOParamBlock * a1, FormatIOUPP a2)
 {
     return (long)CallFormatIOProc((FormatIOVerb)a0, a1, a2);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_ExecutorUnixMount(CInfoPBRec * a0)
 {
     return (long)ExecutorUnixMount(a0);
 }
+#endif
 
 long mrt_PBDTGetPath(DTPBPtr a0)
 {
@@ -4503,10 +5534,12 @@ long mrt_PBDTDeleteAsync(DTPBPtr a0)
     return (long)PBDTDeleteAsync(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitFonts(void)
 {
     InitFonts();
 }
+#endif
 
 void mrt_GetFontName(long a0, StringPtr a1)
 {
@@ -4523,10 +5556,12 @@ long mrt_RealFont(long a0, long a1)
     return (long)RealFont((INTEGER)a0, (INTEGER)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetFontLock(long a0)
 {
     SetFontLock((Boolean)a0);
 }
+#endif
 
 long mrt_FMSwapFont(FMInput * a0)
 {
@@ -4578,10 +5613,19 @@ long mrt_GetPreserveGlyph(void)
     return (long)GetPreserveGlyph();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_FlushFonts(void)
 {
     return (long)FlushFonts();
 }
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeSelectorFunctionUPP(SelectorFunctionUPP a0)
+{
+    DisposeSelectorFunctionUPP(a0);
+}
+#endif
 
 long mrt_Gestalt(long a0, LONGINT * a1)
 {
@@ -4608,10 +5652,12 @@ void mrt_ClearMenuBar(void)
     ClearMenuBar();
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitMenus(void)
 {
     InitMenus();
 }
+#endif
 
 long mrt_NewMenu(long a0, ConstStringPtr a1)
 {
@@ -4713,20 +5759,26 @@ void mrt_GetMenuItemText(MenuHandle a0, long a1, StringPtr a2)
     GetMenuItemText(a0, (INTEGER)a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_DisableItem(MenuHandle a0, long a1)
 {
     DisableItem(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_EnableItem(MenuHandle a0, long a1)
 {
     EnableItem(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CheckItem(MenuHandle a0, long a1, long a2)
 {
     CheckItem(a0, (INTEGER)a1, (Boolean)a2);
 }
+#endif
 
 void mrt_SetItemMark(MenuHandle a0, long a1, long a2)
 {
@@ -4758,25 +5810,31 @@ void mrt_GetItemStyle(MenuHandle a0, long a1, INTEGER * a2)
     GetItemStyle(a0, (INTEGER)a1, a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CountMItems(MenuHandle a0)
 {
     return (long)CountMItems(a0);
 }
+#endif
 
 long mrt_GetMenuHandle(long a0)
 {
     return (long)GetMenuHandle((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetMenuFlash(long a0)
 {
     SetMenuFlash((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitProcMenu(long a0)
 {
     InitProcMenu((INTEGER)a0);
 }
+#endif
 
 long mrt_MenuChoice(void)
 {
@@ -4833,110 +5891,178 @@ void mrt_InvalMenuBar(void)
     InvalMenuBar();
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeMenuDefUPP(MenuDefUPP a0)
+{
+    DisposeMenuDefUPP(a0);
+}
+#endif
+
+void mrt_CheckMenuItem(MenuHandle a0, long a1, long a2)
+{
+    CheckMenuItem(a0, (INTEGER)a1, (Boolean)a2);
+}
+
+#if TARGET_API_MAC_CARBON
+void mrt_EnableMenuItem(MenuHandle a0, long a1)
+{
+    EnableMenuItem(a0, (INTEGER)a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisableMenuItem(MenuHandle a0, long a1)
+{
+    DisableMenuItem(a0, (INTEGER)a1);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetBalloons(void)
 {
     return (long)HMGetBalloons();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMSetBalloons(long a0)
 {
     return (long)HMSetBalloons((Boolean)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMIsBalloon(void)
 {
     return (long)HMIsBalloon();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMShowBalloon(HMMessageRecord * a0, const Point *a1, RectPtr a2, Ptr a3, long a4, long a5, long a6)
 {
     return (long)HMShowBalloon(a0, *a1, a2, a3, (INTEGER)a4, (INTEGER)a5, (INTEGER)a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMShowMenuBalloon(long a0, long a1, long a2, long a3, const Point *a4, RectPtr a5, Ptr a6, long a7, long a8)
 {
     return (long)HMShowMenuBalloon((INTEGER)a0, (INTEGER)a1, (LONGINT)a2, (LONGINT)a3, *a4, a5, a6, (INTEGER)a7, (INTEGER)a8);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMRemoveBalloon(void)
 {
     return (long)HMRemoveBalloon();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetHelpMenuHandle(MenuHandle * a0)
 {
     return (long)HMGetHelpMenuHandle(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetFont(INTEGER * a0)
 {
     return (long)HMGetFont(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetFontSize(INTEGER * a0)
 {
     return (long)HMGetFontSize(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMSetFont(long a0)
 {
     return (long)HMSetFont((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMSetFontSize(long a0)
 {
     return (long)HMSetFontSize((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMSetDialogResID(long a0)
 {
     return (long)HMSetDialogResID((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetDialogResID(INTEGER * a0)
 {
     return (long)HMGetDialogResID(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMSetMenuResID(long a0, long a1)
 {
     return (long)HMSetMenuResID((INTEGER)a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetMenuResID(INTEGER * a0, INTEGER * a1)
 {
     return (long)HMGetMenuResID(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMScanTemplateItems(long a0, long a1, long a2)
 {
     return (long)HMScanTemplateItems((INTEGER)a0, (INTEGER)a1, (ResType)a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMBalloonRect(HMMessageRecord * a0, Rect * a1)
 {
     return (long)HMBalloonRect(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMBalloonPict(HMMessageRecord * a0, PicHandle * a1)
 {
     return (long)HMBalloonPict(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetBalloonWindow(WindowPtr * a0)
 {
     return (long)HMGetBalloonWindow(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMExtractHelpMsg(long a0, long a1, long a2, long a3, HMMessageRecord * a4)
 {
     return (long)HMExtractHelpMsg((ResType)a0, (INTEGER)a1, (INTEGER)a2, (INTEGER)a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HMGetIndHelpMsg(long a0, long a1, long a2, long a3, LONGINT * a4, const Point *a5, Rect * a6, INTEGER * a7, INTEGER * a8, HMMessageRecord * a9, INTEGER * a10)
 {
     return (long)HMGetIndHelpMsg((ResType)a0, (INTEGER)a1, (INTEGER)a2, (INTEGER)a3, a4, *a5, a6, a7, a8, a9, a10);
 }
+#endif
 
 long mrt_PlotIconID(const Rect * a0, long a1, long a2, long a3)
 {
@@ -5113,100 +6239,158 @@ long mrt_SetIconCacheProc(Handle a0, IconGetterUPP a1)
     return (long)SetIconCacheProc(a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IUDatePString(long a0, long a1, StringPtr a2, Handle a3)
 {
     IUDatePString((LONGINT)a0, (DateForm)a1, a2, a3);
 }
+#endif
 
 long mrt_GetIntlResource(long a0)
 {
     return (long)GetIntlResource((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IUDateString(long a0, long a1, StringPtr a2)
 {
     IUDateString((LONGINT)a0, (DateForm)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IUTimePString(long a0, long a1, StringPtr a2, Handle a3)
 {
     IUTimePString((LONGINT)a0, (Boolean)a1, a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IUTimeString(long a0, long a1, StringPtr a2)
 {
     IUTimeString((LONGINT)a0, (Boolean)a1, a2);
 }
+#endif
 
 long mrt_IsMetric(void)
 {
     return (long)IsMetric();
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetIntlResource(long a0, long a1, Handle a2)
 {
     SetIntlResource((INTEGER)a0, (INTEGER)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IUMagString(Ptr a0, Ptr a1, long a2, long a3)
 {
     return (long)IUMagString(a0, a1, (INTEGER)a2, (INTEGER)a3);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_IUCompString(ConstStringPtr a0, ConstStringPtr a1)
+{
+    return (long)IUCompString(a0, a1);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_IUMagIDString(Ptr a0, Ptr a1, long a2, long a3)
 {
     return (long)IUMagIDString(a0, a1, (INTEGER)a2, (INTEGER)a3);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_IUEqualString(ConstStringPtr a0, ConstStringPtr a1)
+{
+    return (long)IUEqualString(a0, a1);
+}
+#endif
+
+#if TARGET_CPU_68K
 void mrt_IUMystery(Ptr a0, Ptr a1, long a2, long a3)
 {
     IUMystery(a0, a1, (INTEGER)a2, (INTEGER)a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IULDateString(LongDateTime * a0, long a1, Str255 a2, Handle a3)
 {
     IULDateString(a0, (DateForm)a1, a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_IULTimeString(LongDateTime * a0, long a1, Str255 a2, Handle a3)
 {
     IULTimeString(a0, (Boolean)a1, a2, a3);
 }
+#endif
 
 void mrt_ClearIntlResourceCache(void)
 {
     ClearIntlResourceCache();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IUMagPString(Ptr a0, Ptr a1, long a2, long a3, Handle a4)
 {
     return (long)IUMagPString(a0, a1, (INTEGER)a2, (INTEGER)a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IUMagIDPString(Ptr a0, Ptr a1, long a2, long a3, Handle a4)
 {
     return (long)IUMagIDPString(a0, a1, (INTEGER)a2, (INTEGER)a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IUScriptOrder(long a0, long a1)
 {
     return (long)IUScriptOrder((ScriptCode)a0, (ScriptCode)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IULangOrder(long a0, long a1)
 {
     return (long)IULangOrder((LangCode)a0, (LangCode)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_IUTextOrder(Ptr a0, Ptr a1, long a2, long a3, long a4, long a5, long a6, long a7)
 {
     return (long)IUTextOrder(a0, a1, (INTEGER)a2, (INTEGER)a3, (ScriptCode)a4, (ScriptCode)a5, (LangCode)a6, (LangCode)a7);
 }
+#endif
 
 void mrt_GetIntlResourceTable(long a0, long a1, Handle * a2, LONGINT * a3, LONGINT * a4)
 {
     GetIntlResourceTable((ScriptCode)a0, (INTEGER)a1, a2, a3, a4);
 }
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeListClickLoopUPP(ListClickLoopUPP a0)
+{
+    DisposeListClickLoopUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeListDefUPP(ListDefUPP a0)
+{
+    DisposeListDefUPP(a0);
+}
+#endif
 
 void mrt_LGetCellDataLocation(INTEGER * a0, INTEGER * a1, const Cell *a2, ListHandle a3)
 {
@@ -5338,15 +6522,24 @@ long mrt_LGetSelect(long a0, Cell * a1, ListHandle a2)
     return (long)LGetSelect((Boolean)a0, a1, a2);
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeGrowZoneUPP(GrowZoneUPP a0)
+{
+    DisposeGrowZoneUPP(a0);
+}
+#endif
+
 long mrt_NewEmptyHandle(void)
 {
     return (long)NewEmptyHandle();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewEmptyHandleSys(void)
 {
     return (long)NewEmptyHandleSys();
 }
+#endif
 
 long mrt_NewHandle(long a0)
 {
@@ -5358,25 +6551,31 @@ long mrt_NewHandleClear(long a0)
     return (long)NewHandleClear((Size)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewHandleSys(long a0)
 {
     return (long)NewHandleSys((Size)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewHandleSysClear(long a0)
 {
     return (long)NewHandleSysClear((Size)a0);
 }
+#endif
 
 long mrt_RecoverHandle(Ptr a0)
 {
     return (long)RecoverHandle(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_RecoverHandleSys(Ptr a0)
 {
     return (long)RecoverHandleSys(a0);
 }
+#endif
 
 long mrt_NewPtr(long a0)
 {
@@ -5388,75 +6587,91 @@ long mrt_NewPtrClear(long a0)
     return (long)NewPtrClear((Size)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewPtrSys(long a0)
 {
     return (long)NewPtrSys((Size)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewPtrSysClear(long a0)
 {
     return (long)NewPtrSysClear((Size)a0);
 }
+#endif
 
 long mrt_FreeMem(void)
 {
     return (long)FreeMem();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_FreeMemSys(void)
 {
     return (long)FreeMemSys();
 }
+#endif
 
 long mrt_MaxMem(Size * a0)
 {
     return (long)MaxMem(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_MaxMemSys(Size * a0)
 {
     return (long)MaxMemSys(a0);
 }
+#endif
 
 long mrt_CompactMem(long a0)
 {
     return (long)CompactMem((Size)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CompactMemSys(long a0)
 {
     return (long)CompactMemSys((Size)a0);
 }
+#endif
 
 void mrt_ReserveMem(long a0)
 {
     ReserveMem((Size)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ReserveMemSys(long a0)
 {
     ReserveMemSys((Size)a0);
 }
+#endif
 
 void mrt_PurgeMem(long a0)
 {
     PurgeMem((Size)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PurgeMemSys(long a0)
 {
     PurgeMemSys((Size)a0);
 }
+#endif
 
 long mrt_MaxBlock(void)
 {
     return (long)MaxBlock();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_MaxBlockSys(void)
 {
     return (long)MaxBlockSys();
 }
+#endif
 
 void mrt_PurgeSpace(Size * a0, Size * a1)
 {
@@ -5503,30 +6718,45 @@ void mrt_HClrRBit(Handle a0)
     HClrRBit(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitApplZone(void)
 {
     InitApplZone();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetApplBase(Ptr a0)
 {
     SetApplBase(a0);
 }
+#endif
 
 void mrt_MoreMasters(void)
 {
     MoreMasters();
 }
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_InitZone(GrowZoneUPP a0, long a1, Ptr a2, THz a3)
+{
+    InitZone(a0, (int16_t)a1, a2, a3);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_GetZone(void)
 {
     return (long)GetZone();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetZone(THz a0)
 {
     SetZone(a0);
 }
+#endif
 
 void mrt_DisposeHandle(Handle a0)
 {
@@ -5543,10 +6773,12 @@ void mrt_SetHandleSize(Handle a0, long a1)
     SetHandleSize(a0, (Size)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_HandleZone(Handle a0)
 {
     return (long)HandleZone(a0);
 }
+#endif
 
 void mrt_ReallocateHandle(Handle a0, long a1)
 {
@@ -5568,10 +6800,12 @@ void mrt_SetPtrSize(Ptr a0, long a1)
     SetPtrSize(a0, (Size)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PtrZone(Ptr a0)
 {
     return (long)PtrZone(a0);
 }
+#endif
 
 void mrt_BlockMove(const void * a0, void * a1, long a2)
 {
@@ -5583,20 +6817,24 @@ void mrt_BlockMoveData(const void * a0, void * a1, long a2)
     BlockMoveData(a0, a1, (Size)a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_MaxApplZone(void)
 {
     MaxApplZone();
 }
+#endif
 
 void mrt_MoveHHi(Handle a0)
 {
     MoveHHi(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetApplLimit(Ptr a0)
 {
     SetApplLimit(a0);
 }
+#endif
 
 void mrt_SetGrowZone(GrowZoneUPP a0)
 {
@@ -5608,15 +6846,52 @@ void mrt_EmptyHandle(Handle a0)
     EmptyHandle(a0);
 }
 
+#if TARGET_CPU_PPC
+void mrt_HLockHi(Handle a0)
+{
+    HLockHi(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_SystemZone(void)
+{
+    return (long)SystemZone();
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_ApplicationZone(void)
 {
     return (long)ApplicationZone();
 }
+#endif
 
 long mrt_StackSpace(void)
 {
     return (long)StackSpace();
 }
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetApplLimit(void)
+{
+    return (long)GetApplLimit();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_TopMem(void)
+{
+    return (long)TopMem();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_GZSaveHnd(void)
+{
+    return (long)GZSaveHnd();
+}
+#endif
 
 long mrt_TempFreeMem(void)
 {
@@ -5653,80 +6928,353 @@ void mrt_TempDisposeHandle(Handle a0, OSErr * a1)
     TempDisposeHandle(a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewRoutineDescriptor(ProcPtr a0, long a1, long a2)
 {
     return (long)NewRoutineDescriptor(a0, (ProcInfoType)a1, (ISAType)a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_DisposeRoutineDescriptor(UniversalProcPtr a0)
 {
     DisposeRoutineDescriptor(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NewFatRoutineDescriptor(ProcPtr a0, ProcPtr a1, long a2)
 {
     return (long)NewFatRoutineDescriptor(a0, a1, (ProcInfoType)a2);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_SaveMixedModeState(void * a0, long a1)
 {
     return (long)SaveMixedModeState(a0, (uint32_t)a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_RestoreMixedModeState(void * a0, long a1)
 {
     return (long)RestoreMixedModeState(a0, (uint32_t)a1);
 }
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_RegistryEntryIDDispose(RegEntryID * a0)
+{
+    RegistryEntryIDDispose(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryEntryIterateCreate(RegEntryIter * a0)
+{
+    return (long)RegistryEntryIterateCreate(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_RegistryEntryIterateDispose(RegEntryIter * a0)
+{
+    RegistryEntryIterateDispose(a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryEntryIterate(RegEntryIter * a0, long a1, RegEntryID * a2, Boolean * a3)
+{
+    return (long)RegistryEntryIterate(a0, (RegEntryIterationOp)a1, a2, a3);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryPropertyCreate(const RegEntryID * a0, const RegPropertyName * a1, const void * a2, long a3)
+{
+    return (long)RegistryPropertyCreate(a0, a1, a2, (RegPropertyValueSize)a3);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryPropertyGetSize(const RegEntryID * a0, const RegPropertyName * a1, RegPropertyValueSize * a2)
+{
+    return (long)RegistryPropertyGetSize(a0, a1, a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryPropertyGet(const RegEntryID * a0, const RegPropertyName * a1, void * a2, RegPropertyValueSize * a3)
+{
+    return (long)RegistryPropertyGet(a0, a1, a2, a3);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_RegistryPropertySet(const RegEntryID * a0, const RegPropertyName * a1, const void * a2, long a3)
+{
+    return (long)RegistryPropertySet(a0, a1, a2, (RegPropertyValueSize)a3);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeNavEventUPP(NavEventUPP a0)
+{
+    DisposeNavEventUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeNavPreviewUPP(NavPreviewUPP a0)
+{
+    DisposeNavPreviewUPP(a0);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_DisposeNavObjectFilterUPP(NavObjectFilterUPP a0)
+{
+    DisposeNavObjectFilterUPP(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavServicesCanRun(void)
+{
+    return (long)NavServicesCanRun();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavLibraryVersion(void)
+{
+    return (long)NavLibraryVersion();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavLoad(void)
+{
+    return (long)NavLoad();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavUnload(void)
+{
+    return (long)NavUnload();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavDisposeReply(NavReplyRecord * a0)
+{
+    return (long)NavDisposeReply(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavGetFile(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, NavPreviewUPP a4, NavObjectFilterUPP a5, NavTypeListHandle a6, void * a7)
+{
+    return (long)NavGetFile(a0, a1, a2, a3, a4, a5, a6, a7);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavChooseFile(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, NavPreviewUPP a4, NavObjectFilterUPP a5, NavTypeListHandle a6, void * a7)
+{
+    return (long)NavChooseFile(a0, a1, a2, a3, a4, a5, a6, a7);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavTranslateFile(NavReplyRecord * a0, long a1)
+{
+    return (long)NavTranslateFile(a0, (NavTranslationOptions)a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavChooseVolume(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, NavObjectFilterUPP a4, void * a5)
+{
+    return (long)NavChooseVolume(a0, a1, a2, a3, a4, a5);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavChooseFolder(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, NavObjectFilterUPP a4, void * a5)
+{
+    return (long)NavChooseFolder(a0, a1, a2, a3, a4, a5);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavChooseObject(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, NavObjectFilterUPP a4, void * a5)
+{
+    return (long)NavChooseObject(a0, a1, a2, a3, a4, a5);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavNewFolder(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, void * a4)
+{
+    return (long)NavNewFolder(a0, a1, a2, a3, a4);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavPutFile(AEDesc * a0, NavReplyRecord * a1, NavDialogOptions * a2, NavEventUPP a3, long a4, long a5, void * a6)
+{
+    return (long)NavPutFile(a0, a1, a2, a3, (OSType)a4, (OSType)a5, a6);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavAskSaveChanges(NavDialogOptions * a0, long a1, NavAskSaveChangesResult * a2, NavEventUPP a3, void * a4)
+{
+    return (long)NavAskSaveChanges(a0, (NavAskSaveChangesAction)a1, a2, a3, a4);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavCustomAskSaveChanges(NavDialogOptions * a0, NavAskSaveChangesResult * a1, NavEventUPP a2, void * a3)
+{
+    return (long)NavCustomAskSaveChanges(a0, a1, a2, a3);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavAskDiscardChanges(NavDialogOptions * a0, NavAskDiscardChangesResult * a1, NavEventUPP a2, void * a3)
+{
+    return (long)NavAskDiscardChanges(a0, a1, a2, a3);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavCompleteSave(NavReplyRecord * a0, long a1)
+{
+    return (long)NavCompleteSave(a0, (NavTranslationOptions)a1);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavCreatePreview(AEDesc * a0, long a1, const void * a2, long a3)
+{
+    return (long)NavCreatePreview(a0, (OSType)a1, a2, (Size)a3);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_NavCustomControl(NavContext a0, long a1, void * a2)
+{
+    return (long)NavCustomControl(a0, (NavCustomControlMessage)a1, a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_PPostEvent(long a0, long a1, EvQElPtr * a2)
+{
+    return (long)PPostEvent((INTEGER)a0, (LONGINT)a1, a2);
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_PostEvent(long a0, long a1)
+{
+    return (long)PostEvent((INTEGER)a0, (LONGINT)a1);
+}
+#endif
 
 void mrt_FlushEvents(long a0, long a1)
 {
     FlushEvents((INTEGER)a0, (INTEGER)a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetOSEvent(long a0, EventRecord * a1)
 {
     return (long)GetOSEvent((INTEGER)a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OSEventAvail(long a0, EventRecord * a1)
 {
     return (long)OSEventAvail((INTEGER)a0, a1);
 }
+#endif
 
+#if TARGET_CPU_PPC
+void mrt_SetEventMask(long a0)
+{
+    SetEventMask((INTEGER)a0);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetEvQHdr(void)
+{
+    return (long)GetEvQHdr();
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_AcceptHighLevelEvent(TargetID * a0, int32_t * a1, Ptr a2, int32_t * a3)
 {
     return (long)AcceptHighLevelEvent(a0, a1, a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetSpecificHighLevelEvent(GetSpecificFilterUPP a0, Ptr a1, OSErr * a2)
 {
     return (long)GetSpecificHighLevelEvent(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PostHighLevelEvent(EventRecord * a0, Ptr a1, long a2, Ptr a3, long a4, long a5)
 {
     return (long)PostHighLevelEvent(a0, a1, (int32_t)a2, a3, (int32_t)a4, (int32_t)a5);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_VInstall(VBLTaskPtr a0)
 {
     return (long)VInstall(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_VRemove(VBLTaskPtr a0)
 {
     return (long)VRemove(a0);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_GetVBLQHdr(void)
+{
+    return (long)GetVBLQHdr();
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 long mrt_SlotVInstall(VBLTaskPtr a0, long a1)
 {
     return (long)SlotVInstall(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SlotVRemove(VBLTaskPtr a0, long a1)
 {
     return (long)SlotVRemove(a0, (INTEGER)a1);
 }
+#endif
 
 long mrt_HandToHand(Handle * a0)
 {
@@ -5753,10 +7301,24 @@ long mrt_PtrAndHand(const void * a0, Handle a1, long a2)
     return (long)PtrAndHand(a0, a1, (LONGINT)a2);
 }
 
+#if TARGET_CPU_PPC
+long mrt_RelString(ConstStringPtr a0, ConstStringPtr a1, long a2, long a3)
+{
+    return (long)RelString(a0, a1, (Boolean)a2, (Boolean)a3);
+}
+#endif
+
 long mrt_EqualString(ConstStringPtr a0, ConstStringPtr a1, long a2, long a3)
 {
     return (long)EqualString(a0, a1, (Boolean)a2, (Boolean)a3);
 }
+
+#if TARGET_CPU_PPC
+void mrt_UpperString(StringPtr a0, long a1)
+{
+    UpperString(a0, (Boolean)a1);
+}
+#endif
 
 long mrt_ReadDateTime(ULONGINT * a0)
 {
@@ -5778,10 +7340,31 @@ void mrt_SecondsToDate(long a0, DateTimeRec * a1)
     SecondsToDate((ULONGINT)a0, a1);
 }
 
+#if TARGET_CPU_PPC
+void mrt_GetTime(DateTimeRec * a0)
+{
+    GetTime(a0);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_SetTime(DateTimeRec * a0)
+{
+    SetTime(a0);
+}
+#endif
+
 long mrt_InitUtil(void)
 {
     return (long)InitUtil();
 }
+
+#if TARGET_CPU_PPC
+long mrt_GetSysPPtr(void)
+{
+    return (long)GetSysPPtr();
+}
+#endif
 
 long mrt_WriteParam(void)
 {
@@ -5798,50 +7381,75 @@ long mrt_Dequeue(QElemPtr a0, QHdrPtr a1)
     return (long)Dequeue(a0, a1);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_NGetTrapAddress(long a0, long a1)
 {
     return (long)NGetTrapAddress((uint16_t)a0, (TrapType)a1);
 }
+#endif
 
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+void mrt_NSetTrapAddress(ProcPtr a0, long a1, long a2)
+{
+    NSetTrapAddress(a0, (uint16_t)a1, (TrapType)a2);
+}
+#endif
+
+#if TARGET_CPU_68K
 long mrt_GetTrapAddress(long a0)
 {
     return (long)GetTrapAddress((uint16_t)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_INVALID_GetTrapAddress(long a0)
 {
     return (long)INVALID_GetTrapAddress((uint16_t)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetOSTrapAddress(long a0)
 {
     return (long)GetOSTrapAddress((uint16_t)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetToolTrapAddress(long a0)
 {
     return (long)GetToolTrapAddress((uint16_t)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_SetTrapAddress(ProcPtr a0, long a1)
 {
     SetTrapAddress(a0, (uint16_t)a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_INVALID_SetTrapAddress(ProcPtr a0, long a1)
 {
     INVALID_SetTrapAddress(a0, (uint16_t)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetOSTrapAddress(ProcPtr a0, long a1)
 {
     SetOSTrapAddress(a0, (uint16_t)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SetToolTrapAddress(ProcPtr a0, long a1)
 {
     SetToolTrapAddress(a0, (uint16_t)a1);
 }
+#endif
 
 void mrt_Delay(long a0, LONGINT * a1)
 {
@@ -5853,20 +7461,26 @@ void mrt_SysBeep(long a0)
     SysBeep((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SysEnvirons(long a0, SysEnvRecPtr a1)
 {
     return (long)SysEnvirons((INTEGER)a0, a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_SwapMMUMode(Byte * a0)
 {
     SwapMMUMode(a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_StripAddress(Ptr a0)
 {
     return (long)StripAddress(a0);
 }
+#endif
 
 void mrt_DebugStr(ConstStringPtr a0)
 {
@@ -5878,15 +7492,26 @@ void mrt_Debugger(void)
     Debugger();
 }
 
+#if TARGET_CPU_PPC
+void mrt_MakeDataExecutable(void * a0, long a1)
+{
+    MakeDataExecutable(a0, (uint32_t)a1);
+}
+#endif
+
+#if TARGET_CPU_68K
 void mrt_FlushCodeCache(void)
 {
     FlushCodeCache();
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_HWPriv(long a0, long a1)
 {
     HWPriv((LONGINT)a0, (LONGINT)a1);
 }
+#endif
 
 long mrt_SetCurrentA5(void)
 {
@@ -5898,130 +7523,250 @@ long mrt_SetA5(long a0)
     return (long)SetA5((LONGINT)a0);
 }
 
+#if TARGET_API_MAC_CARBON
+void mrt_c2pstrcpy(Str255 a0, const char * a1)
+{
+    c2pstrcpy(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_p2cstrcpy(char * a0, ConstStr255Param a1)
+{
+    p2cstrcpy(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_CopyCStringToPascal(const char * a0, Str255 a1)
+{
+    CopyCStringToPascal(a0, a1);
+}
+#endif
+
+#if TARGET_API_MAC_CARBON
+void mrt_CopyPascalStringToC(ConstStr255Param a0, char * a1)
+{
+    CopyPascalStringToC(a0, a1);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigReadByte(RegEntryIDPtr a0, LogicalAddress a1, UInt8 * a2)
+{
+    return (long)ExpMgrConfigReadByte(a0, a1, a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigReadWord(RegEntryIDPtr a0, LogicalAddress a1, UInt16 * a2)
+{
+    return (long)ExpMgrConfigReadWord(a0, a1, a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigReadLong(RegEntryIDPtr a0, LogicalAddress a1, UInt32 * a2)
+{
+    return (long)ExpMgrConfigReadLong(a0, a1, a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigWriteByte(RegEntryIDPtr a0, LogicalAddress a1, long a2)
+{
+    return (long)ExpMgrConfigWriteByte(a0, a1, (UInt8)a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigWriteWord(RegEntryIDPtr a0, LogicalAddress a1, long a2)
+{
+    return (long)ExpMgrConfigWriteWord(a0, a1, (UInt16)a2);
+}
+#endif
+
+#if (TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)
+long mrt_ExpMgrConfigWriteLong(RegEntryIDPtr a0, LogicalAddress a1, long a2)
+{
+    return (long)ExpMgrConfigWriteLong(a0, a1, (UInt32)a2);
+}
+#endif
+
+#if !TARGET_API_MAC_CARBON
 void mrt_InitPack(long a0)
 {
     InitPack((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_InitAllPacks(void)
 {
     InitAllPacks();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrError(void)
 {
     return (long)PrError();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrSetError(long a0)
 {
     PrSetError((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrOpen(void)
 {
     PrOpen();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrClose(void)
 {
     PrClose();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrDrvrOpen(void)
 {
     PrDrvrOpen();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrDrvrClose(void)
 {
     PrDrvrClose();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrCtlCall(long a0, long a1, long a2, long a3)
 {
     PrCtlCall((INTEGER)a0, (LONGINT)a1, (LONGINT)a2, (LONGINT)a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrDrvrDCE(void)
 {
     return (long)PrDrvrDCE();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrDrvrVers(void)
 {
     return (long)PrDrvrVers();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrJobInit(THPrint a0)
 {
     return (long)PrJobInit(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrStlInit(THPrint a0)
 {
     return (long)PrStlInit(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrDlgMain(THPrint a0, ProcPtr a1)
 {
     return (long)PrDlgMain(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrGeneral(Ptr a0)
 {
     PrGeneral(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrOpenDoc(THPrint a0, TPPrPort a1, Ptr a2)
 {
     return (long)PrOpenDoc(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrOpenPage(TPPrPort a0, TPRect a1)
 {
     PrOpenPage(a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrClosePage(TPPrPort a0)
 {
     PrClosePage(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrCloseDoc(TPPrPort a0)
 {
     PrCloseDoc(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrPicFile(THPrint a0, TPPrPort a1, Ptr a2, Ptr a3, TPrStatus * a4)
 {
     PrPicFile(a0, a1, a2, a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrintDefault(THPrint a0)
 {
     PrintDefault(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrValidate(THPrint a0)
 {
     return (long)PrValidate(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrStlDialog(THPrint a0)
 {
     return (long)PrStlDialog(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PrJobDialog(THPrint a0)
 {
     return (long)PrJobDialog(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_PrJobMerge(THPrint a0, THPrint a1)
 {
     PrJobMerge(a0, a1);
 }
+#endif
 
 long mrt_EnterMovies(void)
 {
@@ -6238,25 +7983,33 @@ long mrt_GetMaxResourceSize(Handle a0)
     return (long)GetMaxResourceSize(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_RsrcMapEntry(Handle a0)
 {
     return (long)RsrcMapEntry(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_RGetResource(long a0, long a1)
 {
     return (long)RGetResource((ResType)a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_InitResources(void)
 {
     return (long)InitResources();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_RsrcZoneInit(void)
 {
     RsrcZoneInit();
 }
+#endif
 
 long mrt_ResError(void)
 {
@@ -6313,20 +8066,24 @@ void mrt_SetResPurge(long a0)
     SetResPurge((Boolean)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CreateResFile(ConstStringPtr a0)
 {
     CreateResFile(a0);
 }
+#endif
 
 long mrt_OpenRFPerm(ConstStringPtr a0, long a1, long a2)
 {
     return (long)OpenRFPerm(a0, (INTEGER)a1, (Byte)a2);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_OpenResFile(ConstStringPtr a0)
 {
     return (long)OpenResFile(a0);
 }
+#endif
 
 void mrt_CloseResFile(long a0)
 {
@@ -6368,10 +8125,12 @@ long mrt_GetNextFOND(Handle a0)
     return (long)GetNextFOND(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_InfoScrap(void)
 {
     return (long)InfoScrap();
 }
+#endif
 
 long mrt_UnloadScrap(void)
 {
@@ -6383,20 +8142,26 @@ long mrt_LoadScrap(void)
     return (long)LoadScrap();
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_ZeroScrap(void)
 {
     return (long)ZeroScrap();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_PutScrap(long a0, long a1, Ptr a2)
 {
     return (long)PutScrap((LONGINT)a0, (ResType)a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_GetScrap(Handle a0, long a1, LONGINT * a2)
 {
     return (long)GetScrap(a0, (ResType)a1, a2);
 }
+#endif
 
 long mrt_VisibleLength(Ptr a0, long a1)
 {
@@ -6438,10 +8203,12 @@ long mrt_FontToScript(long a0)
     return (long)FontToScript((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Transliterate(Handle a0, Handle a1, long a2, long a3)
 {
     return (long)Transliterate(a0, a1, (INTEGER)a2, (LONGINT)a3);
 }
+#endif
 
 long mrt_FontScript(void)
 {
@@ -6458,55 +8225,83 @@ void mrt_KeyScript(long a0)
     KeyScript((INTEGER)a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CharType(Ptr a0, long a1)
 {
     return (long)CharType(a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_MeasureJust(Ptr a0, long a1, long a2, Ptr a3)
 {
     MeasureJust(a0, (INTEGER)a1, (INTEGER)a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Pixel2Char(Ptr a0, long a1, long a2, long a3, Boolean * a4)
 {
     return (long)Pixel2Char(a0, (INTEGER)a1, (INTEGER)a2, (INTEGER)a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_Char2Pixel(Ptr a0, long a1, long a2, long a3, long a4)
 {
     return (long)Char2Pixel(a0, (INTEGER)a1, (INTEGER)a2, (INTEGER)a3, (SignedByte)a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_FindWord(Ptr a0, long a1, long a2, long a3, Ptr a4, INTEGER * a5)
 {
     FindWord(a0, (INTEGER)a1, (INTEGER)a2, (Boolean)a3, a4, a5);
 }
+#endif
 
 void mrt_HiliteText(Ptr a0, long a1, long a2, INTEGER * a3)
 {
     HiliteText(a0, (INTEGER)a1, (INTEGER)a2, a3);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_DrawJust(Ptr a0, long a1, long a2)
 {
     DrawJust(a0, (INTEGER)a1, (INTEGER)a2);
 }
+#endif
 
 long mrt_StringToTime(Ptr a0, long a1, Ptr a2, LONGINT * a3, Ptr * a4)
 {
     return (long)StringToTime(a0, (LONGINT)a1, a2, a3, a4);
 }
 
+#if TARGET_CPU_PPC
+long mrt_GetSysDirection(void)
+{
+    return (long)GetSysDirection();
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_SetSysDirection(long a0)
+{
+    SetSysDirection((INTEGER)a0);
+}
+#endif
+
 long mrt_InitDateCache(DateCachePtr a0)
 {
     return (long)InitDateCache(a0);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_CharByte(Ptr a0, long a1)
 {
     return (long)CharByte(a0, (INTEGER)a1);
 }
+#endif
 
 long mrt_StringToDate(Ptr a0, long a1, DateCachePtr a2, int32_t * a3, LongDatePtr a4)
 {
@@ -6523,10 +8318,12 @@ void mrt_MeasureJustified(Ptr a0, long a1, long a2, Ptr a3, long a4, const Point
     MeasureJustified(a0, (int32_t)a1, (Fixed)a2, a3, (JustStyleCode)a4, *a5, *a6);
 }
 
+#if !TARGET_API_MAC_CARBON
 long mrt_ParseTable(CharByteTable a0)
 {
     return (long)ParseTable(a0);
 }
+#endif
 
 long mrt_FillParseTable(CharByteTable a0, long a1)
 {
@@ -6588,10 +8385,40 @@ long mrt_CharToPixel(Ptr a0, long a1, long a2, long a3, long a4, long a5, const 
     return (long)CharToPixel(a0, (LONGINT)a1, (Fixed)a2, (LONGINT)a3, (INTEGER)a4, (JustStyleCode)a5, *a6, *a7);
 }
 
+#if TARGET_CPU_PPC
+void mrt_LowercaseText(Ptr a0, long a1, long a2)
+{
+    LowercaseText(a0, (INTEGER)a1, (ScriptCode)a2);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_UppercaseText(Ptr a0, long a1, long a2)
+{
+    UppercaseText(a0, (INTEGER)a1, (ScriptCode)a2);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_StripDiacritics(Ptr a0, long a1, long a2)
+{
+    StripDiacritics(a0, (INTEGER)a1, (ScriptCode)a2);
+}
+#endif
+
+#if TARGET_CPU_PPC
+void mrt_UppercaseStripDiacritics(Ptr a0, long a1, long a2)
+{
+    UppercaseStripDiacritics(a0, (INTEGER)a1, (ScriptCode)a2);
+}
+#endif
+
+#if TARGET_CPU_68K
 void mrt_TextUtilFunctions(long a0, Ptr a1, long a2, long a3)
 {
     TextUtilFunctions((int16_t)a0, a1, (INTEGER)a2, (ScriptCode)a3);
 }
+#endif
 
 long mrt_CharacterByteType(Ptr a0, long a1, long a2)
 {
@@ -6613,85 +8440,117 @@ void mrt_ExitToShell(void)
     ExitToShell();
 }
 
+#if TARGET_CPU_68K
 void mrt_CountAppFiles(INTEGER * a0, INTEGER * a1)
 {
     CountAppFiles(a0, a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_GetAppFiles(long a0, AppFile * a1)
 {
     GetAppFiles((INTEGER)a0, a1);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_ClrAppFiles(long a0)
 {
     ClrAppFiles((INTEGER)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_GetAppParms(StringPtr a0, INTEGER * a1, Handle * a2)
 {
     GetAppParms(a0, a1, a2);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_UnloadSeg(void * a0)
 {
     UnloadSeg(a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerReset(long a0, long a1)
 {
     return (long)SerReset((INTEGER)a0, (INTEGER)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerSetBuf(long a0, Ptr a1, long a2)
 {
     return (long)SerSetBuf((INTEGER)a0, a1, (INTEGER)a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerHShake(long a0, const SerShk * a1)
 {
     return (long)SerHShake((INTEGER)a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerSetBrk(long a0)
 {
     return (long)SerSetBrk((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerClrBrk(long a0)
 {
     return (long)SerClrBrk((INTEGER)a0);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerGetBuf(long a0, LONGINT * a1)
 {
     return (long)SerGetBuf((INTEGER)a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 long mrt_SerStatus(long a0, SerStaRec * a1)
 {
     return (long)SerStatus((INTEGER)a0, a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ShutDwnPower(void)
 {
     ShutDwnPower();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ShutDwnStart(void)
 {
     ShutDwnStart();
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ShutDwnInstall(ProcPtr a0, long a1)
 {
     ShutDwnInstall(a0, (int16_t)a1);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_ShutDwnRemove(ProcPtr a0)
 {
     ShutDwnRemove(a0);
 }
+#endif
 
 long mrt_SpeechManagerVersion(void)
 {
@@ -6818,45 +8677,61 @@ long mrt_TextToPhonemes(SpeechChannel a0, const void * a1, long a2, Handle a3, L
     return (long)TextToPhonemes(a0, a1, (ULONGINT)a2, a3, a4);
 }
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SFPPutFile(const Point *a0, ConstStringPtr a1, ConstStringPtr a2, DlgHookUPP a3, SFReply * a4, long a5, ModalFilterUPP a6)
 {
     SFPPutFile(*a0, a1, a2, a3, a4, (INTEGER)a5, a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SFPutFile(const Point *a0, ConstStringPtr a1, ConstStringPtr a2, DlgHookUPP a3, SFReply * a4)
 {
     SFPutFile(*a0, a1, a2, a3, a4);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SFPGetFile(const Point *a0, ConstStringPtr a1, FileFilterUPP a2, long a3, SFTypeList a4, DlgHookUPP a5, SFReply * a6, long a7, ModalFilterUPP a8)
 {
     SFPGetFile(*a0, a1, a2, (INTEGER)a3, a4, a5, a6, (INTEGER)a7, a8);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_SFGetFile(const Point *a0, ConstStringPtr a1, FileFilterUPP a2, long a3, SFTypeList a4, DlgHookUPP a5, SFReply * a6)
 {
     SFGetFile(*a0, a1, a2, (INTEGER)a3, a4, a5, a6);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_StandardGetFile(FileFilterUPP a0, long a1, SFTypeList a2, StandardFileReply * a3)
 {
     StandardGetFile(a0, (INTEGER)a1, a2, a3);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_StandardPutFile(ConstStringPtr a0, ConstStringPtr a1, StandardFileReply * a2)
 {
     StandardPutFile(a0, a1, a2);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CustomPutFile(ConstStringPtr a0, ConstStringPtr a1, StandardFileReply * a2, long a3, const Point *a4, DlgHookYDUPP a5, ModalFilterYDUPP a6, Ptr a7, ActivateYDUPP a8, void * a9)
 {
     CustomPutFile(a0, a1, a2, (INTEGER)a3, *a4, a5, a6, a7, a8, a9);
 }
+#endif
 
+#if !TARGET_API_MAC_CARBON
 void mrt_CustomGetFile(FileFilterYDUPP a0, long a1, SFTypeList a2, StandardFileReply * a3, long a4, const Point *a5, DlgHookYDUPP a6, ModalFilterYDUPP a7, Ptr a8, ActivateYDUPP a9, void * a10)
 {
     CustomGetFile(a0, (INTEGER)a1, a2, a3, (INTEGER)a4, *a5, a6, a7, a8, a9, a10);
 }
+#endif
 
 void mrt_SysError(long a0)
 {
@@ -6932,6 +8807,20 @@ long mrt_TickCount(void)
 {
     return (long)TickCount();
 }
+
+#if TARGET_CPU_PPC
+long mrt_GetDblTime(void)
+{
+    return (long)GetDblTime();
+}
+#endif
+
+#if TARGET_CPU_PPC
+long mrt_GetCaretTime(void)
+{
+    return (long)GetCaretTime();
+}
+#endif
 
 long mrt_FracSqrt(long a0)
 {
@@ -7043,25 +8932,38 @@ long mrt_BitShift(long a0, long a1)
     return (long)BitShift((LONGINT)a0, (INTEGER)a1);
 }
 
+#if TARGET_CPU_68K
 long mrt_HiWord(long a0)
 {
     return (long)HiWord((LONGINT)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_LoWord(long a0)
 {
     return (long)LoWord((LONGINT)a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 void mrt_LongMul(long a0, long a1, Int64Bit * a2)
 {
     LongMul((LONGINT)a0, (LONGINT)a1, a2);
 }
+#endif
 
 long mrt_GetPattern(long a0)
 {
     return (long)GetPattern((INTEGER)a0);
 }
+
+#if TARGET_CPU_PPC
+void mrt_GetIndPattern(Byte * a0, long a1, long a2)
+{
+    GetIndPattern(a0, (INTEGER)a1, (INTEGER)a2);
+}
+#endif
 
 long mrt_GetCursor(long a0)
 {
@@ -7123,15 +9025,19 @@ long mrt_Frac2Fix(long a0)
     return (long)Frac2Fix((Fract)a0);
 }
 
+#if TARGET_CPU_68K
 long mrt_R_X2Fix(extended80 * a0)
 {
     return (long)R_X2Fix(a0);
 }
+#endif
 
+#if TARGET_CPU_68K
 long mrt_R_X2Frac(extended80 * a0)
 {
     return (long)R_X2Frac(a0);
 }
+#endif
 
 /* ---- callbacks ---- */
 
@@ -7143,7 +9049,7 @@ static pascal void mrt_tramp_VoidProcPtr(void)
 long mrt_cbset_VoidProcPtr(void (*f)(void))
 {
     mrt_cb_VoidProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewVoidUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewVoidUPP))
     static void *upp;
     if (!upp) upp = (void *)NewVoidUPP(mrt_tramp_VoidProcPtr);
     return (long)upp;
@@ -7160,7 +9066,7 @@ static pascal OSErr mrt_tramp_AEEventHandlerProcPtr(const AppleEvent * a0, Apple
 long mrt_cbset_AEEventHandlerProcPtr(long (*f)(const AppleEvent *, AppleEvent *, long))
 {
     mrt_cb_AEEventHandlerProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewAEEventHandlerUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewAEEventHandlerUPP))
     static void *upp;
     if (!upp) upp = (void *)NewAEEventHandlerUPP(mrt_tramp_AEEventHandlerProcPtr);
     return (long)upp;
@@ -7177,7 +9083,7 @@ static pascal OSErr mrt_tramp_AECoercePtrProcPtr(DescType a0, Ptr a1, Size a2, D
 long mrt_cbset_AECoercePtrProcPtr(long (*f)(long, Ptr, long, long, long, AEDesc *))
 {
     mrt_cb_AECoercePtrProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewAECoercePtrUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewAECoercePtrUPP))
     static void *upp;
     if (!upp) upp = (void *)NewAECoercePtrUPP(mrt_tramp_AECoercePtrProcPtr);
     return (long)upp;
@@ -7194,7 +9100,7 @@ static pascal OSErr mrt_tramp_AECoerceDescProcPtr(AEDesc * a0, DescType a1, int3
 long mrt_cbset_AECoerceDescProcPtr(long (*f)(AEDesc *, long, long, AEDesc *))
 {
     mrt_cb_AECoerceDescProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewAECoerceDescUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewAECoerceDescUPP))
     static void *upp;
     if (!upp) upp = (void *)NewAECoerceDescUPP(mrt_tramp_AECoerceDescProcPtr);
     return (long)upp;
@@ -7211,7 +9117,7 @@ static pascal void mrt_tramp_QDTextProcPtr(INTEGER a0, Ptr a1, Point a2, Point a
 long mrt_cbset_QDTextProcPtr(void (*f)(long, Ptr, const Point *, const Point *))
 {
     mrt_cb_QDTextProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDTextUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDTextUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDTextUPP(mrt_tramp_QDTextProcPtr);
     return (long)upp;
@@ -7228,7 +9134,7 @@ static pascal void mrt_tramp_QDLineProcPtr(Point a0)
 long mrt_cbset_QDLineProcPtr(void (*f)(const Point *))
 {
     mrt_cb_QDLineProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDLineUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDLineUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDLineUPP(mrt_tramp_QDLineProcPtr);
     return (long)upp;
@@ -7245,7 +9151,7 @@ static pascal void mrt_tramp_QDRectProcPtr(GrafVerb a0, const Rect * a1)
 long mrt_cbset_QDRectProcPtr(void (*f)(long, const Rect *))
 {
     mrt_cb_QDRectProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDRectUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDRectUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDRectUPP(mrt_tramp_QDRectProcPtr);
     return (long)upp;
@@ -7262,7 +9168,7 @@ static pascal void mrt_tramp_QDRRectProcPtr(GrafVerb a0, const Rect * a1, INTEGE
 long mrt_cbset_QDRRectProcPtr(void (*f)(long, const Rect *, long, long))
 {
     mrt_cb_QDRRectProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDRRectUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDRRectUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDRRectUPP(mrt_tramp_QDRRectProcPtr);
     return (long)upp;
@@ -7279,7 +9185,7 @@ static pascal void mrt_tramp_QDOvalProcPtr(GrafVerb a0, const Rect * a1)
 long mrt_cbset_QDOvalProcPtr(void (*f)(long, const Rect *))
 {
     mrt_cb_QDOvalProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDOvalUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDOvalUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDOvalUPP(mrt_tramp_QDOvalProcPtr);
     return (long)upp;
@@ -7296,7 +9202,7 @@ static pascal void mrt_tramp_QDArcProcPtr(GrafVerb a0, const Rect * a1, INTEGER 
 long mrt_cbset_QDArcProcPtr(void (*f)(long, const Rect *, long, long))
 {
     mrt_cb_QDArcProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDArcUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDArcUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDArcUPP(mrt_tramp_QDArcProcPtr);
     return (long)upp;
@@ -7313,7 +9219,7 @@ static pascal void mrt_tramp_QDPolyProcPtr(GrafVerb a0, PolyHandle a1)
 long mrt_cbset_QDPolyProcPtr(void (*f)(long, PolyHandle))
 {
     mrt_cb_QDPolyProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDPolyUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDPolyUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDPolyUPP(mrt_tramp_QDPolyProcPtr);
     return (long)upp;
@@ -7330,7 +9236,7 @@ static pascal void mrt_tramp_QDRgnProcPtr(GrafVerb a0, RgnHandle a1)
 long mrt_cbset_QDRgnProcPtr(void (*f)(long, RgnHandle))
 {
     mrt_cb_QDRgnProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDRgnUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDRgnUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDRgnUPP(mrt_tramp_QDRgnProcPtr);
     return (long)upp;
@@ -7347,7 +9253,7 @@ static pascal void mrt_tramp_QDBitsProcPtr(const BitMap * a0, const Rect * a1, c
 long mrt_cbset_QDBitsProcPtr(void (*f)(const BitMap *, const Rect *, const Rect *, long, RgnHandle))
 {
     mrt_cb_QDBitsProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDBitsUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDBitsUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDBitsUPP(mrt_tramp_QDBitsProcPtr);
     return (long)upp;
@@ -7364,7 +9270,7 @@ static pascal void mrt_tramp_QDCommentProcPtr(INTEGER a0, INTEGER a1, Handle a2)
 long mrt_cbset_QDCommentProcPtr(void (*f)(long, long, Handle))
 {
     mrt_cb_QDCommentProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDCommentUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDCommentUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDCommentUPP(mrt_tramp_QDCommentProcPtr);
     return (long)upp;
@@ -7381,7 +9287,7 @@ static pascal INTEGER mrt_tramp_QDTexMeasProcPtr(INTEGER a0, Ptr a1, Point * a2,
 long mrt_cbset_QDTexMeasProcPtr(long (*f)(long, Ptr, Point *, Point *, FontInfo *))
 {
     mrt_cb_QDTexMeasProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDTexMeasUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDTexMeasUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDTexMeasUPP(mrt_tramp_QDTexMeasProcPtr);
     return (long)upp;
@@ -7398,7 +9304,7 @@ static pascal void mrt_tramp_QDGetPicProcPtr(void * a0, INTEGER a1)
 long mrt_cbset_QDGetPicProcPtr(void (*f)(void *, long))
 {
     mrt_cb_QDGetPicProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDGetPicUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDGetPicUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDGetPicUPP(mrt_tramp_QDGetPicProcPtr);
     return (long)upp;
@@ -7415,7 +9321,7 @@ static pascal void mrt_tramp_QDPutPicProcPtr(const void * a0, INTEGER a1)
 long mrt_cbset_QDPutPicProcPtr(void (*f)(const void *, long))
 {
     mrt_cb_QDPutPicProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewQDPutPicUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewQDPutPicUPP))
     static void *upp;
     if (!upp) upp = (void *)NewQDPutPicUPP(mrt_tramp_QDPutPicProcPtr);
     return (long)upp;
@@ -7432,7 +9338,7 @@ static pascal LONGINT mrt_tramp_WindowDefProcPtr(INTEGER a0, WindowPtr a1, INTEG
 long mrt_cbset_WindowDefProcPtr(long (*f)(long, WindowPtr, long, long))
 {
     mrt_cb_WindowDefProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewWindowDefUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewWindowDefUPP))
     static void *upp;
     if (!upp) upp = (void *)NewWindowDefUPP(mrt_tramp_WindowDefProcPtr);
     return (long)upp;
@@ -7449,7 +9355,7 @@ static pascal void mrt_tramp_DeviceLoopDrawingProcPtr(INTEGER a0, INTEGER a1, GD
 long mrt_cbset_DeviceLoopDrawingProcPtr(void (*f)(long, long, GDHandle, long))
 {
     mrt_cb_DeviceLoopDrawingProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDeviceLoopDrawingUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDeviceLoopDrawingUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDeviceLoopDrawingUPP(mrt_tramp_DeviceLoopDrawingProcPtr);
     return (long)upp;
@@ -7466,7 +9372,7 @@ static pascal void mrt_tramp_ControlActionProcPtr(ControlHandle a0, int16_t a1)
 long mrt_cbset_ControlActionProcPtr(void (*f)(ControlHandle, long))
 {
     mrt_cb_ControlActionProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewControlActionUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewControlActionUPP))
     static void *upp;
     if (!upp) upp = (void *)NewControlActionUPP(mrt_tramp_ControlActionProcPtr);
     return (long)upp;
@@ -7483,7 +9389,7 @@ static pascal LONGINT mrt_tramp_ControlDefProcPtr(INTEGER a0, ControlHandle a1, 
 long mrt_cbset_ControlDefProcPtr(long (*f)(long, ControlHandle, long, long))
 {
     mrt_cb_ControlDefProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewControlDefUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewControlDefUPP))
     static void *upp;
     if (!upp) upp = (void *)NewControlDefUPP(mrt_tramp_ControlDefProcPtr);
     return (long)upp;
@@ -7500,7 +9406,7 @@ static pascal OSErr mrt_tramp_DriverProcPtr(ParmBlkPtr a0, DCtlPtr a1)
 long mrt_cbset_DriverProcPtr(long (*f)(ParmBlkPtr, DCtlPtr))
 {
     mrt_cb_DriverProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDriverUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDriverUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDriverUPP(mrt_tramp_DriverProcPtr);
     return (long)upp;
@@ -7517,7 +9423,7 @@ static pascal void mrt_tramp_SoundProcPtr(INTEGER a0)
 long mrt_cbset_SoundProcPtr(void (*f)(long))
 {
     mrt_cb_SoundProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewSoundUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewSoundUPP))
     static void *upp;
     if (!upp) upp = (void *)NewSoundUPP(mrt_tramp_SoundProcPtr);
     return (long)upp;
@@ -7534,7 +9440,7 @@ static pascal Boolean mrt_tramp_ModalFilterProcPtr(DialogPtr a0, EventRecord * a
 long mrt_cbset_ModalFilterProcPtr(long (*f)(DialogPtr, EventRecord *, INTEGER *))
 {
     mrt_cb_ModalFilterProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewModalFilterUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewModalFilterUPP))
     static void *upp;
     if (!upp) upp = (void *)NewModalFilterUPP(mrt_tramp_ModalFilterProcPtr);
     return (long)upp;
@@ -7551,7 +9457,7 @@ static pascal Boolean mrt_tramp_ModalFilterYDProcPtr(DialogPtr a0, EventRecord *
 long mrt_cbset_ModalFilterYDProcPtr(long (*f)(DialogPtr, EventRecord *, INTEGER *, void *))
 {
     mrt_cb_ModalFilterYDProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewModalFilterYDUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewModalFilterYDUPP))
     static void *upp;
     if (!upp) upp = (void *)NewModalFilterYDUPP(mrt_tramp_ModalFilterYDProcPtr);
     return (long)upp;
@@ -7568,7 +9474,7 @@ static pascal void mrt_tramp_UserItemProcPtr(DialogPtr a0, INTEGER a1)
 long mrt_cbset_UserItemProcPtr(void (*f)(DialogPtr, long))
 {
     mrt_cb_UserItemProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewUserItemUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewUserItemUPP))
     static void *upp;
     if (!upp) upp = (void *)NewUserItemUPP(mrt_tramp_UserItemProcPtr);
     return (long)upp;
@@ -7585,7 +9491,7 @@ static pascal void mrt_tramp_DMNotificationProcPtr(AppleEvent * a0)
 long mrt_cbset_DMNotificationProcPtr(void (*f)(AppleEvent *))
 {
     mrt_cb_DMNotificationProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDMNotificationUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDMNotificationUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDMNotificationUPP(mrt_tramp_DMNotificationProcPtr);
     return (long)upp;
@@ -7602,7 +9508,7 @@ static pascal OSErr mrt_tramp_DragTrackingHandlerProcPtr(DragTrackingMessage a0,
 long mrt_cbset_DragTrackingHandlerProcPtr(long (*f)(long, WindowRef, void *, DragRef))
 {
     mrt_cb_DragTrackingHandlerProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDragTrackingHandlerUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDragTrackingHandlerUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDragTrackingHandlerUPP(mrt_tramp_DragTrackingHandlerProcPtr);
     return (long)upp;
@@ -7619,7 +9525,7 @@ static pascal OSErr mrt_tramp_DragReceiveHandlerProcPtr(WindowRef a0, void * a1,
 long mrt_cbset_DragReceiveHandlerProcPtr(long (*f)(WindowRef, void *, DragRef))
 {
     mrt_cb_DragReceiveHandlerProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDragReceiveHandlerUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDragReceiveHandlerUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDragReceiveHandlerUPP(mrt_tramp_DragReceiveHandlerProcPtr);
     return (long)upp;
@@ -7636,7 +9542,7 @@ static pascal OSErr mrt_tramp_DragSendDataProcPtr(FlavorType a0, void * a1, Drag
 long mrt_cbset_DragSendDataProcPtr(long (*f)(long, void *, long, DragRef))
 {
     mrt_cb_DragSendDataProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDragSendDataUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDragSendDataUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDragSendDataUPP(mrt_tramp_DragSendDataProcPtr);
     return (long)upp;
@@ -7653,7 +9559,7 @@ static pascal OSErr mrt_tramp_DragInputProcPtr(Point * a0, INTEGER * a1, void * 
 long mrt_cbset_DragInputProcPtr(long (*f)(Point *, INTEGER *, void *, DragRef))
 {
     mrt_cb_DragInputProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDragInputUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDragInputUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDragInputUPP(mrt_tramp_DragInputProcPtr);
     return (long)upp;
@@ -7670,7 +9576,7 @@ static pascal OSErr mrt_tramp_DragDrawingProcPtr(DragRegionMessage a0, RgnHandle
 long mrt_cbset_DragDrawingProcPtr(long (*f)(long, RgnHandle, const Point *, RgnHandle, const Point *, void *, DragRef))
 {
     mrt_cb_DragDrawingProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDragDrawingUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDragDrawingUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDragDrawingUPP(mrt_tramp_DragDrawingProcPtr);
     return (long)upp;
@@ -7687,7 +9593,7 @@ static pascal void mrt_tramp_SndCallbackProcPtr(SndChannel* a0, SndCommand* a1)
 long mrt_cbset_SndCallbackProcPtr(void (*f)(SndChannel*, SndCommand*))
 {
     mrt_cb_SndCallbackProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewSndCallbackUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewSndCallbackUPP))
     static void *upp;
     if (!upp) upp = (void *)NewSndCallbackUPP(mrt_tramp_SndCallbackProcPtr);
     return (long)upp;
@@ -7704,7 +9610,7 @@ static pascal void mrt_tramp_SndDoubleBackProcPtr(SndChannelPtr a0, SndDoubleBuf
 long mrt_cbset_SndDoubleBackProcPtr(void (*f)(SndChannelPtr, SndDoubleBufferPtr))
 {
     mrt_cb_SndDoubleBackProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewSndDoubleBackUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewSndDoubleBackUPP))
     static void *upp;
     if (!upp) upp = (void *)NewSndDoubleBackUPP(mrt_tramp_SndDoubleBackProcPtr);
     return (long)upp;
@@ -7721,7 +9627,7 @@ static pascal OSErr mrt_tramp_SelectorFunctionProcPtr(OSType a0, LONGINT* a1)
 long mrt_cbset_SelectorFunctionProcPtr(long (*f)(long, LONGINT*))
 {
     mrt_cb_SelectorFunctionProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewSelectorFunctionUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewSelectorFunctionUPP))
     static void *upp;
     if (!upp) upp = (void *)NewSelectorFunctionUPP(mrt_tramp_SelectorFunctionProcPtr);
     return (long)upp;
@@ -7738,7 +9644,7 @@ static pascal void mrt_tramp_MenuDefProcPtr(INTEGER a0, MenuRef a1, Rect * a2, P
 long mrt_cbset_MenuDefProcPtr(void (*f)(long, MenuRef, Rect *, const Point *, INTEGER *))
 {
     mrt_cb_MenuDefProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewMenuDefUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewMenuDefUPP))
     static void *upp;
     if (!upp) upp = (void *)NewMenuDefUPP(mrt_tramp_MenuDefProcPtr);
     return (long)upp;
@@ -7755,7 +9661,7 @@ static pascal LONGINT mrt_tramp_MenuBarDefProcPtr(INTEGER a0, INTEGER a1, INTEGE
 long mrt_cbset_MenuBarDefProcPtr(long (*f)(long, long, long, long))
 {
     mrt_cb_MenuBarDefProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewMenuBarDefUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewMenuBarDefUPP))
     static void *upp;
     if (!upp) upp = (void *)NewMenuBarDefUPP(mrt_tramp_MenuBarDefProcPtr);
     return (long)upp;
@@ -7772,7 +9678,7 @@ static pascal Boolean mrt_tramp_ListClickLoopProcPtr(void)
 long mrt_cbset_ListClickLoopProcPtr(long (*f)(void))
 {
     mrt_cb_ListClickLoopProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewListClickLoopUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewListClickLoopUPP))
     static void *upp;
     if (!upp) upp = (void *)NewListClickLoopUPP(mrt_tramp_ListClickLoopProcPtr);
     return (long)upp;
@@ -7789,7 +9695,7 @@ static pascal void mrt_tramp_ListDefProcPtr(INTEGER a0, Boolean a1, Rect * a2, C
 long mrt_cbset_ListDefProcPtr(void (*f)(long, long, Rect *, const Cell *, long, long, ListHandle))
 {
     mrt_cb_ListDefProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewListDefUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewListDefUPP))
     static void *upp;
     if (!upp) upp = (void *)NewListDefUPP(mrt_tramp_ListDefProcPtr);
     return (long)upp;
@@ -7806,7 +9712,7 @@ static pascal void mrt_tramp_TCPNotifyProcPtr(StreamPtr a0, uint16_t a1, Ptr a2,
 long mrt_cbset_TCPNotifyProcPtr(void (*f)(StreamPtr, long, Ptr, long, ICMPReport *))
 {
     mrt_cb_TCPNotifyProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewTCPNotifyUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewTCPNotifyUPP))
     static void *upp;
     if (!upp) upp = (void *)NewTCPNotifyUPP(mrt_tramp_TCPNotifyProcPtr);
     return (long)upp;
@@ -7823,7 +9729,7 @@ static pascal LONGINT mrt_tramp_GrowZoneProcPtr(Size a0)
 long mrt_cbset_GrowZoneProcPtr(long (*f)(long))
 {
     mrt_cb_GrowZoneProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewGrowZoneUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewGrowZoneUPP))
     static void *upp;
     if (!upp) upp = (void *)NewGrowZoneUPP(mrt_tramp_GrowZoneProcPtr);
     return (long)upp;
@@ -7840,7 +9746,7 @@ static pascal void mrt_tramp_NavEventProcPtr(NavEventCallbackMessage a0, NavCBRe
 long mrt_cbset_NavEventProcPtr(void (*f)(long, NavCBRecPtr, void *))
 {
     mrt_cb_NavEventProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewNavEventUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewNavEventUPP))
     static void *upp;
     if (!upp) upp = (void *)NewNavEventUPP(mrt_tramp_NavEventProcPtr);
     return (long)upp;
@@ -7857,7 +9763,7 @@ static pascal void mrt_tramp_NavPreviewProcPtr(NavCBRecPtr a0, void * a1)
 long mrt_cbset_NavPreviewProcPtr(void (*f)(NavCBRecPtr, void *))
 {
     mrt_cb_NavPreviewProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewNavPreviewUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewNavPreviewUPP))
     static void *upp;
     if (!upp) upp = (void *)NewNavPreviewUPP(mrt_tramp_NavPreviewProcPtr);
     return (long)upp;
@@ -7874,7 +9780,7 @@ static pascal void mrt_tramp_NavObjectFilterProcPtr(AEDesc * a0, void * a1, void
 long mrt_cbset_NavObjectFilterProcPtr(void (*f)(AEDesc *, void *, void *, long))
 {
     mrt_cb_NavObjectFilterProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewNavObjectFilterUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewNavObjectFilterUPP))
     static void *upp;
     if (!upp) upp = (void *)NewNavObjectFilterUPP(mrt_tramp_NavObjectFilterProcPtr);
     return (long)upp;
@@ -7891,7 +9797,7 @@ static pascal Boolean mrt_tramp_GetSpecificFilterProcPtr(Ptr a0, HighLevelEventM
 long mrt_cbset_GetSpecificFilterProcPtr(long (*f)(Ptr, HighLevelEventMsgPtr, TargetID*))
 {
     mrt_cb_GetSpecificFilterProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewGetSpecificFilterUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewGetSpecificFilterUPP))
     static void *upp;
     if (!upp) upp = (void *)NewGetSpecificFilterUPP(mrt_tramp_GetSpecificFilterProcPtr);
     return (long)upp;
@@ -7908,7 +9814,7 @@ static pascal INTEGER mrt_tramp_DlgHookProcPtr(INTEGER a0, DialogPtr a1)
 long mrt_cbset_DlgHookProcPtr(long (*f)(long, DialogPtr))
 {
     mrt_cb_DlgHookProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDlgHookUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDlgHookUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDlgHookUPP(mrt_tramp_DlgHookProcPtr);
     return (long)upp;
@@ -7925,7 +9831,7 @@ static pascal Boolean mrt_tramp_FileFilterProcPtr(CInfoPBPtr a0)
 long mrt_cbset_FileFilterProcPtr(long (*f)(CInfoPBPtr))
 {
     mrt_cb_FileFilterProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewFileFilterUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewFileFilterUPP))
     static void *upp;
     if (!upp) upp = (void *)NewFileFilterUPP(mrt_tramp_FileFilterProcPtr);
     return (long)upp;
@@ -7942,7 +9848,7 @@ static pascal INTEGER mrt_tramp_DlgHookYDProcPtr(INTEGER a0, DialogPtr a1, void 
 long mrt_cbset_DlgHookYDProcPtr(long (*f)(long, DialogPtr, void *))
 {
     mrt_cb_DlgHookYDProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewDlgHookYDUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewDlgHookYDUPP))
     static void *upp;
     if (!upp) upp = (void *)NewDlgHookYDUPP(mrt_tramp_DlgHookYDProcPtr);
     return (long)upp;
@@ -7959,7 +9865,7 @@ static pascal Boolean mrt_tramp_FileFilterYDProcPtr(CInfoPBPtr a0, void * a1)
 long mrt_cbset_FileFilterYDProcPtr(long (*f)(CInfoPBPtr, void *))
 {
     mrt_cb_FileFilterYDProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewFileFilterYDUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewFileFilterYDUPP))
     static void *upp;
     if (!upp) upp = (void *)NewFileFilterYDUPP(mrt_tramp_FileFilterYDProcPtr);
     return (long)upp;
@@ -7976,7 +9882,7 @@ static pascal void mrt_tramp_ActivateYDProcPtr(DialogPtr a0, INTEGER a1, Boolean
 long mrt_cbset_ActivateYDProcPtr(void (*f)(DialogPtr, long, long, void *))
 {
     mrt_cb_ActivateYDProcPtr = f;
-#if TARGET_RT_MAC_CFM && defined(NewActivateYDUPP)
+#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(NewActivateYDUPP))
     static void *upp;
     if (!upp) upp = (void *)NewActivateYDUPP(mrt_tramp_ActivateYDProcPtr);
     return (long)upp;

@@ -6,8 +6,8 @@ M68k backend for 68k, and as 32-bit XCOFF for PowerPC. Retro68's ld,
 Elf2Mac or MakePEF, and Rez make the application, and the C side
 (main, libc, RetroConsole, the Toolbox) stays as it is.
 
-Status (2027-01-01): experimental. 68k and PowerPC work; Carbon not
-yet.
+Status (2027-01-01): experimental. 68k, PowerPC and Carbon work.
+HISTORY.md tells how it was built and tested, step by step.
 
 68k:
 
@@ -31,9 +31,27 @@ yet.
   7. D2 was kept across calls, but GCC (and so all of Retro68's C
      code) treats D2 as scratch. Calls into C lost values: write()
      returned junk and output came out garbled. Patch 0004.
+  8. 16 to 32 bit extends ended in an address register, where the
+     encoder used the data register of the same number (integer
+     formatting). Patch 0005.
+  9. Frames over 32 KB: offsets and LINK.W sizes cut to 16 bits.
+     Patch 0006; the encoder now refuses such a displacement.
+  10. The MOVEM collapser could swap two reloaded registers (128-bit
+     division at -O0). Patch 0007.
+  11. fastcc functions returning a struct popped a pointer passed in
+     A0, overwriting a word of the caller's frame (a BTreeMap walk at
+     opt-level z). Patch 0008.
+  12. An extending load stored straight to memory became one wide
+     memory to memory MOVE, with no extension (`b as char`). Patch
+     0009.
 - With the patches, Rust's core, alloc and compiler_builtins compile to
-  68000 code with no 68020 instructions, and the qemu test (heap,
-  String, format!) passes on the 68000, 68020 and 68040.
+  68000 code with no 68020 instructions. The torture test (below)
+  passes on a 68000 at every opt-level.
+- 68020 code (-Ctarget-cpu=M68020) is still wrong in places at -O1
+  and up: 32-bit arithmetic, float formatting, a crash. Use the
+  default 68000 code.
+- Atomics: LLVM calls __sync_* routines for them. rust_link adds
+  rt/m68k-sync.c, which masks interrupts around each one.
 - Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
   Note qemu's m68000 model accepts some 68020-only code.
 - Toolbox bindings: macos-sys (generated from the free multiversal
@@ -89,7 +107,23 @@ PowerPC (2027-01-01):
 - `rust_link(TARGET LIB NO_GLUE)` leaves out the Toolbox glue, for
   code that uses only macos-sys's types and constants. Drivers need
   it: the glue makes the fragment import InterfaceLib.
-- Not yet: Carbon.
+
+Carbon:
+
+- Same PowerPC code, linked with CarbonLib. RustRetro68.cmake sets
+  `--cfg macos_carbon`; `#[cfg(macos_carbon)]` picks Carbon code in a
+  program.
+- macos-sys marks each call with where it exists (68k, classic
+  PowerPC, Carbon), from the stub libraries; using a call where it
+  does not exist is a compile error. Carbon-only calls such as
+  GetWindowPort are bound too.
+- src/accessors.rs gives Carbon's accessors (GetWindowPort,
+  GetPortBounds, GetQDGlobalsScreenBits, SetPortGrafProcs...) classic
+  versions as well, so one source builds for all three. RustWindow
+  does this. No `qd` under Carbon: use the accessors.
+- Tested on Mac OS 9.1 with CarbonLib: HelloRust, RustWindow (the
+  Rust line bottleneck through a Carbon UPP), the call tests below.
+  The other samples are not ported to Carbon yet.
 
 ## Needs
 
@@ -142,10 +176,62 @@ link to. See Samples/HelloRust; build it in the tree with
   exits before main. hide-builtins.sh makes them local, so the C
   versions are used.
 
+## Optimization
+
+A crate's [profile.release] opt-level and lto are used for both cargo
+and, on 68k, llc (-O0 to -O3; s and z give -O2). The cache variables
+RUST_OPT_LEVEL (0 1 2 3 s z) and RUST_LTO (ON or OFF) override them
+for a whole build.
+
+## Tests
+
+Rust/AutomatedTests, in the style of ../AutomatedTests (ctest, names
+<target>.Rust.<test>). Build with -DRETRO68_BUILD_RUST_TESTS=ON.
+
+- Rust.ApiStatic (static.py): every record size, field offset and
+  constant of macos-sys against C, compiled for the target. Runs on
+  the build host. 3524 checks per target; all pass on 68k, PowerPC
+  and Carbon. APITEST_SELFTEST=1 adds a check that must fail.
+- Rust.ApiCalls (gen_calls.py, cases/*.txt): each case is written
+  once; it becomes a C program (Multiverse.h) and a Rust program
+  (macos-sys) that make the same Toolbox calls and write the results
+  to "out". LaunchAPPL runs both; the outputs must be equal. Covers
+  rectangles, regions, Fixed math, bit and string utilities, memory,
+  dates, files, offscreen QuickDraw and TextEdit; equal on all three
+  targets (Mac OS 9.1). Add calls by adding cases.
+
+The tests found that PowerPC has no HiWord/LoWord routines: the free
+Multiverse.h declares them, so C calling them does not link on
+PowerPC either (Apple's headers make them macros there).
+
+By hand, not in ctest:
+
+- optlevels.sh builds ApiCalls with 12 mixes of Rust opt-level, LTO
+  and C -O and checks that all outputs are equal on the Mac.
+- torture/qemu.sh runs torture/ (indexing, big frames, shifts, bit
+  counts, all integer widths, floats, formatting, structs, dynamic
+  dispatch, collections, atomics, inline assembly) under qemu-m68k at
+  every opt-level, as 68000 and 68020 code, against the build host.
+- torture/asm-probe.sh assembles about 120 68000 instruction forms
+  with LLVM and with GNU as and compares, and checks long branches.
+- torture/encoder-check.sh compiles a program's bitcode with llc
+  both straight to an object and through GNU as, and compares.
+
 ## Merging
 
-Everything is in Rust/ and the Samples/Rust* and HelloRust folders.
-The ports reuse the C samples' .r files. The only change outside
-is add_subdirectory(Rust) in the top CMakeLists.txt. Nothing is built
-unless RETRO68_BUILD_RUST_SAMPLES is on; installing adds RustRetro68.cmake
-and the rust/ folder to each 68k, PowerPC and Carbon toolchain.
+Everything Rust is in Rust/ and the Samples/Rust* and HelloRust
+folders. The ports reuse the C samples' .r files. Outside them:
+
+- add_subdirectory(Rust) in the top CMakeLists.txt.
+- build-toolchain.bash --rust (builds the patched llc).
+- llvm-project/ (pristine LLVM, like gcc/ and binutils/), with our
+  changes as patches in Rust/llvm-patches/ and LLVM-PATCHES.md, and
+  its line in .gitattributes.
+- README.md: the fork notice; not for upstream.
+- Four C fixes MacShell needed, each also on a branch of its own
+  (makepef-page-align, console-skip-reinit, console-menu-events,
+  open-read-permission).
+
+Nothing is built unless RETRO68_BUILD_RUST_SAMPLES or
+RETRO68_BUILD_RUST_TESTS is on; installing adds RustRetro68.cmake and
+the rust/ folder to each 68k, PowerPC and Carbon toolchain.

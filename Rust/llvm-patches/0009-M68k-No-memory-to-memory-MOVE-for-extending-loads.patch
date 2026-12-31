@@ -1,0 +1,116 @@
+From 2b5b621f60e77ca7779ff5bd70d0b619604af45f Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 04:56:14 +0800
+Subject: [PATCH 9/9] [M68k] No memory to memory MOVE for extending loads
+
+The memory to memory MOVE patterns matched (store (unindexedload)),
+and unindexedload includes sign and zero extending loads. So a byte
+load, zero extended and stored as a long, became "move.l (%a1),
+(%a0)": four bytes read, no extension. At every opt-level, wherever an
+extended load went straight to memory (Rust's `b as char` at -O0 gave
+garbage text on the Mac).
+
+Match plain loads only.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kInstrInfo.td        |  8 ++-
+ llvm/test/CodeGen/M68k/Data/extload-store.ll | 60 ++++++++++++++++++++
+ 2 files changed, 65 insertions(+), 3 deletions(-)
+ create mode 100644 llvm/test/CodeGen/M68k/Data/extload-store.ll
+
+diff --git a/llvm/lib/Target/M68k/M68kInstrInfo.td b/llvm/lib/Target/M68k/M68kInstrInfo.td
+index 422b73772..78b912640 100644
+--- a/llvm/lib/Target/M68k/M68kInstrInfo.td
++++ b/llvm/lib/Target/M68k/M68kInstrInfo.td
+@@ -600,16 +600,18 @@ def Mxloadi32 : PatFrag<(ops node:$ptr), (i32 (unindexedload node:$ptr)), [{
+   return false;
+ }]>;
+ 
++// A plain load only: unindexedload also matches sign and zero extending
++// loads, which a memory to memory MOVE would copy as a wider value.
+ def Mxstoreloadi8_safe : PatFrag<(ops node:$dst, node:$src),
+-                                 (store (i8 (unindexedload node:$src)),
++                                 (store (i8 (load node:$src)),
+                                         node:$dst), [{ return isSafeStoreLoad(N); }]>;
+ 
+ def Mxstoreloadi16_safe : PatFrag<(ops node:$dst, node:$src),
+-                                  (store (i16 (unindexedload node:$src)),
++                                  (store (i16 (load node:$src)),
+                                          node:$dst), [{ return isSafeStoreLoad(N); }]>;
+ 
+ def Mxstoreloadi32_safe : PatFrag<(ops node:$dst, node:$src),
+-                                  (store (i32 (unindexedload node:$src)),
++                                  (store (i32 (load node:$src)),
+                                          node:$dst),[{ return isSafeStoreLoad(N); }]>;
+ 
+ def Mxloadi8         : PatFrag<(ops node:$ptr), (i8  (load node:$ptr))>;
+diff --git a/llvm/test/CodeGen/M68k/Data/extload-store.ll b/llvm/test/CodeGen/M68k/Data/extload-store.ll
+new file mode 100644
+index 000000000..0dbf19a12
+--- /dev/null
++++ b/llvm/test/CodeGen/M68k/Data/extload-store.ll
+@@ -0,0 +1,60 @@
++; RUN: llc < %s -mtriple=m68k -O0 -verify-machineinstrs | FileCheck %s
++; RUN: llc < %s -mtriple=m68k -O2 -verify-machineinstrs | FileCheck %s
++
++; A sign or zero extending load stored straight to memory became one
++; wide memory to memory MOVE: "move.l (%a1), (%a0)" read four bytes for
++; a byte and did not extend. The mem-mem patterns took any unindexed
++; load, extending ones too. (Rust's `b as char` at -O0.)
++
++define void @z8(ptr %p, ptr %q) {
++; CHECK-LABEL: z8:
++; CHECK:       move.b (%a0), %d0
++; CHECK-NEXT:  and.l #255, %d0
++; CHECK:       move.l %d0, (%a0)
++  %c = load i8, ptr %p
++  %x = zext i8 %c to i32
++  store i32 %x, ptr %q
++  ret void
++}
++
++define void @z16(ptr %p, ptr %q) {
++; CHECK-LABEL: z16:
++; CHECK:       move.w (%a0), %d0
++; CHECK-NEXT:  and.l #65535, %d0
++; CHECK:       move.l %d0, (%a0)
++  %c = load i16, ptr %p
++  %x = zext i16 %c to i32
++  store i32 %x, ptr %q
++  ret void
++}
++
++define void @s8(ptr %p, ptr %q) {
++; CHECK-LABEL: s8:
++; CHECK:       move.b (%a0), %d0
++; CHECK-NEXT:  ext.w %d0
++; CHECK-NEXT:  ext.l %d0
++; CHECK:       move.l %d0, (%a0)
++  %c = load i8, ptr %p
++  %x = sext i8 %c to i32
++  store i32 %x, ptr %q
++  ret void
++}
++
++define void @z8w(ptr %p, ptr %q) {
++; CHECK-LABEL: z8w:
++; CHECK:       move.b (%a0), %d0
++; CHECK:       move.w %d0, (%a0)
++  %c = load i8, ptr %p
++  %x = zext i8 %c to i16
++  store i16 %x, ptr %q
++  ret void
++}
++
++; A plain copy is still one MOVE.
++define void @copy(ptr %p, ptr %q) {
++; CHECK-LABEL: copy:
++; CHECK:       move.l (%a{{[01]}}), (%a{{[01]}})
++  %c = load i32, ptr %p
++  store i32 %c, ptr %q
++  ret void
++}
+-- 
+2.53.0
+

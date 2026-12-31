@@ -1,0 +1,115 @@
+From 1e0f3ab650869cc85c0caf6692ab77335c8c0513 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 04:16:14 +0800
+Subject: [PATCH 7/7] [M68k] Keep register order when collapsing MOVEMs
+
+A MOVEM moves its registers in mask order, the lowest register at the
+lowest address. The collapser compared the new mask with the whole
+accumulated mask, so after a0 at 28 and d1 at 24, d2 at 20 joined as
+"descending" (4 < 2|256) and came out at 24, with d1 at 20: two
+reloads swapped.
+
+A register now joins below the others only if it is lower than all of
+them, and above only if higher than all. MOVEMs of several registers
+are not merged, as the offsets step by one register.
+
+compiler_builtins' 128-bit division at -O0 returned the quotient with
+its words swapped.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../lib/Target/M68k/M68kCollapseMOVEMPass.cpp | 14 ++++++-
+ llvm/test/CodeGen/M68k/CollapseMOVEM.mir      | 37 +++++++++++++++++++
+ 2 files changed, 49 insertions(+), 2 deletions(-)
+
+diff --git a/llvm/lib/Target/M68k/M68kCollapseMOVEMPass.cpp b/llvm/lib/Target/M68k/M68kCollapseMOVEMPass.cpp
+index 38770a95d..8b7fd4317 100644
+--- a/llvm/lib/Target/M68k/M68kCollapseMOVEMPass.cpp
++++ b/llvm/lib/Target/M68k/M68kCollapseMOVEMPass.cpp
+@@ -91,12 +91,16 @@ public:
+   }
+ 
+   // You need to call this before Mask update
++  //
++  // A MOVEM moves its registers in mask order, the lowest register at the
++  // lowest address. So a register may join below the others only if it is
++  // lower than all of them, and above only if it is higher than all.
+   UpdateType classifyUpdateByMask(unsigned NewMask) const {
+     assert(NewMask && "Mask needs to select at least one register");
+ 
+-    if (NewMask > Mask) {
++    if ((NewMask & -NewMask) > Mask) {
+       return Ascending;
+-    } else if (NewMask < Mask) {
++    } else if (NewMask < (Mask & -Mask)) {
+       return Descending;
+     }
+ 
+@@ -104,6 +108,9 @@ public:
+   }
+ 
+   bool update(int O, int M) {
++    // The offsets below step by one register.
++    if (!isPowerOf2_32(M))
++      return false;
+     if (Mask & M)
+       // We've already seen this register and are planning on collapsing it
+       // into a MOVEM. This cannot be done twice for the same register in the
+@@ -227,6 +234,9 @@ public:
+     } else if (Reg == TRI->getStackRegister() ||
+                Reg == TRI->getBaseRegister() ||
+                Reg == TRI->getFrameRegister(*MBB.getParent())) {
++      // Only single register MOVEMs are merged (see update).
++      if (!isPowerOf2_32(Mask))
++        return false;
+       State.setBegin(MI);
+       State.setBase(Reg);
+       State.update(Offset, Mask);
+diff --git a/llvm/test/CodeGen/M68k/CollapseMOVEM.mir b/llvm/test/CodeGen/M68k/CollapseMOVEM.mir
+index b0d7c5e46..c86483ea6 100644
+--- a/llvm/test/CodeGen/M68k/CollapseMOVEM.mir
++++ b/llvm/test/CodeGen/M68k/CollapseMOVEM.mir
+@@ -174,3 +174,40 @@ body: |
+     MOVM32pm -4, $sp, 4
+ 
+ ...
++
++...
++# The mask was compared as a whole: d1 (2) at 24 and then d2 (4) at 20
++# went into one MOVEM as 4 < 2|256, putting d1 at 20 and d2 at 24.
++# A register joins at the low end only if it is below all the others.
++# CHECK-LABEL: CollapseMOVEM_RM_MixedOrder
++# CHECK:       movem.l (24,%sp), %d1/%a0
++# CHECK-NEXT:  movem.l (20,%sp), %d2
++name: CollapseMOVEM_RM_MixedOrder
++body: |
++  bb.0:
++    MOVM32mp 256, 28, $sp
++    MOVM32mp 2,   24, $sp
++    MOVM32mp 4,   20, $sp
++
++...
++# The same going up: a0 (256) at 4 and then d2 (4) at 8.
++# CHECK-LABEL: CollapseMOVEM_MR_MixedOrder
++# CHECK:       movem.l %d1/%a0, (0,%sp)
++# CHECK-NEXT:  movem.l %d2, (8,%sp)
++name: CollapseMOVEM_MR_MixedOrder
++body: |
++  bb.0:
++    MOVM32pm 0, $sp, 2
++    MOVM32pm 4, $sp, 256
++    MOVM32pm 8, $sp, 4
++
++...
++# A MOVEM of several registers is left alone; the offsets step by one.
++# CHECK-LABEL: CollapseMOVEM_RM_Multi
++# CHECK:       movem.l (0,%sp), %d0-%d1
++# CHECK-NEXT:  movem.l (4,%sp), %d2
++name: CollapseMOVEM_RM_Multi
++body: |
++  bb.0:
++    MOVM32mp 3, 0, $sp
++    MOVM32mp 4, 4, $sp
+-- 
+2.53.0
+

@@ -1,0 +1,296 @@
+From e0119933e8ae871b7cfc1792bcb2f90de1f92aff Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 04:16:14 +0800
+Subject: [PATCH 6/7] [M68k] Frames over 32 KB
+
+Frame references are (d16,An). eliminateFrameIndex wrote any offset
+into the 16-bit field and the encoder cut it, so objects more than
+32 KB from SP or FP were read and written at the wrong address. LINK.W
+got the frame size cut the same way.
+
+For a big frame, walk a scavenged address register to the object with
+LEAs (they leave CCR alone, so this is safe between a compare and its
+branch) and use the rest as the displacement. The scavenger and its
+emergency slot are only set up for frames that may need it. Link big
+frames with #0 and a separate SUBA.
+
+The encoder now refuses an address register displacement that does
+not fit its field instead of cutting it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kFrameLowering.cpp    | 19 +++++-
+ llvm/lib/Target/M68k/M68kFrameLowering.h      |  5 ++
+ llvm/lib/Target/M68k/M68kInstrFormats.td      |  4 +-
+ llvm/lib/Target/M68k/M68kRegisterInfo.cpp     | 42 ++++++++++++-
+ .../M68k/MCTargetDesc/M68kMCCodeEmitter.cpp   | 19 ++++++
+ .../test/CodeGen/M68k/Regression/big-frame.ll | 63 +++++++++++++++++++
+ 6 files changed, 147 insertions(+), 5 deletions(-)
+ create mode 100644 llvm/test/CodeGen/M68k/Regression/big-frame.ll
+
+diff --git a/llvm/lib/Target/M68k/M68kFrameLowering.cpp b/llvm/lib/Target/M68k/M68kFrameLowering.cpp
+index ae2bb975b..b816361b0 100644
+--- a/llvm/lib/Target/M68k/M68kFrameLowering.cpp
++++ b/llvm/lib/Target/M68k/M68kFrameLowering.cpp
+@@ -24,6 +24,7 @@
+ #include "llvm/CodeGen/MachineInstrBuilder.h"
+ #include "llvm/CodeGen/MachineModuleInfo.h"
+ #include "llvm/CodeGen/MachineRegisterInfo.h"
++#include "llvm/CodeGen/RegisterScavenging.h"
+ #include "llvm/IR/DataLayout.h"
+ #include "llvm/IR/Function.h"
+ #include "llvm/Support/Alignment.h"
+@@ -543,10 +544,16 @@ void M68kFrameLowering::emitPrologue(MachineFunction &MF,
+     // Update the frame offset adjustment.
+     MFI.setOffsetAdjustment(-NumBytes);
+ 
++    // LINK.W takes a 16-bit size (LINK.L is 68020+): allocate a bigger
++    // frame with a separate SUBA.
++    bool BigLink = !isInt<16>(-(int64_t)NumBytes);
+     BuildMI(MBB, MBBI, DL, TII.get(M68k::LINK16))
+         .addReg(M68k::WA6, RegState::Kill)
+-        .addImm(-NumBytes)
++        .addImm(BigLink ? 0 : -(int64_t)NumBytes)
+         .setMIFlag(MachineInstr::FrameSetup);
++    if (BigLink)
++      BuildStackAdjustment(MBB, MBBI, DL, -(int64_t)NumBytes, false)
++          .setMIFlag(MachineInstr::FrameSetup);
+ 
+     if (NeedsDwarfCFI) {
+       // Mark the place where FP was saved.
+@@ -768,6 +775,16 @@ void M68kFrameLowering::emitEpilogue(MachineFunction &MF,
+   }
+ }
+ 
++void M68kFrameLowering::processFunctionBeforeFrameFinalized(
++    MachineFunction &MF, RegScavenger *RS) const {
++  // RS is only there for big frames, see requiresRegisterScavenging.
++  if (!RS)
++    return;
++  MachineFrameInfo &MFI = MF.getFrameInfo();
++  RS->addScavengingFrameIndex(
++      MFI.CreateSpillStackObject(SlotSize, Align(SlotSize)));
++}
++
+ void M68kFrameLowering::determineCalleeSaves(MachineFunction &MF,
+                                              BitVector &SavedRegs,
+                                              RegScavenger *RS) const {
+diff --git a/llvm/lib/Target/M68k/M68kFrameLowering.h b/llvm/lib/Target/M68k/M68kFrameLowering.h
+index ed2bfb605..c49b39853 100644
+--- a/llvm/lib/Target/M68k/M68kFrameLowering.h
++++ b/llvm/lib/Target/M68k/M68kFrameLowering.h
+@@ -94,6 +94,11 @@ public:
+   void determineCalleeSaves(MachineFunction &MF, BitVector &SavedRegs,
+                             RegScavenger *RS = nullptr) const override;
+ 
++  /// Adds an emergency spill slot for the register scavenger when frame
++  /// references may need a scratch register (frames over 32 KB).
++  void processFunctionBeforeFrameFinalized(
++      MachineFunction &MF, RegScavenger *RS = nullptr) const override;
++
+   /// Allows target to override spill slot assignment logic.  If implemented,
+   /// assignCalleeSavedSpillSlots() should assign frame slots to all CSI
+   /// entries and return true.  If this method returns false, spill slots will
+diff --git a/llvm/lib/Target/M68k/M68kInstrFormats.td b/llvm/lib/Target/M68k/M68kInstrFormats.td
+index fcd622cf7..63d6e529c 100644
+--- a/llvm/lib/Target/M68k/M68kInstrFormats.td
++++ b/llvm/lib/Target/M68k/M68kInstrFormats.td
+@@ -164,7 +164,7 @@ class MxEncAddrMode_p<string opnd_name> : MxEncMemOp {
+ 
+   // 16-bit Displacement
+   let Supplement = (operand "$"#opnd_name#".disp", 16,
+-                            (encoder "encodeRelocImm<16>"));
++                            (encoder "encodeDispImm<16>"));
+ }
+ 
+ class MxEncAddrMode_f<string opnd_name> : MxEncMemOp {
+@@ -173,7 +173,7 @@ class MxEncAddrMode_f<string opnd_name> : MxEncMemOp {
+ 
+   let Supplement = MxEncBriefExt<opnd_name#".index", opnd_name#".disp",
+                                  /*W/L*/true, /*SCALE*/1,
+-                                 "encodeRelocImm<8>">.Value;
++                                 "encodeDispImm<8>">.Value;
+ }
+ 
+ class MxEncAddrMode_j<string reg_opnd> : MxEncMemOp {
+diff --git a/llvm/lib/Target/M68k/M68kRegisterInfo.cpp b/llvm/lib/Target/M68k/M68kRegisterInfo.cpp
+index b9f205ca1..b83f32138 100644
+--- a/llvm/lib/Target/M68k/M68kRegisterInfo.cpp
++++ b/llvm/lib/Target/M68k/M68kRegisterInfo.cpp
+@@ -14,6 +14,7 @@
+ #include "M68kRegisterInfo.h"
+ 
+ #include "M68k.h"
++#include "M68kInstrBuilder.h"
+ #include "M68kMachineFunction.h"
+ #include "M68kSubtarget.h"
+ 
+@@ -21,6 +22,8 @@
+ 
+ #include "llvm/CodeGen/MachineFrameInfo.h"
+ #include "llvm/CodeGen/MachineRegisterInfo.h"
++#include "llvm/CodeGen/RegisterScavenging.h"
++#include "llvm/CodeGen/TargetInstrInfo.h"
+ #include "llvm/IR/Function.h"
+ #include "llvm/IR/Type.h"
+ #include "llvm/Support/CommandLine.h"
+@@ -204,13 +207,48 @@ bool M68kRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
+   if (BasePtr == StackPtr)
+     FIOffset += SPAdj;
+ 
+-  Disp.ChangeToImmediate(FIOffset + Imm);
++  int64_t Offset = FIOffset + Imm;
++  if (isInt<16>(Offset)) {
++    Disp.ChangeToImmediate(Offset);
++    return false;
++  }
++
++  // Frame references are (d16,An): they reach 32 KB from the base. For a
++  // bigger frame, walk a scratch address register there with LEAs (LEA
++  // leaves CCR alone, so this is safe between a compare and its branch)
++  // and use what is left as the displacement.
++  if (!RS)
++    report_fatal_error("M68k: frame offset out of range and no register "
++                       "scavenger");
++  MachineBasicBlock &MBB = *MI.getParent();
++  const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
++  DebugLoc DL = MI.getDebugLoc();
++  Register Scratch =
++      RS->scavengeRegisterBackwards(M68k::AR32RegClass, II, false, SPAdj);
++  // A second frame operand of the same instruction needs another one.
++  RS->setRegUsed(Scratch);
++  Register From = BasePtr;
++  while (!isInt<16>(Offset)) {
++    int64_t Step = Offset > 0 ? 32767 : -32768;
++    M68k::addRegIndirectWithDisp(
++        BuildMI(MBB, II, DL, TII.get(M68k::LEA32p), Scratch), From,
++        From == Scratch, Step);
++    From = Scratch;
++    Offset -= Step;
++  }
++  Base.ChangeToRegister(Scratch, false, false, true);
++  Disp.ChangeToImmediate(Offset);
+   return false;
+ }
+ 
++/// Frames up to this size are reached from SP or FP with a 16-bit
++/// displacement and need no scavenger. Leave room for the outgoing
++/// arguments and spill slots added after the estimate.
++static constexpr uint64_t BigFrameSize = 30000;
++
+ bool M68kRegisterInfo::requiresRegisterScavenging(
+     const MachineFunction &MF) const {
+-  return false;
++  return MF.getFrameInfo().estimateStackSize(MF) > BigFrameSize;
+ }
+ 
+ bool M68kRegisterInfo::trackLivenessAfterRegAlloc(
+diff --git a/llvm/lib/Target/M68k/MCTargetDesc/M68kMCCodeEmitter.cpp b/llvm/lib/Target/M68k/MCTargetDesc/M68kMCCodeEmitter.cpp
+index fd05cd871..85d5c3c82 100644
+--- a/llvm/lib/Target/M68k/MCTargetDesc/M68kMCCodeEmitter.cpp
++++ b/llvm/lib/Target/M68k/MCTargetDesc/M68kMCCodeEmitter.cpp
+@@ -54,6 +54,11 @@ class M68kMCCodeEmitter : public MCCodeEmitter {
+                       APInt &Value, SmallVectorImpl<MCFixup> &Fixups,
+                       const MCSubtargetInfo &STI) const;
+ 
++  template <unsigned Size>
++  void encodeDispImm(const MCInst &MI, unsigned OpIdx, unsigned InsertPos,
++                     APInt &Value, SmallVectorImpl<MCFixup> &Fixups,
++                     const MCSubtargetInfo &STI) const;
++
+   template <unsigned Size>
+   void encodePCRelImm(const MCInst &MI, unsigned OpIdx, unsigned InsertPos,
+                       APInt &Value, SmallVectorImpl<MCFixup> &Fixups,
+@@ -156,6 +161,20 @@ void M68kMCCodeEmitter::encodeRelocImm(const MCInst &MI, unsigned OpIdx,
+   }
+ }
+ 
++// An address register displacement: (d16,An), (d8,An,Xn). The field is
++// signed; refuse a value that does not fit instead of cutting it.
++template <unsigned Size>
++void M68kMCCodeEmitter::encodeDispImm(const MCInst &MI, unsigned OpIdx,
++                                      unsigned InsertPos, APInt &Value,
++                                      SmallVectorImpl<MCFixup> &Fixups,
++                                      const MCSubtargetInfo &STI) const {
++  const MCOperand &MCO = MI.getOperand(OpIdx);
++  if (MCO.isImm() && !isIntN(Size, MCO.getImm()))
++    Ctx.reportError(SMLoc(), "displacement " + Twine(MCO.getImm()) +
++                                 " does not fit in " + Twine(Size) + " bits");
++  encodeRelocImm<Size>(MI, OpIdx, InsertPos, Value, Fixups, STI);
++}
++
+ template <unsigned Size>
+ void M68kMCCodeEmitter::encodePCRelImm(const MCInst &MI, unsigned OpIdx,
+                                        unsigned InsertPos, APInt &Value,
+diff --git a/llvm/test/CodeGen/M68k/Regression/big-frame.ll b/llvm/test/CodeGen/M68k/Regression/big-frame.ll
+new file mode 100644
+index 000000000..bc13cf764
+--- /dev/null
++++ b/llvm/test/CodeGen/M68k/Regression/big-frame.ll
+@@ -0,0 +1,63 @@
++; RUN: llc < %s -mtriple=m68k -verify-machineinstrs | FileCheck %s
++; RUN: llc < %s -mtriple=m68k -filetype=obj -o /dev/null
++
++; Frame references are (d16,An). Objects more than 32 KB from SP or FP
++; were addressed with the offset cut to 16 bits, and LINK.W got a frame
++; size that did not fit. Now a scratch address register is walked there
++; with LEAs (they keep CCR) and big frames are linked with #0 plus SUBA.
++; The encoder refuses a displacement that does not fit.
++
++declare void @use(ptr)
++
++define i32 @big() {
++; CHECK-LABEL: big:
++; CHECK:       suba.l #40012, %sp
++; CHECK:       lea (32767,%sp), %a1
++; CHECK-NEXT:  lea (7241,%a1), %a0
++; CHECK:       lea (32767,%sp), %a0
++; CHECK-NEXT:  move.l (7241,%a0), %d0
++  %a = alloca i32
++  %big = alloca [40000 x i8]
++  call void @use(ptr %big)
++  call void @use(ptr %a)
++  %v = load i32, ptr %a
++  ret i32 %v
++}
++
++define i32 @bigfp() "frame-pointer"="all" {
++; CHECK-LABEL: bigfp:
++; CHECK:       link.w %a6, #0
++; CHECK-NEXT:  suba.l #40016, %sp
++; CHECK:       lea (-32768,%a6), %a1
++; CHECK-NEXT:  lea (-7240,%a1), %a0
++  %a = alloca i32
++  %big = alloca [40000 x i8]
++  call void @use(ptr %big)
++  call void @use(ptr %a)
++  %v = load i32, ptr %a
++  ret i32 %v
++}
++
++; The LEAs land between a compare and its branch.
++define i32 @cmp_branch(i32 %i) {
++; CHECK-LABEL: cmp_branch:
++; CHECK:       sub.l (1715,%a0), %d0
++; CHECK-NEXT:  bne
++; CHECK-NEXT:  ; %bb.1:
++; CHECK-NEXT:  lea (32767,%sp), %a0
++; CHECK-NEXT:  lea (32767,%a0), %a0
++; CHECK-NEXT:  lea (32767,%a0), %a0
++; CHECK-NEXT:  move.l #7, (1707,%a0)
++  %a = alloca i32
++  %big = alloca [100000 x i8]
++  call void @use(ptr %big)
++  call void @use(ptr %a)
++  %v = load i32, ptr %a
++  %x = icmp eq i32 %v, %i
++  br i1 %x, label %t, label %f
++t:
++  store i32 7, ptr %a
++  ret i32 1
++f:
++  ret i32 0
++}
+-- 
+2.53.0
+

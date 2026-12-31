@@ -21,6 +21,16 @@ Current patches (see each patch's message for details):
   16-bit checked multiplies reported no overflow.
 - 0004: D2 is call clobbered, as in GCC; LLVM kept values in D2 across
   calls into GCC-built code and lost them.
+- 0005: 16 to 32 bit extends ended in address registers, where the
+  encoder silently used the data register of the same number.
+- 0006: frames over 32 KB: (d16,An) offsets and LINK.W sizes were cut
+  to 16 bits. The encoder now refuses a displacement that does not fit.
+- 0007: the MOVEM collapser could swap two registers (128-bit division
+  in compiler_builtins at -O0 came out wrong).
+- 0008: fastcc functions returning a struct popped a pointer that was
+  passed in A0, overwriting a word of the caller's frame.
+- 0009: an extending load stored straight to memory became one wide
+  memory to memory MOVE, with no extension.
 
 The m68k backend is still experimental upstream. More fixes will follow
 as Rust code finds them; each comes with an LLVM lit test and a run of the

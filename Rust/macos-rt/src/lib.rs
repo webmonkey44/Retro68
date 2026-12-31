@@ -117,6 +117,7 @@ fn panic(info: &core::panic::PanicInfo) -> ! {
 /// Show the panic message in a window until a click or a key.
 unsafe fn panic_window(text: &[u8]) {
     use macos_sys::*;
+    #[cfg(not(macos_carbon))]
     if qd.thePort.is_null() {
         // QuickDraw is not set up yet: panic before InitGraf.
         InitGraf(&raw mut qd.thePort);
@@ -127,10 +128,10 @@ unsafe fn panic_window(text: &[u8]) {
     let mut r = Rect { top: 60, left: 40, bottom: 200, right: 500 };
     let w = NewWindow(core::ptr::null_mut(), &r, pstr!(b"Rust panic").as_ptr(), 1,
                       dBoxProc as i16, -1isize as WindowPtr, 0, 0);
-    SetPort(w);
+    SetPortWindowPort(w);
     TextFont(0);
     TextSize(12);
-    r = (*w).portRect;
+    GetWindowPortBounds(w, &mut r);
     // Wrap at 56 characters a line.
     let (mut y, mut rest) = (20i16, text);
     while !rest.is_empty() && y < r.bottom - 24 {
@@ -146,6 +147,8 @@ unsafe fn panic_window(text: &[u8]) {
     }
     MoveTo(10, r.bottom - 10);
     DrawString(pstr!(b"Click or press a key to quit.").as_ptr());
+    #[cfg(macos_carbon)]
+    QDFlushPortBuffer(GetWindowPort(w), core::ptr::null_mut());
     FlushEvents(everyEvent as i16, 0);
     let mut ev: EventRecord = core::mem::zeroed();
     loop {

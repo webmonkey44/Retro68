@@ -111,6 +111,7 @@ class Gen:
         self.out = []
         self.nested = []
         self.ok_types = {}
+        self.call_api = {}      # call name -> where it can be used (see ALL)
 
     # --- what a type name finally is ------------------------------------
     def resolve(self, base, seen=()):
@@ -278,14 +279,18 @@ class Gen:
                 continue
             a = addr if isinstance(addr, int) else int(str(addr), 0)
             g, s = "LMGet" + name, "LMSet" + name
-            if g in taken or s in taken:
+            # Carbon has no low memory to read: CarbonLib's LMGet calls
+            # (when the header has them) are bound as calls instead.
+            if {"m68k", "ppc"} <= self.call_api.get(g, set()) or \
+                    {"m68k", "ppc"} <= self.call_api.get(s, set()):
                 continue
+            cl = "#[cfg(not(macos_carbon))] "
             if rt.startswith("["):
-                o.append("#[inline] pub fn LM%sAddr() -> *mut %s { 0x%X as *mut %s }" % (name, rt, a, rt))
+                o.append(cl + "#[inline] pub fn LM%sAddr() -> *mut %s { 0x%X as *mut %s }" % (name, rt, a, rt))
                 continue
-            o.append("#[inline] pub unsafe fn %s() -> %s { core::ptr::read_volatile(0x%X as *const %s) }"
+            o.append(cl + "#[inline] pub unsafe fn %s() -> %s { core::ptr::read_volatile(0x%X as *const %s) }"
                      % (g, rt, a, rt))
-            o.append("#[inline] pub unsafe fn %s(v: %s) { core::ptr::write_volatile(0x%X as *mut %s, v) }"
+            o.append(cl + "#[inline] pub unsafe fn %s(v: %s) { core::ptr::write_volatile(0x%X as *mut %s, v) }"
                      % (s, rt, a, rt))
         o.append("")
 
@@ -329,24 +334,124 @@ def lib_routines(libs):
     return found or set()
 
 
-def header_protos(header, lib=frozenset()):
+def cfm_routines(libs):
+    """Routines every given PowerPC stub library (or directory of
+    them) exports (their transition vectors): libCarbonLib.a, or the
+    classic libraries, from the free and the Apple set, so a program
+    links with either."""
+    nm = os.environ.get("PPC_NM", "powerpc-apple-macos-nm")
+    found = None
+    for lib in libs:
+        # A directory: every classic library in it (InterfaceLib,
+        # DragLib, ObjectSupportLib...), not the Carbon ones.
+        files = [lib] if not os.path.isdir(lib) else sorted(
+            f for f in glob.glob(os.path.join(lib, "lib*.a"))
+            if not os.path.basename(f).startswith("libCarbon"))
+        names = set()
+        for f in files:
+            out = subprocess.run([nm, "-g", "--defined-only", f], check=True,
+                                 capture_output=True, text=True,
+                                 errors="replace").stdout
+            names |= {x[2] for x in (l.split() for l in out.splitlines())
+                      if len(x) == 3 and x[1] == "D"}
+        found = names if found is None else found & names
+    return found or set()
+
+
+IFCARBON = re.compile(r"^#\s*if\s+(!?)\s*TARGET_API_MAC_CARBON\s*$")
+DEFINE = re.compile(r"^#\s*define\s+(\w+)\(")
+
+
+def header_regions(header):
+    """Each line of the header with the API it is in: None (both),
+    "classic" (#if !TARGET_API_MAC_CARBON) or "carbon"."""
+    stack = []
+    for line in open(header, encoding="latin-1"):
+        t = line.strip()
+        m = IFCARBON.match(t)
+        if m:
+            stack.append("classic" if m.group(1) else "carbon")
+        elif re.match(r"^#\s*if", t):
+            stack.append(None)
+        elif re.match(r"^#\s*else", t) and stack and stack[-1]:
+            stack[-1] = "carbon" if stack[-1] == "classic" else "classic"
+        elif re.match(r"^#\s*elif", t) and stack:
+            stack[-1] = None
+        elif re.match(r"^#\s*endif", t) and stack:
+            stack.pop()
+        api = next((a for a in reversed(stack) if a), None)
+        yield line, api
+
+
+def header_protos(header, lib=frozenset(), carbon=frozenset(), ppc=frozenset()):
     """Trap prototypes, and the Pascal routines that are not traps but
     are in libInterface (lib: their upper-case names), such as Gestalt,
-    FSRead or Eject."""
-    for line in open(header, encoding="latin-1"):
+    FSRead or Eject. With carbon and ppc (the names CarbonLib and
+    InterfaceLib export), each call also says where it can be used: a
+    frozenset of "m68k", "ppc" (classic PowerPC) and "carbon"."""
+    lines = list(header_regions(header))
+    # A call that classic has as a macro and Carbon as a routine
+    # (SetPortWindowPort, GetWindowPortBounds...) works in both.
+    macros = {m.group(1) for l, a in lines if a == "classic"
+              for m in [DEFINE.match(l.strip())] if m}
+    for line, api in lines:
         m = PROTO.match(line) or PLAIN.match(line)
-        if m and (m.re is PROTO or m.group(2).upper() in lib):
-            yield m.group(1), m.group(2), m.group(3)
+        if not m:
+            continue
+        name = m.group(2)
+        where = set()
+        if api != "carbon" and (m.re is PROTO or name.upper() in lib):
+            where.add("m68k")
+        if api != "carbon" and name in ppc:
+            where.add("ppc")
+        if api == "carbon" and name in macros:
+            where |= {"m68k", "ppc"}
+        if api != "classic" and name in carbon:
+            where.add("carbon")
+        if not carbon and not ppc:
+            if "m68k" in where:
+                yield m.group(1), name, m.group(3)
+        elif where:
+            yield m.group(1), name, m.group(3), frozenset(where)
 
 
-def calls(g, header, lib=frozenset()):
-    return calls_from(g, header_protos(header, lib))
+def calls(g, header, lib=frozenset(), carbon=frozenset(), ppc=frozenset()):
+    return calls_from(g, header_protos(header, lib, carbon, ppc))
+
+
+# Where a call can be used -> Rust cfg and C condition (None: everywhere).
+ALL = frozenset({"m68k", "ppc", "carbon"})
+RUST_WHERE = {"m68k": 'target_arch = "m68k"',
+              "ppc": 'all(target_arch = "powerpc", not(macos_carbon))',
+              "carbon": "macos_carbon"}
+C_WHERE = {"m68k": "TARGET_CPU_68K",
+           "ppc": "(TARGET_CPU_PPC && !TARGET_API_MAC_CARBON)",
+           "carbon": "TARGET_API_MAC_CARBON"}
+
+
+def where_cfg(where):
+    if where == ALL:
+        return None, None
+    if where == {"m68k", "ppc"}:
+        r, c = "not(macos_carbon)", "!TARGET_API_MAC_CARBON"
+    elif where == {"ppc", "carbon"}:
+        r, c = 'target_arch = "powerpc"', "TARGET_CPU_PPC"
+    elif len(where) == 1:
+        (w,) = where
+        r, c = RUST_WHERE[w], C_WHERE[w]
+    else:
+        ws = sorted(where)
+        r = "any(%s)" % ", ".join(RUST_WHERE[w] for w in ws)
+        c = " || ".join(C_WHERE[w] for w in ws)
+    return "#[cfg(%s)] " % r, "#if %s\n" % c
 
 
 def calls_from(g, protos):
-    """protos: (return type, name, argument text) -> names, rust, glue, skipped"""
+    """protos: (return type, name, argument text[, where]) -> names, rust, glue, skipped"""
     rust, glue, names, skipped = [], [], set(), []
-    for ret, name, argstr in protos:
+    for p in protos:
+        ret, name, argstr = p[:3]
+        where = p[3] if len(p) > 3 else ALL
         if name in names or "..." in argstr or "(*" in argstr:
             continue
         args = parse_args(argstr)
@@ -358,8 +463,14 @@ def calls_from(g, protos):
             skipped.append(name)
             continue
         names.add(name)
-        rust.append(r[0])
-        glue.append(r[1])
+        g.call_api[name] = where
+        (rfn, ext), c = r
+        rc, cc = where_cfg(where)
+        if rc:
+            rfn, ext = rc + rfn, "    " + rc + ext.lstrip()
+            c = cc + c + "#endif\n"
+        rust.append((rfn, ext))
+        glue.append(c)
     return names, rust, glue, skipped
 
 
@@ -523,7 +634,7 @@ def callbacks_from(g, protos):
         glue.append("static %s (*mrt_cb_%s)(%s);\n"
                     "static pascal %s mrt_tramp_%s(%s)\n{\n%s\n}\n"
                     "long mrt_cbset_%s(%s (*f)(%s))\n{\n    mrt_cb_%s = f;\n"
-                    "#if TARGET_RT_MAC_CFM && defined(New%sUPP)\n"
+                    "#if TARGET_RT_MAC_CFM && (TARGET_API_MAC_CARBON || defined(New%sUPP))\n"
                     "    static void *upp;\n"
                     "    if (!upp) upp = (void *)New%sUPP(mrt_tramp_%s);\n"
                     "    return (long)upp;\n"
@@ -548,13 +659,21 @@ def callbacks_from(g, protos):
 
 
 def main():
-    mv, header, outdir = sys.argv[1:4]
-    lib = lib_routines(sys.argv[4:])
+    args = sys.argv[1:]
+    stubs = {"--carbon": [], "--ppc": []}
+    while set(args) & set(stubs):
+        i = next(i for i, a in enumerate(args) if a in stubs)
+        stubs[args[i]].append(args[i + 1])
+        del args[i:i + 2]
+    mv, header, outdir = args[:3]
+    lib = lib_routines(args[3:])
+    carbon = cfm_routines(stubs["--carbon"]) if stubs["--carbon"] else set()
+    ppc = cfm_routines(stubs["--ppc"]) if stubs["--ppc"] else set()
     d = Defs()
     d.load(mv)
     g = Gen(d)
-    g.value_names = {n for n, v in d.enums} | {p[1] for p in header_protos(header, lib)}
-    names, rfns, glue, skipped = calls(g, header, lib)
+    g.value_names = {n for n, v in d.enums} | {p[1] for p in header_protos(header, lib, carbon, ppc)}
+    names, rfns, glue, skipped = calls(g, header, lib, carbon, ppc)
     cbr, cbe, cbg = callbacks(g, header)
     g.types()
     g.consts(names)

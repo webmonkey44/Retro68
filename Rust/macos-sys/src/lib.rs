@@ -18,9 +18,14 @@
 //!   by pointer; one function per callback type at a time.
 //! - Floating point calls (SANE) are left out.
 #![no_std]
+// Toolbox names keep Apple's spelling.
+#![allow(non_snake_case)]
 
 mod generated;
 pub use generated::*;
+
+// Carbon's accessors with classic versions; they shadow generated.rs.
+include!("accessors.rs");
 
 // What only Apple's Universal Interfaces have: generated at build time
 // by gen_apple.py when the toolchain has those headers (RustRetro68.cmake
@@ -61,8 +66,10 @@ macro_rules! pstr {
     }};
 }
 
+#[cfg(not(macos_carbon))]
 extern "C" {
     /// QuickDraw's globals, defined by Retro68's runtime (libretrocrt).
-    /// Pass `&raw mut qd.thePort` to InitGraf.
+    /// Pass `&raw mut qd.thePort` to InitGraf. Carbon has none: use
+    /// GetQDGlobalsScreenBits and the other accessors.
     pub static mut qd: QDGlobals;
 }

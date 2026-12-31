@@ -1,5 +1,7 @@
 //! RustWindow: a window, some QuickDraw and an event loop, in Rust.
-//! Click the close box or press q to quit.
+//! Click the close box or press q to quit. One source for 68k, PowerPC
+//! and Carbon: the window is reached through Carbon's accessors, which
+//! macos-sys also has for classic.
 #![no_std]
 
 use macos_rt as _; // heap and panic handler
@@ -18,11 +20,16 @@ unsafe extern "C" fn thick_line(to: *const Point) {
     PenSize(1, 1);
 }
 
+// Carbon ports are all colour ports, which take the longer CQDProcs.
+#[cfg(not(macos_carbon))]
 static mut PROCS: core::mem::MaybeUninit<QDProcs> = core::mem::MaybeUninit::uninit();
+#[cfg(macos_carbon)]
+static mut PROCS: core::mem::MaybeUninit<CQDProcs> = core::mem::MaybeUninit::uninit();
 
 unsafe fn draw(w: WindowPtr, clicks: &[(i16, i16)]) {
-    SetPort(w);
-    let mut r = (*w).portRect;
+    SetPortWindowPort(w);
+    let mut r = Rect { top: 0, left: 0, bottom: 0, right: 0 };
+    GetWindowPortBounds(w, &mut r);
     EraseRect(&r);
     TextFont(0); // system font
     TextSize(12);
@@ -49,12 +56,15 @@ unsafe fn draw(w: WindowPtr, clicks: &[(i16, i16)]) {
 #[no_mangle]
 pub extern "C" fn rust_main() -> i32 {
     unsafe {
-        InitGraf(&raw mut qd.thePort);
-        InitFonts();
-        InitWindows();
-        InitMenus();
-        TEInit();
-        InitDialogs(core::ptr::null());
+        #[cfg(not(macos_carbon))]
+        {
+            InitGraf(&raw mut qd.thePort);
+            InitFonts();
+            InitWindows();
+            InitMenus();
+            TEInit();
+            InitDialogs(core::ptr::null());
+        }
         InitCursor();
         FlushEvents(everyEvent as i16, 0);
 
@@ -63,10 +73,21 @@ pub extern "C" fn rust_main() -> i32 {
         let w = NewWindow(core::ptr::null_mut(), &bounds, TITLE.as_ptr(), 1,
                           documentProc as i16, -1isize as WindowPtr, 1, 0);
 
-        let procs = &raw mut PROCS as *mut QDProcs;
-        SetStdProcs(procs);
-        (*procs).lineProc = QDLineProcPtr_from(thick_line) as QDLineUPP;
-        (*w).grafProcs = procs;
+        #[cfg(not(macos_carbon))]
+        let procs = {
+            let p = &raw mut PROCS as *mut QDProcs;
+            SetStdProcs(p);
+            (*p).lineProc = QDLineProcPtr_from(thick_line) as QDLineUPP;
+            p as CQDProcsPtr
+        };
+        #[cfg(macos_carbon)]
+        let procs = {
+            let p = &raw mut PROCS as *mut CQDProcs;
+            SetStdCProcs(p);
+            (*p).lineProc = QDLineProcPtr_from(thick_line) as QDLineUPP;
+            p
+        };
+        SetPortGrafProcs(GetWindowPort(w), procs);
 
         let mut clicks: [(i16, i16); 32] = [(0, 0); 32];
         let mut n = 0usize;
@@ -85,17 +106,19 @@ pub extern "C" fn rust_main() -> i32 {
                             }
                         }
                         p if p == inDrag => {
-                            let screen = qd.screenBits.bounds;
-                            DragWindow(w, ev.where_, &screen);
+                            let mut screen: BitMap = core::mem::zeroed();
+                            GetQDGlobalsScreenBits(&mut screen);
+                            DragWindow(w, ev.where_, &screen.bounds);
                         }
                         p if p == inContent => {
-                            SetPort(w);
+                            SetPortWindowPort(w);
                             let mut pt = ev.where_;
                             GlobalToLocal(&mut pt);
                             clicks[n % clicks.len()] = (pt.h, pt.v);
                             n += 1;
-                            let r = (*w).portRect;
-                            InvalRect(&r);
+                            let mut r = Rect { top: 0, left: 0, bottom: 0, right: 0 };
+                            GetWindowPortBounds(w, &mut r);
+                            InvalWindowRect(w, &r);
                         }
                         _ => {}
                     }

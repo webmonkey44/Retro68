@@ -5,7 +5,7 @@
 #   rust_staticlib(NAME CRATE_DIR)   ->  library target NAME_rust
 #   rust_link(APP NAME)
 #
-# Experimental, 68k and PowerPC (not Carbon yet): see Rust/README.md.
+# Experimental, 68k, PowerPC and Carbon: see Rust/README.md.
 # cargo runs every build (it is quick when nothing changed). core and
 # alloc are built from source for the Mac target (-Zbuild-std), so a
 # nightly toolchain with rust-src is needed.
@@ -18,15 +18,18 @@ else()
     set(RUST_RETRO68_DIR ${CMAKE_CURRENT_LIST_DIR}/../rust)
 endif()
 
-if(CMAKE_SYSTEM_NAME MATCHES "RetroCarbon")
-    message(FATAL_ERROR "RustRetro68: Carbon is not supported yet (68k and PowerPC only)")
-elseif(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
     # 32-bit XCOFF with the AIX (PowerOpen) calling convention, which is
     # what Mac OS uses; Retro68's ld links it and MakePEF makes the PEF.
     # rustc's LLVM does this well; no llc of our own is needed.
+    # Carbon is the same code linked with CarbonLib; macos_carbon picks
+    # the calls Carbon has (macos-sys) and leaves out the rest.
     set(RUST_TARGET ${RUST_RETRO68_DIR}/targets/powerpc-apple-macos.json)
     set(RUST_TARGET_NAME powerpc-apple-macos)
     set(RUST_FLAGS "")
+    if(CMAKE_SYSTEM_NAME MATCHES "RetroCarbon")
+        set(RUST_FLAGS "--cfg macos_carbon")
+    endif()
 elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
     set(RUST_TARGET m68k-unknown-none-elf)
     set(RUST_TARGET_NAME m68k-unknown-none-elf)
@@ -40,6 +43,8 @@ elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
 else()
     message(FATAL_ERROR "RustRetro68: not a Retro68 toolchain (${CMAKE_SYSTEM_NAME})")
 endif()
+# Programs may test macos_carbon too; tell rustc it is a known name.
+string(APPEND RUST_FLAGS " --check-cfg=cfg(macos_carbon)")
 
 # The C libraries whose symbols win over Rust's compiler_builtins.
 get_filename_component(RUST_TC_BIN ${CMAKE_C_COMPILER} DIRECTORY)
@@ -59,7 +64,7 @@ execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
 if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
     find_program(RUST_LLC m68k-apple-macos-llc HINTS ${RUST_TC_BIN} NO_DEFAULT_PATH)
     if(RUST_LLC)
-        set(RUST_LLC_FLAGS -O2 -mcpu=M68000 -mattr=+reserve-a5
+        set(RUST_LLC_FLAGS -mcpu=M68000 -mattr=+reserve-a5
             -relocation-model=static -code-model=large
             -function-sections -data-sections)
         string(APPEND RUST_FLAGS " -Clinker-plugin-lto --emit=llvm-bc,link")
@@ -117,8 +122,47 @@ if(CMAKE_SYSTEM_NAME MATCHES Retro68 AND RUST_MACOS_SYS_APPLE
     endif()
 endif()
 
+# Optimization. By default the crate's own [profile.release] decides.
+# RUST_OPT_LEVEL (0 1 2 3 s z) and RUST_LTO (ON/OFF) override it for
+# every crate, through cargo's CARGO_PROFILE_RELEASE_* variables.
+set(RUST_OPT_LEVEL "" CACHE STRING "Override the crates' opt-level (0 1 2 3 s z)")
+set(RUST_LTO "" CACHE STRING "Override the crates' lto (ON or OFF)")
+
+# The opt-level a crate is built with.
+function(rust_opt_level dir out)
+    set(level 3)                        # cargo's release default
+    if(EXISTS ${dir}/Cargo.toml)
+        file(READ ${dir}/Cargo.toml toml)
+        if(toml MATCHES "\\[profile\\.release\\][^[]*opt-level *= *\"?([0-3sz])")
+            set(level ${CMAKE_MATCH_1})
+        endif()
+    endif()
+    if(NOT RUST_OPT_LEVEL STREQUAL "")
+        set(level ${RUST_OPT_LEVEL})
+    endif()
+    set(${out} ${level} PARENT_SCOPE)
+endfunction()
+
 function(rust_staticlib name dir)
     set(tdir ${CMAKE_CURRENT_BINARY_DIR}/cargo)
+    rust_opt_level(${dir} level)
+    set(env)
+    if(NOT RUST_OPT_LEVEL STREQUAL "")
+        list(APPEND env CARGO_PROFILE_RELEASE_OPT_LEVEL=${RUST_OPT_LEVEL})
+    endif()
+    if(NOT RUST_LTO STREQUAL "")
+        if(RUST_LTO)
+            list(APPEND env CARGO_PROFILE_RELEASE_LTO=true)
+        else()
+            list(APPEND env CARGO_PROFILE_RELEASE_LTO=false)
+        endif()
+    endif()
+    # 68k: llc makes the machine code, at the crate's level (s and z
+    # are -O2 with the size attributes rustc puts on each function).
+    set(llc_opt -O2)
+    if(level MATCHES "^[0-3]$")
+        set(llc_opt -O${level})
+    endif()
     set(raw ${tdir}/${RUST_TARGET_NAME}/release/lib${name}.a)
     set(lib ${CMAKE_CURRENT_BINARY_DIR}/lib${name}-mac.a)
     set(mid ${raw})
@@ -127,12 +171,12 @@ function(rust_staticlib name dir)
         set(mid ${CMAKE_CURRENT_BINARY_DIR}/lib${name}-llc.a)
         set(llc_step COMMAND ${RUST_RETRO68_DIR}/rust-llc.sh
             ${RUST_LLC} ${RUST_TC_PREFIX}ar ${raw} ${tdir} ${mid}
-            ${RUST_LLC_FLAGS})
+            ${llc_opt} ${RUST_LLC_FLAGS})
     endif()
     # 68k: compiler_builtins' copies of C library symbols are made
     # local, so newlib's win. PowerPC: not needed (no clashes), and
     # objcopy breaks XCOFF archives; the archive is used as it is.
-    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
         set(hide_step ${CMAKE_COMMAND} -E copy ${mid} ${lib})
     else()
         set(hide_step ${RUST_RETRO68_DIR}/hide-builtins.sh
@@ -143,7 +187,7 @@ function(rust_staticlib name dir)
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${tdir}
             "RUSTFLAGS=${RUST_FLAGS}"
-            ${RUST_EXTRA_ENV}
+            ${RUST_EXTRA_ENV} ${env}
             cargo +nightly build --release
                 --target ${RUST_TARGET}
                 -Zbuild-std=core,alloc
@@ -152,7 +196,8 @@ function(rust_staticlib name dir)
         COMMAND ${hide_step}
         WORKING_DIRECTORY ${dir}
         BYPRODUCTS ${lib}
-        USES_TERMINAL)
+        USES_TERMINAL
+        VERBATIM)
     add_library(${name}_rust STATIC IMPORTED GLOBAL)
     set_target_properties(${name}_rust PROPERTIES IMPORTED_LOCATION ${lib})
     add_dependencies(${name}_rust ${name}_cargo)
@@ -178,13 +223,15 @@ function(rust_link app name)
         if(NOT RUST_LLC)
             target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
         endif()
+        # Atomics: the 68000 has no CAS; LLVM calls __sync_* functions.
+        target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68k-sync.c)
         if(RL_FLAT)
             target_link_options(${app} PRIVATE -Wl,--gc-sections)
         else()
             target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
         endif()
     endif()
-    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC")
+    if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
         target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/ppc-aix-names.c)
     endif()
     # Toolbox glue for the macos-sys crate: one C function per call.
