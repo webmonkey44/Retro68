@@ -44,10 +44,37 @@ execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libc.a
 execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
     OUTPUT_VARIABLE RUST_LIBRETRO OUTPUT_STRIP_TRAILING_WHITESPACE)
 
+# Retro68's own llc: LLVM 23.1.7 with our m68k fixes (LLVM-PATCHES.md),
+# built by build-toolchain.bash --rust. With it, cargo emits bitcode and
+# rust-llc.sh makes the machine code. Without it rustc's own LLVM is
+# used, which miscompiles (wrong stack addresses, flags, 68020 code on a
+# 68000); that path is only kept for trying things out.
+find_program(RUST_LLC m68k-apple-macos-llc HINTS ${RUST_TC_BIN} NO_DEFAULT_PATH)
+if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
+    if(RUST_LLC)
+        set(RUST_LLC_FLAGS -O2 -mcpu=M68000 -mattr=+reserve-a5
+            -relocation-model=static -code-model=large
+            -function-sections -data-sections)
+        string(APPEND RUST_FLAGS " -Clinker-plugin-lto --emit=llvm-bc,link")
+    else()
+        message(WARNING "RustRetro68: no m68k-apple-macos-llc in ${RUST_TC_BIN};"
+            " using rustc's own LLVM, which has known m68k miscompiles."
+            " Build the toolchain with --rust to get it.")
+    endif()
+endif()
+
 function(rust_staticlib name dir)
     set(tdir ${CMAKE_CURRENT_BINARY_DIR}/cargo)
     set(raw ${tdir}/${RUST_TARGET_NAME}/release/lib${name}.a)
     set(lib ${CMAKE_CURRENT_BINARY_DIR}/lib${name}-mac.a)
+    set(mid ${raw})
+    set(llc_step)
+    if(RUST_LLC)
+        set(mid ${CMAKE_CURRENT_BINARY_DIR}/lib${name}-llc.a)
+        set(llc_step COMMAND ${RUST_RETRO68_DIR}/rust-llc.sh
+            ${RUST_LLC} ${RUST_TC_PREFIX}ar ${raw} ${tdir} ${mid}
+            ${RUST_LLC_FLAGS})
+    endif()
     add_custom_target(${name}_cargo ALL
         COMMAND ${CMAKE_COMMAND} -E env
             CARGO_TARGET_DIR=${tdir}
@@ -56,8 +83,9 @@ function(rust_staticlib name dir)
                 --target ${RUST_TARGET}
                 -Zbuild-std=core,alloc
                 -Zjson-target-spec
+        ${llc_step}
         COMMAND ${RUST_RETRO68_DIR}/hide-builtins.sh
-            ${RUST_TC_PREFIX} ${raw} ${lib}
+            ${RUST_TC_PREFIX} ${mid} ${lib}
             ${RUST_LIBC} ${RUST_LIBGCC} ${RUST_LIBRETRO}
         WORKING_DIRECTORY ${dir}
         BYPRODUCTS ${lib}
@@ -75,9 +103,12 @@ endfunction()
 function(rust_link app name)
     target_link_libraries(${app} ${name}_rust)
     if(CMAKE_SYSTEM_NAME MATCHES Retro68)
-        # LLVM emits the 68020 MULU.L/MULS.L for checked multiplies even
-        # for a 68000; this runs them there (see rt/m68000-mul.c).
-        target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
+        # rustc's own LLVM emits the 68020 MULU.L/MULS.L for checked
+        # multiplies even for a 68000; this runs them there. Retro68's
+        # llc does not emit them.
+        if(NOT RUST_LLC)
+            target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
+        endif()
         target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
     else()
         target_link_options(${app} PRIVATE -Wl,--gc-sections)

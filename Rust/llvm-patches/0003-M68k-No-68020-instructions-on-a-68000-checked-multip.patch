@@ -1,0 +1,739 @@
+From d3e48519e5acdcfa083d251c3ba643709535eb13 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 21:21:59 +0800
+Subject: [PATCH 3/3] [M68k] No 68020 instructions on a 68000: checked
+ multiply, tail jumps
+
+- UMULO/SMULO i32 became MULU.L/MULS.L for every CPU. Below the 68020
+  they are expanded now, also when SELECT/BRCOND fold the overflow bit
+  into the branch (they called the custom lowering directly).
+- UMULO/SMULO i8/i16 were lowered to a 16-bit multiply that "never
+  overflows". The 32-bit product can of course exceed 16 bits; expand
+  them, so the high half is tested.
+- A tail call to another function lowered to BRA, which the assembler
+  widens to BRA.L whenever the target is in another section. Below the
+  68020 use JMP (absolute, or PC-relative for PIC), as calls use JSR.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kISelLowering.cpp     |  27 +++-
+ llvm/lib/Target/M68k/M68kInstrControl.td      |   7 +
+ llvm/lib/Target/M68k/M68kMCInstLower.cpp      |  10 +-
+ llvm/test/CodeGen/M68k/Arith/mulo-68000.ll    | 106 ++++++++++++++
+ .../CodeGen/M68k/Arith/smul-with-overflow.ll  | 135 ++++++++++++++----
+ .../CodeGen/M68k/Arith/umul-with-overflow.ll  |  69 +++++++--
+ .../CodeGen/M68k/CodeModel/Large/large-pic.ll |  12 +-
+ .../M68k/CodeModel/Large/large-static.ll      |  12 +-
+ .../M68k/CodeModel/Medium/medium-pic.ll       |  12 +-
+ .../M68k/CodeModel/Medium/medium-static.ll    |  12 +-
+ .../CodeGen/M68k/CodeModel/Small/small-pic.ll |  12 +-
+ .../M68k/CodeModel/Small/small-static.ll      |  12 +-
+ 12 files changed, 342 insertions(+), 84 deletions(-)
+ create mode 100644 llvm/test/CodeGen/M68k/Arith/mulo-68000.ll
+
+diff --git a/llvm/lib/Target/M68k/M68kISelLowering.cpp b/llvm/lib/Target/M68k/M68kISelLowering.cpp
+index cbb9a4142..500e6e496 100644
+--- a/llvm/lib/Target/M68k/M68kISelLowering.cpp
++++ b/llvm/lib/Target/M68k/M68kISelLowering.cpp
+@@ -98,10 +98,14 @@ M68kTargetLowering::M68kTargetLowering(const M68kTargetMachine &TM,
+     setOperationAction(OP, MVT::i16, Expand);
+   }
+ 
++  // Only MULS.L/MULU.L (68020+) report a 32-bit overflow. Everything else
++  // is expanded: the 16-bit forms give a 32-bit product, so the custom
++  // lowering's "never overflows" was wrong for i8 and i16.
+   for (auto OP : {ISD::SMULO, ISD::UMULO}) {
+-    setOperationAction(OP, MVT::i8,  Custom);
+-    setOperationAction(OP, MVT::i16, Custom);
+-    setOperationAction(OP, MVT::i32, Custom);
++    setOperationAction(OP, MVT::i8, Expand);
++    setOperationAction(OP, MVT::i16, Expand);
++    setOperationAction(OP, MVT::i32,
++                       Subtarget.atLeastM68020() ? Custom : Expand);
+   }
+ 
+   for (auto OP : {ISD::SHL_PARTS, ISD::SRA_PARTS, ISD::SRL_PARTS})
+@@ -1550,6 +1554,19 @@ static bool isOverflowArithmetic(unsigned Opcode) {
+   }
+ }
+ 
++// SELECT and BRCOND fold an overflow flag straight into the branch by
++// lowering the arithmetic here. Multiplies may only take that path where
++// they are custom-lowered (MULS.L/MULU.L, i32 on a 68020+); elsewhere they
++// are expanded and the flag is an ordinary value to test.
++static bool canFoldOverflow(SDValue Op, const M68kSubtarget &ST) {
++  unsigned Opc = Op.getOpcode();
++  if (!isOverflowArithmetic(Opc))
++    return false;
++  if (Opc != ISD::UMULO && Opc != ISD::SMULO)
++    return true;
++  return ST.atLeastM68020() && Op.getValueType() == MVT::i32;
++}
++
+ static void lowerOverflowArithmetic(SDValue Op, SelectionDAG &DAG,
+                                     SDValue &Result, SDValue &CCR,
+                                     unsigned &CC) {
+@@ -2346,7 +2363,7 @@ SDValue M68kTargetLowering::LowerSELECT(SDValue Op, SelectionDAG &DAG) const {
+       Cond = Cmp;
+       addTest = false;
+     }
+-  } else if (isOverflowArithmetic(CondOpcode)) {
++  } else if (canFoldOverflow(Cond, Subtarget)) {
+     // Result is unused here.
+     SDValue Result;
+     unsigned CCode;
+@@ -2510,7 +2527,7 @@ SDValue M68kTargetLowering::LowerBRCOND(SDValue Op, SelectionDAG &DAG) const {
+     }
+   }
+   CondOpcode = Cond.getOpcode();
+-  if (isOverflowArithmetic(CondOpcode)) {
++  if (canFoldOverflow(Cond, Subtarget)) {
+     SDValue Result;
+     unsigned CCode;
+     lowerOverflowArithmetic(Cond, DAG, Result, Cond, CCode);
+diff --git a/llvm/lib/Target/M68k/M68kInstrControl.td b/llvm/lib/Target/M68k/M68kInstrControl.td
+index b22b3a3ba..cfa3721f5 100644
+--- a/llvm/lib/Target/M68k/M68kInstrControl.td
++++ b/llvm/lib/Target/M68k/M68kInstrControl.td
+@@ -140,6 +140,13 @@ class MxJMP<MxOperand LOCOp, MxEncMemOp DST_ENC>
+ 
+ def JMP32j : MxJMP<MxARI32, MxEncAddrMode_j<"dst">>;
+ 
++// Direct jumps for tail calls below the 68020, which has no BRA.L: the
++// target is in another section, so the branch could not be kept short.
++let isCodeGenOnly = 1 in {
++def JMP32b : MxJMP<MxAL32,  MxEncAddrMode_abs<"dst", true>>;
++def JMP32q : MxJMP<MxPCD32, MxEncAddrMode_q<"dst">>;
++}
++
+ 
+ // FIXME Support 16 bit indirect jump.
+ // Currently M68k does not allow 16 bit indirect jumps use sext operands
+diff --git a/llvm/lib/Target/M68k/M68kMCInstLower.cpp b/llvm/lib/Target/M68k/M68kMCInstLower.cpp
+index 774a3ba9b..99516e4e7 100644
+--- a/llvm/lib/Target/M68k/M68kMCInstLower.cpp
++++ b/llvm/lib/Target/M68k/M68kMCInstLower.cpp
+@@ -16,6 +16,7 @@
+ 
+ #include "M68kAsmPrinter.h"
+ #include "M68kInstrInfo.h"
++#include "M68kSubtarget.h"
+ 
+ #include "MCTargetDesc/M68kBaseInfo.h"
+ #include "MCTargetDesc/M68kMCAsmInfo.h"
+@@ -178,7 +179,14 @@ void M68kMCInstLower::Lower(const MachineInstr *MI, MCInst &OutMI) const {
+       Opcode = M68k::JMP32j;
+       break;
+     case M68k::TAILJMPq:
+-      Opcode = M68k::BRA8;
++      // BRA8 is relaxed to BRA.L when the target is out of reach, which
++      // it always is when it is another section. BRA.L is 68020+.
++      if (MF.getSubtarget<M68kSubtarget>().atLeastM68020())
++        Opcode = M68k::BRA8;
++      else if (TM.isPositionIndependent())
++        Opcode = M68k::JMP32q;
++      else
++        Opcode = M68k::JMP32b;
+       break;
+     }
+     OutMI.setOpcode(Opcode);
+diff --git a/llvm/test/CodeGen/M68k/Arith/mulo-68000.ll b/llvm/test/CodeGen/M68k/Arith/mulo-68000.ll
+new file mode 100644
+index 000000000..1ac1cd0d9
+--- /dev/null
++++ b/llvm/test/CodeGen/M68k/Arith/mulo-68000.ll
+@@ -0,0 +1,106 @@
++; NOTE: Assertions have been autogenerated by utils/update_llc_test_checks.py
++; RUN: llc < %s -mtriple=m68k -mcpu=M68000 -verify-machineinstrs | FileCheck %s --check-prefix=M68000
++; RUN: llc < %s -mtriple=m68k -mcpu=M68020 -verify-machineinstrs | FileCheck %s --check-prefix=M68020
++
++; MULU.L/MULS.L are 68020+: a 68000 expands checked 32-bit multiplies,
++; also when the overflow bit goes straight into a branch. A 16-bit check
++; must test the high half of the 32-bit product (it used to say "never").
++
++declare {i16, i1} @llvm.umul.with.overflow.i16(i16, i16)
++declare {i32, i1} @llvm.umul.with.overflow.i32(i32, i32)
++declare void @ext(i32)
++
++define i1 @umulo_i16(i16 %a, i16 %b) {
++; M68000-LABEL: umulo_i16:
++; M68000:         .cfi_startproc
++; M68000-NEXT:  ; %bb.0:
++; M68000-NEXT:    move.w (6,%sp), %d0
++; M68000-NEXT:    move.w (10,%sp), %d1
++; M68000-NEXT:    mulu %d1, %d0
++; M68000-NEXT:    lsr.l #8, %d0
++; M68000-NEXT:    lsr.l #8, %d0
++; M68000-NEXT:    cmpi.w #0, %d0
++; M68000-NEXT:    sne %d0
++; M68000-NEXT:    rts
++;
++; M68020-LABEL: umulo_i16:
++; M68020:         .cfi_startproc
++; M68020-NEXT:  ; %bb.0:
++; M68020-NEXT:    move.w (6,%sp), %d0
++; M68020-NEXT:    move.w (10,%sp), %d1
++; M68020-NEXT:    mulu %d1, %d0
++; M68020-NEXT:    lsr.l #8, %d0
++; M68020-NEXT:    lsr.l #8, %d0
++; M68020-NEXT:    cmpi.w #0, %d0
++; M68020-NEXT:    sne %d0
++; M68020-NEXT:    rts
++  %r = call {i16, i1} @llvm.umul.with.overflow.i16(i16 %a, i16 %b)
++  %o = extractvalue {i16, i1} %r, 1
++  ret i1 %o
++}
++
++define i32 @umulo_i32_br(i32 %a, i32 %b) {
++; M68000-LABEL: umulo_i32_br:
++; M68000:         .cfi_startproc
++; M68000-NEXT:  ; %bb.0:
++; M68000-NEXT:    suba.l #20, %sp
++; M68000-NEXT:    .cfi_def_cfa_offset -24
++; M68000-NEXT:    move.l (28,%sp), %d0
++; M68000-NEXT:    move.l %d0, (12,%sp)
++; M68000-NEXT:    move.l (24,%sp), %d0
++; M68000-NEXT:    move.l %d0, (4,%sp)
++; M68000-NEXT:    move.l #0, (8,%sp)
++; M68000-NEXT:    move.l #0, (%sp)
++; M68000-NEXT:    jsr __muldi3
++; M68000-NEXT:    cmpi.l #0, %d0
++; M68000-NEXT:    sne %d0
++; M68000-NEXT:    and.b #1, %d0
++; M68000-NEXT:    cmpi.b #0, %d0
++; M68000-NEXT:    beq .LBB1_2
++; M68000-NEXT:  ; %bb.1: ; %ovf
++; M68000-NEXT:    moveq #-1, %d0
++; M68000-NEXT:    adda.l #20, %sp
++; M68000-NEXT:    rts
++; M68000-NEXT:  .LBB1_2: ; %ok
++; M68000-NEXT:    move.l %d1, %d0
++; M68000-NEXT:    adda.l #20, %sp
++; M68000-NEXT:    rts
++;
++; M68020-LABEL: umulo_i32_br:
++; M68020:         .cfi_startproc
++; M68020-NEXT:  ; %bb.0:
++; M68020-NEXT:    move.l (8,%sp), %d1
++; M68020-NEXT:    move.l (4,%sp), %d0
++; M68020-NEXT:    mulu.l %d1, %d0
++; M68020-NEXT:    svs %d1
++; M68020-NEXT:    and.b #1, %d1
++; M68020-NEXT:    cmpi.b #0, %d1
++; M68020-NEXT:    beq .LBB1_2
++; M68020-NEXT:  ; %bb.1: ; %ovf
++; M68020-NEXT:    moveq #-1, %d0
++; M68020-NEXT:  .LBB1_2: ; %ok
++; M68020-NEXT:    rts
++  %r = call {i32, i1} @llvm.umul.with.overflow.i32(i32 %a, i32 %b)
++  %o = extractvalue {i32, i1} %r, 1
++  br i1 %o, label %ovf, label %ok
++ovf:
++  ret i32 -1
++ok:
++  %v = extractvalue {i32, i1} %r, 0
++  ret i32 %v
++}
++
++; BRA.L is 68020+ too: a 68000 tail call jumps with JMP.
++define void @tail(i32 %a) {
++; M68000-LABEL: tail:
++; M68000:         .cfi_startproc
++; M68000-NEXT:  ; %bb.0:
++; M68000-NEXT:    jmp ext ; TAILCALL
++;
++; M68020-LABEL: tail:
++; M68020:         .cfi_startproc
++; M68020-NEXT:  ; %bb.0:
++; M68020-NEXT:    bra ext ; TAILCALL
++  tail call void @ext(i32 %a)
++  ret void
++}
+diff --git a/llvm/test/CodeGen/M68k/Arith/smul-with-overflow.ll b/llvm/test/CodeGen/M68k/Arith/smul-with-overflow.ll
+index ad6843b31..43ebd29ef 100644
+--- a/llvm/test/CodeGen/M68k/Arith/smul-with-overflow.ll
++++ b/llvm/test/CodeGen/M68k/Arith/smul-with-overflow.ll
+@@ -4,14 +4,29 @@
+ define zeroext i8 @smul_i8(i8 signext %a, i8 signext %b) nounwind ssp {
+ ; CHECK-LABEL: smul_i8:
+ ; CHECK:       ; %bb.0: ; %entry
++; CHECK-NEXT:    suba.l #4, %sp
++; CHECK-NEXT:    movem.l %d2, (0,%sp) ; 8-byte Folded Spill
++; CHECK-NEXT:    move.b (15,%sp), %d1
++; CHECK-NEXT:    ext.w %d1
++; CHECK-NEXT:    ext.l %d1
+ ; CHECK-NEXT:    move.b (11,%sp), %d0
++; CHECK-NEXT:    ext.w %d0
++; CHECK-NEXT:    ext.l %d0
++; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    move.w %d0, %d1
++; CHECK-NEXT:    lsr.w #8, %d1
++; CHECK-NEXT:    move.b %d0, %d2
++; CHECK-NEXT:    asr.b #7, %d2
++; CHECK-NEXT:    sub.b %d2, %d1
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    beq .LBB0_2
++; CHECK-NEXT:  ; %bb.1:
++; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB0_2: ; %entry
+ ; CHECK-NEXT:    and.l #255, %d0
+-; CHECK-NEXT:    move.b (7,%sp), %d1
+-; CHECK-NEXT:    and.l #255, %d1
+-; CHECK-NEXT:    muls %d0, %d1
+-; CHECK-NEXT:    move.l %d1, %d0
+-; CHECK-NEXT:    and.l #65535, %d0
+-; CHECK-NEXT:    and.l #255, %d0
++; CHECK-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
++; CHECK-NEXT:    adda.l #4, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %smul = tail call { i8, i1 } @llvm.smul.with.overflow.i8(i8 %a, i8 %b)
+@@ -24,7 +39,29 @@ entry:
+ define zeroext i8 @smul_i8_no_ovf(i8 signext %a, i8 signext %b) nounwind ssp {
+ ; CHECK-LABEL: smul_i8_no_ovf:
+ ; CHECK:       ; %bb.0: ; %entry
++; CHECK-NEXT:    suba.l #4, %sp
++; CHECK-NEXT:    movem.l %d2, (0,%sp) ; 8-byte Folded Spill
++; CHECK-NEXT:    move.b (15,%sp), %d1
++; CHECK-NEXT:    ext.w %d1
++; CHECK-NEXT:    ext.l %d1
++; CHECK-NEXT:    move.b (11,%sp), %d0
++; CHECK-NEXT:    ext.w %d0
++; CHECK-NEXT:    ext.l %d0
++; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    move.w %d0, %d1
++; CHECK-NEXT:    lsr.w #8, %d1
++; CHECK-NEXT:    move.b %d0, %d2
++; CHECK-NEXT:    asr.b #7, %d2
++; CHECK-NEXT:    sub.b %d2, %d1
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    bne .LBB1_2
++; CHECK-NEXT:  ; %bb.1: ; %entry
+ ; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB1_2: ; %entry
++; CHECK-NEXT:    and.l #255, %d0
++; CHECK-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
++; CHECK-NEXT:    adda.l #4, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %smul = tail call { i8, i1 } @llvm.smul.with.overflow.i8(i8 %a, i8 %b)
+@@ -39,10 +76,27 @@ declare { i8, i1 } @llvm.smul.with.overflow.i8(i8, i8) nounwind readnone
+ define zeroext i16 @smul_i16(i16 signext %a, i16 signext %b) nounwind ssp {
+ ; CHECK-LABEL: smul_i16:
+ ; CHECK:       ; %bb.0: ; %entry
+-; CHECK-NEXT:    move.w (6,%sp), %d0
+-; CHECK-NEXT:    move.w (10,%sp), %d1
++; CHECK-NEXT:    suba.l #4, %sp
++; CHECK-NEXT:    movem.l %d2, (0,%sp) ; 8-byte Folded Spill
++; CHECK-NEXT:    move.w (10,%sp), %d0
++; CHECK-NEXT:    move.w (14,%sp), %d1
+ ; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    moveq #15, %d1
++; CHECK-NEXT:    move.w %d0, %d2
++; CHECK-NEXT:    asr.w %d1, %d2
++; CHECK-NEXT:    move.l %d0, %d1
++; CHECK-NEXT:    asr.l #8, %d1
++; CHECK-NEXT:    asr.l #8, %d1
++; CHECK-NEXT:    sub.w %d2, %d1
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    beq .LBB2_2
++; CHECK-NEXT:  ; %bb.1:
++; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB2_2: ; %entry
+ ; CHECK-NEXT:    and.l #65535, %d0
++; CHECK-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
++; CHECK-NEXT:    adda.l #4, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %smul = tail call { i16, i1 } @llvm.smul.with.overflow.i16(i16 %a, i16 %b)
+@@ -63,23 +117,37 @@ declare {i32, i1} @llvm.smul.with.overflow.i32(i32, i32)
+ define fastcc i1 @test1(i32 %v1, i32 %v2) nounwind {
+ ; CHECK-LABEL: test1:
+ ; CHECK:       ; %bb.0: ; %entry
+-; CHECK-NEXT:    suba.l #12, %sp
+-; CHECK-NEXT:    muls.l %d1, %d0
+-; CHECK-NEXT:    bvc .LBB3_1
++; CHECK-NEXT:    suba.l #28, %sp
++; CHECK-NEXT:    movem.l %d2-%d3, (20,%sp) ; 12-byte Folded Spill
++; CHECK-NEXT:    move.l %d1, (12,%sp)
++; CHECK-NEXT:    moveq #31, %d2
++; CHECK-NEXT:    asr.l %d2, %d1
++; CHECK-NEXT:    move.l %d1, (8,%sp)
++; CHECK-NEXT:    move.l %d0, (4,%sp)
++; CHECK-NEXT:    asr.l %d2, %d0
++; CHECK-NEXT:    move.l %d0, (%sp)
++; CHECK-NEXT:    jsr __muldi3
++; CHECK-NEXT:    move.l %d1, %d3
++; CHECK-NEXT:    asr.l %d2, %d3
++; CHECK-NEXT:    sub.l %d3, %d0
++; CHECK-NEXT:    sne %d0
++; CHECK-NEXT:    cmpi.b #0, %d0
++; CHECK-NEXT:    beq .LBB3_1
+ ; CHECK-NEXT:  ; %bb.2: ; %overflow
+ ; CHECK-NEXT:    lea (no,%pc), %a0
+ ; CHECK-NEXT:    move.l %a0, (%sp)
+ ; CHECK-NEXT:    jsr printf
+ ; CHECK-NEXT:    moveq #0, %d0
+-; CHECK-NEXT:    adda.l #12, %sp
+-; CHECK-NEXT:    rts
++; CHECK-NEXT:    bra .LBB3_3
+ ; CHECK-NEXT:  .LBB3_1: ; %normal
+-; CHECK-NEXT:    move.l %d0, (4,%sp)
++; CHECK-NEXT:    move.l %d1, (4,%sp)
+ ; CHECK-NEXT:    lea (ok,%pc), %a0
+ ; CHECK-NEXT:    move.l %a0, (%sp)
+ ; CHECK-NEXT:    jsr printf
+ ; CHECK-NEXT:    moveq #1, %d0
+-; CHECK-NEXT:    adda.l #12, %sp
++; CHECK-NEXT:  .LBB3_3: ; %overflow
++; CHECK-NEXT:    movem.l (20,%sp), %d2-%d3 ; 12-byte Folded Reload
++; CHECK-NEXT:    adda.l #28, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %t = call {i32, i1} @llvm.smul.with.overflow.i32(i32 %v1, i32 %v2)
+@@ -99,26 +167,38 @@ overflow:
+ define fastcc i1 @test2(i32 %v1, i32 %v2) nounwind {
+ ; CHECK-LABEL: test2:
+ ; CHECK:       ; %bb.0: ; %entry
+-; CHECK-NEXT:    suba.l #12, %sp
+-; CHECK-NEXT:    muls.l %d1, %d0
+-; CHECK-NEXT:    svs %d1
+-; CHECK-NEXT:    and.b #1, %d1
+-; CHECK-NEXT:    cmpi.b #0, %d1
+-; CHECK-NEXT:    beq .LBB4_2
++; CHECK-NEXT:    suba.l #28, %sp
++; CHECK-NEXT:    movem.l %d2-%d3, (20,%sp) ; 12-byte Folded Spill
++; CHECK-NEXT:    move.l %d1, (12,%sp)
++; CHECK-NEXT:    moveq #31, %d2
++; CHECK-NEXT:    asr.l %d2, %d1
++; CHECK-NEXT:    move.l %d1, (8,%sp)
++; CHECK-NEXT:    move.l %d0, (4,%sp)
++; CHECK-NEXT:    asr.l %d2, %d0
++; CHECK-NEXT:    move.l %d0, (%sp)
++; CHECK-NEXT:    jsr __muldi3
++; CHECK-NEXT:    move.l %d1, %d3
++; CHECK-NEXT:    asr.l %d2, %d3
++; CHECK-NEXT:    sub.l %d3, %d0
++; CHECK-NEXT:    sne %d0
++; CHECK-NEXT:    and.b #1, %d0
++; CHECK-NEXT:    cmpi.b #0, %d0
++; CHECK-NEXT:    beq .LBB4_3
+ ; CHECK-NEXT:  ; %bb.1: ; %overflow
+ ; CHECK-NEXT:    lea (no,%pc), %a0
+ ; CHECK-NEXT:    move.l %a0, (%sp)
+ ; CHECK-NEXT:    jsr printf
+ ; CHECK-NEXT:    moveq #0, %d0
+-; CHECK-NEXT:    adda.l #12, %sp
+-; CHECK-NEXT:    rts
+-; CHECK-NEXT:  .LBB4_2: ; %normal
+-; CHECK-NEXT:    move.l %d0, (4,%sp)
++; CHECK-NEXT:    bra .LBB4_2
++; CHECK-NEXT:  .LBB4_3: ; %normal
++; CHECK-NEXT:    move.l %d1, (4,%sp)
+ ; CHECK-NEXT:    lea (ok,%pc), %a0
+ ; CHECK-NEXT:    move.l %a0, (%sp)
+ ; CHECK-NEXT:    jsr printf
+ ; CHECK-NEXT:    moveq #1, %d0
+-; CHECK-NEXT:    adda.l #12, %sp
++; CHECK-NEXT:  .LBB4_2: ; %overflow
++; CHECK-NEXT:    movem.l (20,%sp), %d2-%d3 ; 12-byte Folded Reload
++; CHECK-NEXT:    adda.l #28, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %t = call {i32, i1} @llvm.smul.with.overflow.i32(i32 %v1, i32 %v2)
+@@ -156,8 +236,7 @@ define i32 @test4(i32 %a, i32 %b) nounwind readnone {
+ ; CHECK:       ; %bb.0: ; %entry
+ ; CHECK-NEXT:    move.l (8,%sp), %d0
+ ; CHECK-NEXT:    add.l (4,%sp), %d0
+-; CHECK-NEXT:    moveq #4, %d1
+-; CHECK-NEXT:    muls.l %d1, %d0
++; CHECK-NEXT:    lsl.l #2, %d0
+ ; CHECK-NEXT:    rts
+ entry:
+ 	%tmp0 = add i32 %b, %a
+diff --git a/llvm/test/CodeGen/M68k/Arith/umul-with-overflow.ll b/llvm/test/CodeGen/M68k/Arith/umul-with-overflow.ll
+index 3314e6539..158a412e0 100644
+--- a/llvm/test/CodeGen/M68k/Arith/umul-with-overflow.ll
++++ b/llvm/test/CodeGen/M68k/Arith/umul-with-overflow.ll
+@@ -4,13 +4,20 @@
+ define zeroext i8 @umul_i8(i8 signext %a, i8 signext %b) nounwind ssp {
+ ; CHECK-LABEL: umul_i8:
+ ; CHECK:       ; %bb.0: ; %entry
+-; CHECK-NEXT:    move.b (11,%sp), %d0
+-; CHECK-NEXT:    and.l #255, %d0
+-; CHECK-NEXT:    move.b (7,%sp), %d1
++; CHECK-NEXT:    move.b (11,%sp), %d1
+ ; CHECK-NEXT:    and.l #255, %d1
+-; CHECK-NEXT:    muls %d0, %d1
+-; CHECK-NEXT:    move.l %d1, %d0
+-; CHECK-NEXT:    and.l #65535, %d0
++; CHECK-NEXT:    move.b (7,%sp), %d0
++; CHECK-NEXT:    and.l #255, %d0
++; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    move.w %d0, %d1
++; CHECK-NEXT:    lsr.w #8, %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    beq .LBB0_2
++; CHECK-NEXT:  ; %bb.1:
++; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB0_2: ; %entry
+ ; CHECK-NEXT:    and.l #255, %d0
+ ; CHECK-NEXT:    rts
+ entry:
+@@ -24,7 +31,21 @@ entry:
+ define zeroext i8 @umul_i8_no_ovf(i8 signext %a, i8 signext %b) nounwind ssp {
+ ; CHECK-LABEL: umul_i8_no_ovf:
+ ; CHECK:       ; %bb.0: ; %entry
++; CHECK-NEXT:    move.b (11,%sp), %d1
++; CHECK-NEXT:    and.l #255, %d1
++; CHECK-NEXT:    move.b (7,%sp), %d0
++; CHECK-NEXT:    and.l #255, %d0
++; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    move.w %d0, %d1
++; CHECK-NEXT:    lsr.w #8, %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    bne .LBB1_2
++; CHECK-NEXT:  ; %bb.1: ; %entry
+ ; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB1_2: ; %entry
++; CHECK-NEXT:    and.l #255, %d0
+ ; CHECK-NEXT:    rts
+ entry:
+   %umul = tail call { i8, i1 } @llvm.umul.with.overflow.i8(i8 %a, i8 %b)
+@@ -39,10 +60,25 @@ declare { i8, i1 } @llvm.umul.with.overflow.i8(i8, i8) nounwind readnone
+ define zeroext i16 @umul_i16(i16 signext %a, i16 signext %b) nounwind ssp {
+ ; CHECK-LABEL: umul_i16:
+ ; CHECK:       ; %bb.0: ; %entry
+-; CHECK-NEXT:    move.w (6,%sp), %d0
+-; CHECK-NEXT:    move.w (10,%sp), %d1
++; CHECK-NEXT:    suba.l #4, %sp
++; CHECK-NEXT:    movem.l %d2, (0,%sp) ; 8-byte Folded Spill
++; CHECK-NEXT:    move.w (10,%sp), %d0
++; CHECK-NEXT:    move.w (14,%sp), %d1
++; CHECK-NEXT:    move.l %d0, %d2
++; CHECK-NEXT:    mulu %d1, %d2
+ ; CHECK-NEXT:    muls %d1, %d0
++; CHECK-NEXT:    lsr.l #8, %d2
++; CHECK-NEXT:    lsr.l #8, %d2
++; CHECK-NEXT:    cmpi.w #0, %d2
++; CHECK-NEXT:    sne %d1
++; CHECK-NEXT:    cmpi.b #0, %d1
++; CHECK-NEXT:    beq .LBB2_2
++; CHECK-NEXT:  ; %bb.1:
++; CHECK-NEXT:    moveq #42, %d0
++; CHECK-NEXT:  .LBB2_2: ; %entry
+ ; CHECK-NEXT:    and.l #65535, %d0
++; CHECK-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
++; CHECK-NEXT:    adda.l #4, %sp
+ ; CHECK-NEXT:    rts
+ entry:
+   %umul = tail call { i16, i1 } @llvm.umul.with.overflow.i16(i16 %a, i16 %b)
+@@ -59,10 +95,16 @@ declare {i32, i1} @llvm.umul.with.overflow.i32(i32 %a, i32 %b)
+ define i1 @a(i32 %x)  nounwind {
+ ; CHECK-LABEL: a:
+ ; CHECK:       ; %bb.0:
+-; CHECK-NEXT:    moveq #3, %d0
+-; CHECK-NEXT:    move.l (4,%sp), %d1
+-; CHECK-NEXT:    mulu.l %d0, %d1
+-; CHECK-NEXT:    svs %d0
++; CHECK-NEXT:    suba.l #20, %sp
++; CHECK-NEXT:    move.l (24,%sp), %d0
++; CHECK-NEXT:    move.l %d0, (4,%sp)
++; CHECK-NEXT:    move.l #3, (12,%sp)
++; CHECK-NEXT:    move.l #0, (8,%sp)
++; CHECK-NEXT:    move.l #0, (%sp)
++; CHECK-NEXT:    jsr __muldi3
++; CHECK-NEXT:    cmpi.l #0, %d0
++; CHECK-NEXT:    sne %d0
++; CHECK-NEXT:    adda.l #20, %sp
+ ; CHECK-NEXT:    rts
+   %res = call {i32, i1} @llvm.umul.with.overflow.i32(i32 %x, i32 3)
+   %obil = extractvalue {i32, i1} %res, 1
+@@ -90,8 +132,7 @@ define i32 @test3(i32 %a, i32 %b) nounwind readnone {
+ ; CHECK:       ; %bb.0: ; %entry
+ ; CHECK-NEXT:    move.l (8,%sp), %d0
+ ; CHECK-NEXT:    add.l (4,%sp), %d0
+-; CHECK-NEXT:    moveq #4, %d1
+-; CHECK-NEXT:    mulu.l %d1, %d0
++; CHECK-NEXT:    lsl.l #2, %d0
+ ; CHECK-NEXT:    rts
+ entry:
+ 	%tmp0 = add i32 %b, %a
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Large/large-pic.ll b/llvm/test/CodeGen/M68k/CodeModel/Large/large-pic.ll
+index c937efa60..cd8f16f33 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Large/large-pic.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Large/large-pic.ll
+@@ -143,17 +143,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l %d1, %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo6@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo5@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo2@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo1@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo4@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo3@PLT,%pc) ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Large/large-static.ll b/llvm/test/CodeGen/M68k/CodeModel/Large/large-static.ll
+index fb38cd958..34e2f849a 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Large/large-static.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Large/large-static.ll
+@@ -118,17 +118,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l (0,%a0,%d0), %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6 ; TAILCALL
++; CHECK-NEXT:    jmp foo6 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5 ; TAILCALL
++; CHECK-NEXT:    jmp foo5 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2 ; TAILCALL
++; CHECK-NEXT:    jmp foo2 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1 ; TAILCALL
++; CHECK-NEXT:    jmp foo1 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4 ; TAILCALL
++; CHECK-NEXT:    jmp foo4 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3 ; TAILCALL
++; CHECK-NEXT:    jmp foo3 ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-pic.ll b/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-pic.ll
+index 407bbd48b..5f69f9778 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-pic.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-pic.ll
+@@ -134,17 +134,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l %d1, %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo6@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo5@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo2@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo1@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo4@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo3@PLT,%pc) ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-static.ll b/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-static.ll
+index 79512dcc8..ba3692f3e 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-static.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Medium/medium-static.ll
+@@ -118,17 +118,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l (0,%a0,%d0), %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6 ; TAILCALL
++; CHECK-NEXT:    jmp foo6 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5 ; TAILCALL
++; CHECK-NEXT:    jmp foo5 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2 ; TAILCALL
++; CHECK-NEXT:    jmp foo2 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1 ; TAILCALL
++; CHECK-NEXT:    jmp foo1 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4 ; TAILCALL
++; CHECK-NEXT:    jmp foo4 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3 ; TAILCALL
++; CHECK-NEXT:    jmp foo3 ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Small/small-pic.ll b/llvm/test/CodeGen/M68k/CodeModel/Small/small-pic.ll
+index 04a42689c..f5e8f3c69 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Small/small-pic.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Small/small-pic.ll
+@@ -128,17 +128,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l %d1, %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo6@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo5@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo2@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo1@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo4@PLT,%pc) ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3@PLT ; TAILCALL
++; CHECK-NEXT:    jmp (foo3@PLT,%pc) ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Small/small-static.ll b/llvm/test/CodeGen/M68k/CodeModel/Small/small-static.ll
+index 5c479979d..bc8dca641 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Small/small-static.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Small/small-static.ll
+@@ -124,17 +124,17 @@ define void @test7(i32 %n.u) nounwind {
+ ; CHECK-NEXT:    move.l (0,%a0,%d0), %a0
+ ; CHECK-NEXT:    jmp (%a0)
+ ; CHECK-NEXT:  .LBB6_12: ; %bb2
+-; CHECK-NEXT:    bra foo6 ; TAILCALL
++; CHECK-NEXT:    jmp foo6 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_3: ; %bb5
+-; CHECK-NEXT:    bra foo5 ; TAILCALL
++; CHECK-NEXT:    jmp foo5 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_5: ; %bb1
+-; CHECK-NEXT:    bra foo2 ; TAILCALL
++; CHECK-NEXT:    jmp foo2 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_2: ; %bb
+-; CHECK-NEXT:    bra foo1 ; TAILCALL
++; CHECK-NEXT:    jmp foo1 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_9: ; %bb4
+-; CHECK-NEXT:    bra foo4 ; TAILCALL
++; CHECK-NEXT:    jmp foo4 ; TAILCALL
+ ; CHECK-NEXT:  .LBB6_8: ; %bb3
+-; CHECK-NEXT:    bra foo3 ; TAILCALL
++; CHECK-NEXT:    jmp foo3 ; TAILCALL
+ entry:
+     switch i32 %n.u, label %bb12 [i32 1, label %bb i32 2, label %bb6 i32 4, label %bb7 i32 5, label %bb8 i32 6, label %bb10 i32 7, label %bb1 i32 8, label %bb3 i32 9, label %bb4 i32 10, label %bb9 i32 11, label %bb2 i32 12, label %bb5 i32 13, label %bb11 ]
+ bb:
+-- 
+2.53.0
+

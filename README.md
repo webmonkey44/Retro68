@@ -47,8 +47,9 @@ To get the latest changes, use
     git submodule update
 
 
-Rust (optional): install the nightly toolchain with rust-src, then build with
-`-DRETRO68_BUILD_RUST_SAMPLES=ON`; see Rust/README.md.
+Rust (optional, 68K, experimental): install the nightly toolchain with
+rust-src and add `--rust` to build-toolchain.bash, which also builds the
+m68k llc with our LLVM fixes (LLVM-PATCHES.md). See Rust/README.md.
 
 Note: the Nix and Docker sections below come from the original project.
 `github:autc04/Retro68` and `ghcr.io/autc04/retro68` are the original

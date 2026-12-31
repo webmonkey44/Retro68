@@ -42,6 +42,7 @@ BUILD_68K=true
 BUILD_PPC=true
 BUILD_CARBON=true
 CLEAN_AFTER_BUILD=false
+BUILD_RUST_LLC=false
 HOST_CMAKE_FLAGS=()
 CMAKE_GENERATOR=
 
@@ -61,6 +62,7 @@ function usage()
 	echo "    --ninja                   use ninja for cmake builds"
     echo "    --universal               use Apple's universal interfaces (default: autodetect)"
     echo "    --multiversal             use the open-source multiversal interfaces (default: autodetect)"
+	echo "    --rust                    also build the patched m68k llc Rust needs (Rust/README.md)"
 	echo "    --help                    show this help message"
 }
 
@@ -102,6 +104,9 @@ for ARG in $*; do
         --multiversal)
             INTERFACES_KIND=multiversal
             ;;
+		--rust)
+			BUILD_RUST_LLC=true
+			;;
 		--help)
 			usage
 			exit 0
@@ -343,6 +348,16 @@ cd build-host
 cmake ${SRC} -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_BUILD_TYPE=Debug "${HOST_CMAKE_FLAGS[@]}" ${CMAKE_GENERATOR}
 cd ..
 cmake --build build-host --target install
+
+##################### Rust: Retro68's own m68k llc (LLVM with our fixes)
+
+if [ $BUILD_RUST_LLC != false ] && [ $BUILD_68K != false ]; then
+	echo "Building the m68k llc for Rust..."
+	BUILD_JOBS=$BUILD_JOBS "$SRC/Rust/build-llc.sh" "$SRC" llvm-m68k "$PREFIX"
+	if [ $CLEAN_AFTER_BUILD != false ]; then
+		rm -rf llvm-m68k/llvm-src llvm-m68k/llvm-build
+	fi
+fi
 
 echo 'subdirs("build-host")' > CTestTestfile.cmake
 

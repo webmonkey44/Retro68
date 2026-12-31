@@ -9,24 +9,24 @@ Status (2026-12-31): 68k only, and not working yet.
 
 - The sample builds and starts on a Mac Plus, a Mac II and the 68k
   emulator of Mac OS 9. Rust code runs: calls, the heap, plain output.
-- Five LLVM m68k backend bugs found so far (LLVM 23.1.7):
-  1. A5 is used as a spare register; the Toolbox needs it during
-     every trap. Fixed with -Ctarget-feature=+reserve-a5.
-  2. Checked 32-bit multiplies become MULU.L/MULS.L (68020) even for
-     -Ctarget-cpu=M68000. rt/m68000-mul.c emulates them on a 68000.
-  3. An access to "stack slot + index register" drops the index:
-     every b[n] = x writes b[0]. Silent, on every CPU. Breaks
-     from_utf8, format! and more. Fixed by llvm-patches/.
-  4. compiler_builtins' C-named entry points jump on with BRA.L
-     (68020). Harmless today (unused ones are dropped at link time).
-  5. A register copy placed between a compare and its branch is a
-     MOVE, which changes the flags the branch tests. Silent, on every
-     CPU. Fixed by llvm-patches/ (LLVM main has a partial workaround
-     that reads SR, which traps in user mode on a 68010 or later).
-- With llvm-patches/ applied to LLVM 23.1.7 and the Rust code compiled
-  by that llc, the qemu test (heap, String, format!) passes on the
-  68000, 68020 and 68040. RustRetro68.cmake does not use a patched llc
-  yet; see llvm-patches/README.
+- LLVM m68k backend bugs found so far (LLVM 23.1.7; all silent unless
+  noted). Retro68's own llc (build-toolchain.bash --rust) has the fixes
+  in llvm-patches/; rustc's own LLVM does not.
+  1. A5 used as a spare register; the Toolbox needs it during every
+     trap. -Ctarget-feature=+reserve-a5 (both paths).
+  2. Checked multiplies became MULU.L/MULS.L (68020) on a 68000, and
+     16-bit ones never reported overflow. Patch 0003. Without it,
+     rt/m68000-mul.c emulates MULU.L/MULS.L on a 68000.
+  3. "Stack slot + index register" lost the index: b[n] = x wrote b[0].
+     Broke from_utf8, format! and more. Patch 0001.
+  4. Tail calls became BRA.L (68020) on a 68000. Patch 0003.
+  5. A register copy between a compare and its branch changed the
+     flags the branch tests. Patch 0001.
+  6. A narrowed AND/ADD/... node had no CCR result; llc with
+     assertions stops (core::unicode). Patch 0002.
+- With the patches, Rust's core, alloc and compiler_builtins compile to
+  68000 code with no 68020 instructions, and the qemu test (heap,
+  String, format!) passes on the 68000, 68020 and 68040.
 - Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
   Note qemu's m68000 model accepts some 68020-only code.
 - PowerPC is not started. The plan: a target JSON for 32-bit XCOFF
@@ -37,6 +37,11 @@ Status (2026-12-31): 68k only, and not working yet.
 
     rustup toolchain install nightly
     rustup component add rust-src --toolchain nightly
+
+and a toolchain built with `build-toolchain.bash --rust`, which adds
+toolchain/bin/m68k-apple-macos-llc (LLVM 23.1.7 with our m68k fixes).
+Without it RustRetro68.cmake warns and falls back to rustc's own LLVM,
+whose m68k bugs are listed above.
 
 core and alloc are built from source for the Mac (-Zbuild-std).
 There is no std.
