@@ -79,6 +79,7 @@ endif()
 add_subdirectory(LaunchAPPL)
 
 add_subdirectory(AutomatedTests)
+add_subdirectory(Rust)
 else()
 
 set(RETRO68_ROOT ${CMAKE_INSTALL_PREFIX})

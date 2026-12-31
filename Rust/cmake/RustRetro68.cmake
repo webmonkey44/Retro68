@@ -1,0 +1,80 @@
+# RustRetro68.cmake -- build a Rust static library for the Retro68
+# target CMake is configured for, and link it into an application:
+#
+#   include(RustRetro68)
+#   rust_staticlib(NAME CRATE_DIR)   ->  library target NAME_rust
+#   rust_link(APP NAME)
+#
+# Experimental, 68k only so far: see Rust/README.md.
+# cargo runs every build (it is quick when nothing changed). core and
+# alloc are built from source for the Mac target (-Zbuild-std), so a
+# nightly toolchain with rust-src is needed.
+
+# In the source tree this file is Rust/cmake/; installed, it is
+# <toolchain>/<triple>/cmake/ and the rest is in ../rust/.
+if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/../macos-rt)
+    set(RUST_RETRO68_DIR ${CMAKE_CURRENT_LIST_DIR}/..)
+else()
+    set(RUST_RETRO68_DIR ${CMAKE_CURRENT_LIST_DIR}/../rust)
+endif()
+
+if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
+    message(FATAL_ERROR "RustRetro68: PowerPC is not supported yet (68k only)")
+elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
+    set(RUST_TARGET m68k-unknown-none-elf)
+    set(RUST_TARGET_NAME m68k-unknown-none-elf)
+    # Retro68 builds for the plain 68000 by default; so does this.
+    # Absolute addresses (large code model), as Retro68's GCC makes: its
+    # startup code relocates them. LLVM's small model reaches data
+    # PC-relative with 16-bit offsets, too short for an application.
+    set(RUST_FLAGS "-Ctarget-cpu=M68000 -Crelocation-model=static -Ccode-model=large")
+else()
+    message(FATAL_ERROR "RustRetro68: not a Retro68 toolchain (${CMAKE_SYSTEM_NAME})")
+endif()
+
+# The C libraries whose symbols win over Rust's compiler_builtins.
+get_filename_component(RUST_TC_BIN ${CMAKE_C_COMPILER} DIRECTORY)
+string(REGEX REPLACE "gcc$" "" RUST_TC_PREFIX ${CMAKE_C_COMPILER})
+execute_process(COMMAND ${CMAKE_C_COMPILER} -print-libgcc-file-name
+    OUTPUT_VARIABLE RUST_LIBGCC OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libc.a
+    OUTPUT_VARIABLE RUST_LIBC OUTPUT_STRIP_TRAILING_WHITESPACE)
+execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
+    OUTPUT_VARIABLE RUST_LIBRETRO OUTPUT_STRIP_TRAILING_WHITESPACE)
+
+function(rust_staticlib name dir)
+    set(tdir ${CMAKE_CURRENT_BINARY_DIR}/cargo)
+    set(raw ${tdir}/${RUST_TARGET_NAME}/release/lib${name}.a)
+    set(lib ${CMAKE_CURRENT_BINARY_DIR}/lib${name}-mac.a)
+    add_custom_target(${name}_cargo ALL
+        COMMAND ${CMAKE_COMMAND} -E env
+            CARGO_TARGET_DIR=${tdir}
+            "RUSTFLAGS=${RUST_FLAGS}"
+            cargo +nightly build --release
+                --target ${RUST_TARGET}
+                -Zbuild-std=core,alloc
+                -Zjson-target-spec
+        COMMAND ${RUST_RETRO68_DIR}/hide-builtins.sh
+            ${RUST_TC_PREFIX} ${raw} ${lib}
+            ${RUST_LIBC} ${RUST_LIBGCC} ${RUST_LIBRETRO}
+        WORKING_DIRECTORY ${dir}
+        BYPRODUCTS ${lib}
+        USES_TERMINAL)
+    add_library(${name}_rust STATIC IMPORTED GLOBAL)
+    set_target_properties(${name}_rust PROPERTIES IMPORTED_LOCATION ${lib})
+    add_dependencies(${name}_rust ${name}_cargo)
+endfunction()
+
+# rust_link(APP NAME) -- link the Rust library NAME into application APP.
+# 68k: one code segment (--mac-single). Rust's read-only data holds
+# code addresses with offsets (vtables, panic locations); Elf2Mac's
+# segmented model only allows plain jump-table entries. --gc-sections
+# drops the parts of core and alloc that are not used.
+function(rust_link app name)
+    target_link_libraries(${app} ${name}_rust)
+    if(CMAKE_SYSTEM_NAME MATCHES Retro68)
+        target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
+    else()
+        target_link_options(${app} PRIVATE -Wl,--gc-sections)
+    endif()
+endfunction()
