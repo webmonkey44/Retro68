@@ -1,26 +1,60 @@
-Retro68
-=======
+Retro68 (webmonkey44 fork)
+==========================
+
+**This is an unofficial fork of [Retro68](https://github.com/autc04/Retro68)
+by Wolfgang Thaller.** Please do not contact the original maintainer or
+open issues upstream about anything in this fork: problems with this fork
+belong at https://github.com/webmonkey44/Retro68/issues. Fixes that make
+sense upstream are kept on their own branches, to be offered there later.
+
+The aim is one complete package for writing classic Mac software:
+
+- Retro68 itself (GCC, binutils, the libraries and tools below).
+- Rust for 68K Macs, experimental: Rust/ and Samples/HelloRust
+  (Rust/README.md).
+- LLVM 23.1.7 sources (llvm-project/), with our m68k fixes as separate
+  patches (Rust/llvm-patches/, LLVM-PATCHES.md). LLVM's m68k backend is
+  experimental; making it stable is ongoing work here.
+- Small fixes found while building MacShell (branches makepef-page-align,
+  console-skip-reinit, console-menu-events, open-read-permission).
+
+The default branch is `rust`, which has all of the above.
+
+What follows is the original Retro68 documentation, with the setup steps
+changed to use this fork.
+
+---
 
 A GCC-based cross-compilation environment for 68K and PowerPC Macs.
 Why? Because there is no decent C++23 Compiler targeting Apple's System 6.
 If that's not a sufficient reason for you, I'm sure you will find
 something more useful elsewhere.
 
-If you are crazy enough to try it out, please say hello at 
-wolfgang.thaller@gmx.net.
-
 Installing/Building
 -------------------
 
-The Retro68 git repository uses submodules; be sure to use the `--recursive` option to `git clone` or use
+The Retro68 git repository uses submodules. Clone this fork with them:
+
+    git clone --recursive https://github.com/webmonkey44/Retro68.git
+
+or, in an existing clone, run
 
     git submodule update --init
 
-after cloning. To get the latest changes, use
+To get the latest changes, use
 
     git pull
     git submodule update
 
+
+Rust (optional): install the nightly toolchain with rust-src, then build with
+`-DRETRO68_BUILD_RUST_SAMPLES=ON`; see Rust/README.md.
+
+Note: the Nix and Docker sections below come from the original project.
+`github:autc04/Retro68` and `ghcr.io/autc04/retro68` are the original
+Retro68, without this fork's changes. For Nix, use
+`github:webmonkey44/Retro68` instead. There is no Docker image for this
+fork yet.
 
 Note: There is now experimental support for the [Nix Package Manager](www.nixos.org). If you're a nix user, skip ahead to the [Using Retro68 with Nix](#using-retro68-with-nix) section.
 
