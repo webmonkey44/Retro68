@@ -9,6 +9,17 @@ const TITLE: &[u8] = macos_sys::pstr!(b"Rust on the Mac");
 const LINE1: &[u8] = macos_sys::pstr!(b"Hello from Rust and the Toolbox.");
 const LINE2: &[u8] = macos_sys::pstr!(b"Click: a dot. q or the close box: quit.");
 
+/// QuickDraw's line bottleneck, in Rust: every LineTo in the window
+/// comes here (a Pascal call, through macos-sys's trampoline) and is
+/// drawn three pixels wide.
+unsafe extern "C" fn thick_line(to: *const Point) {
+    PenSize(3, 3);
+    StdLine(*to);
+    PenSize(1, 1);
+}
+
+static mut PROCS: core::mem::MaybeUninit<QDProcs> = core::mem::MaybeUninit::uninit();
+
 unsafe fn draw(w: WindowPtr, clicks: &[(i16, i16)]) {
     SetPort(w);
     let mut r = (*w).portRect;
@@ -24,6 +35,8 @@ unsafe fn draw(w: WindowPtr, clicks: &[(i16, i16)]) {
     PenSize(2, 2);
     FrameRect(&r);
     PenSize(1, 1);
+    MoveTo(r.left, r.bottom);
+    LineTo(r.right, r.top); // through thick_line
     InsetRect(&mut r, 30, 20);
     FrameOval(&r);
     for &(h, v) in clicks {
@@ -49,6 +62,11 @@ pub extern "C" fn rust_main() -> i32 {
         SetRect(&mut bounds, 60, 60, 420, 300);
         let w = NewWindow(core::ptr::null_mut(), &bounds, TITLE.as_ptr(), 1,
                           documentProc as i16, -1isize as WindowPtr, 1, 0);
+
+        let procs = &raw mut PROCS as *mut QDProcs;
+        SetStdProcs(procs);
+        (*procs).lineProc = QDLineProcPtr_from(thick_line) as QDLineUPP;
+        (*w).grafProcs = procs;
 
         let mut clicks: [(i16, i16); 32] = [(0, 0); 32];
         let mut n = 0usize;

@@ -7211,6 +7211,309 @@ pub const wInZoomOut: i32 = 6;
 #[inline] pub unsafe fn R_X2Fix(x: *mut extended80) -> Fixed { mrt::mrt_R_X2Fix(x) as Fixed }
 #[inline] pub unsafe fn R_X2Frac(x: *mut extended80) -> Fract { mrt::mrt_R_X2Frac(x) as Fract }
 
+// ---- callbacks (Pascal routines the Toolbox calls) ----
+
+pub type VoidProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a VoidProcPtr: integers arrive as i32, records by pointer.
+pub type VoidProcPtrFn = unsafe extern "C" fn();
+/// Sets the Rust function behind VoidProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn VoidProcPtr_from(f: VoidProcPtrFn) -> VoidProcPtr { mrt::mrt_cbset_VoidProcPtr(f) as u32 as usize as VoidProcPtr }
+pub type AEEventHandlerProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a AEEventHandlerProcPtr: integers arrive as i32, records by pointer.
+pub type AEEventHandlerProcPtrFn = unsafe extern "C" fn(a0: *const AppleEvent, a1: *mut AppleEvent, a2: i32) -> i32;
+/// Sets the Rust function behind AEEventHandlerProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn AEEventHandlerProcPtr_from(f: AEEventHandlerProcPtrFn) -> AEEventHandlerProcPtr { mrt::mrt_cbset_AEEventHandlerProcPtr(f) as u32 as usize as AEEventHandlerProcPtr }
+pub type AECoercePtrProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a AECoercePtrProcPtr: integers arrive as i32, records by pointer.
+pub type AECoercePtrProcPtrFn = unsafe extern "C" fn(a0: i32, a1: Ptr, a2: i32, a3: i32, a4: i32, a5: *mut AEDesc) -> i32;
+/// Sets the Rust function behind AECoercePtrProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn AECoercePtrProcPtr_from(f: AECoercePtrProcPtrFn) -> AECoercePtrProcPtr { mrt::mrt_cbset_AECoercePtrProcPtr(f) as u32 as usize as AECoercePtrProcPtr }
+pub type AECoerceDescProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a AECoerceDescProcPtr: integers arrive as i32, records by pointer.
+pub type AECoerceDescProcPtrFn = unsafe extern "C" fn(a0: *mut AEDesc, a1: i32, a2: i32, a3: *mut AEDesc) -> i32;
+/// Sets the Rust function behind AECoerceDescProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn AECoerceDescProcPtr_from(f: AECoerceDescProcPtrFn) -> AECoerceDescProcPtr { mrt::mrt_cbset_AECoerceDescProcPtr(f) as u32 as usize as AECoerceDescProcPtr }
+pub type QDTextProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDTextProcPtr: integers arrive as i32, records by pointer.
+pub type QDTextProcPtrFn = unsafe extern "C" fn(a0: i32, a1: Ptr, a2: *const Point, a3: *const Point);
+/// Sets the Rust function behind QDTextProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDTextProcPtr_from(f: QDTextProcPtrFn) -> QDTextProcPtr { mrt::mrt_cbset_QDTextProcPtr(f) as u32 as usize as QDTextProcPtr }
+pub type QDLineProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDLineProcPtr: integers arrive as i32, records by pointer.
+pub type QDLineProcPtrFn = unsafe extern "C" fn(a0: *const Point);
+/// Sets the Rust function behind QDLineProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDLineProcPtr_from(f: QDLineProcPtrFn) -> QDLineProcPtr { mrt::mrt_cbset_QDLineProcPtr(f) as u32 as usize as QDLineProcPtr }
+pub type QDRectProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDRectProcPtr: integers arrive as i32, records by pointer.
+pub type QDRectProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *const Rect);
+/// Sets the Rust function behind QDRectProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDRectProcPtr_from(f: QDRectProcPtrFn) -> QDRectProcPtr { mrt::mrt_cbset_QDRectProcPtr(f) as u32 as usize as QDRectProcPtr }
+pub type QDRRectProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDRRectProcPtr: integers arrive as i32, records by pointer.
+pub type QDRRectProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *const Rect, a2: i32, a3: i32);
+/// Sets the Rust function behind QDRRectProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDRRectProcPtr_from(f: QDRRectProcPtrFn) -> QDRRectProcPtr { mrt::mrt_cbset_QDRRectProcPtr(f) as u32 as usize as QDRRectProcPtr }
+pub type QDOvalProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDOvalProcPtr: integers arrive as i32, records by pointer.
+pub type QDOvalProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *const Rect);
+/// Sets the Rust function behind QDOvalProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDOvalProcPtr_from(f: QDOvalProcPtrFn) -> QDOvalProcPtr { mrt::mrt_cbset_QDOvalProcPtr(f) as u32 as usize as QDOvalProcPtr }
+pub type QDArcProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDArcProcPtr: integers arrive as i32, records by pointer.
+pub type QDArcProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *const Rect, a2: i32, a3: i32);
+/// Sets the Rust function behind QDArcProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDArcProcPtr_from(f: QDArcProcPtrFn) -> QDArcProcPtr { mrt::mrt_cbset_QDArcProcPtr(f) as u32 as usize as QDArcProcPtr }
+pub type QDPolyProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDPolyProcPtr: integers arrive as i32, records by pointer.
+pub type QDPolyProcPtrFn = unsafe extern "C" fn(a0: i32, a1: PolyHandle);
+/// Sets the Rust function behind QDPolyProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDPolyProcPtr_from(f: QDPolyProcPtrFn) -> QDPolyProcPtr { mrt::mrt_cbset_QDPolyProcPtr(f) as u32 as usize as QDPolyProcPtr }
+pub type QDRgnProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDRgnProcPtr: integers arrive as i32, records by pointer.
+pub type QDRgnProcPtrFn = unsafe extern "C" fn(a0: i32, a1: RgnHandle);
+/// Sets the Rust function behind QDRgnProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDRgnProcPtr_from(f: QDRgnProcPtrFn) -> QDRgnProcPtr { mrt::mrt_cbset_QDRgnProcPtr(f) as u32 as usize as QDRgnProcPtr }
+pub type QDBitsProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDBitsProcPtr: integers arrive as i32, records by pointer.
+pub type QDBitsProcPtrFn = unsafe extern "C" fn(a0: *const BitMap, a1: *const Rect, a2: *const Rect, a3: i32, a4: RgnHandle);
+/// Sets the Rust function behind QDBitsProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDBitsProcPtr_from(f: QDBitsProcPtrFn) -> QDBitsProcPtr { mrt::mrt_cbset_QDBitsProcPtr(f) as u32 as usize as QDBitsProcPtr }
+pub type QDCommentProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDCommentProcPtr: integers arrive as i32, records by pointer.
+pub type QDCommentProcPtrFn = unsafe extern "C" fn(a0: i32, a1: i32, a2: Handle);
+/// Sets the Rust function behind QDCommentProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDCommentProcPtr_from(f: QDCommentProcPtrFn) -> QDCommentProcPtr { mrt::mrt_cbset_QDCommentProcPtr(f) as u32 as usize as QDCommentProcPtr }
+pub type QDTexMeasProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDTexMeasProcPtr: integers arrive as i32, records by pointer.
+pub type QDTexMeasProcPtrFn = unsafe extern "C" fn(a0: i32, a1: Ptr, a2: *mut Point, a3: *mut Point, a4: *mut FontInfo) -> i32;
+/// Sets the Rust function behind QDTexMeasProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDTexMeasProcPtr_from(f: QDTexMeasProcPtrFn) -> QDTexMeasProcPtr { mrt::mrt_cbset_QDTexMeasProcPtr(f) as u32 as usize as QDTexMeasProcPtr }
+pub type QDGetPicProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDGetPicProcPtr: integers arrive as i32, records by pointer.
+pub type QDGetPicProcPtrFn = unsafe extern "C" fn(a0: *mut c_void, a1: i32);
+/// Sets the Rust function behind QDGetPicProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDGetPicProcPtr_from(f: QDGetPicProcPtrFn) -> QDGetPicProcPtr { mrt::mrt_cbset_QDGetPicProcPtr(f) as u32 as usize as QDGetPicProcPtr }
+pub type QDPutPicProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a QDPutPicProcPtr: integers arrive as i32, records by pointer.
+pub type QDPutPicProcPtrFn = unsafe extern "C" fn(a0: *const c_void, a1: i32);
+/// Sets the Rust function behind QDPutPicProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn QDPutPicProcPtr_from(f: QDPutPicProcPtrFn) -> QDPutPicProcPtr { mrt::mrt_cbset_QDPutPicProcPtr(f) as u32 as usize as QDPutPicProcPtr }
+pub type WindowDefProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a WindowDefProcPtr: integers arrive as i32, records by pointer.
+pub type WindowDefProcPtrFn = unsafe extern "C" fn(a0: i32, a1: WindowPtr, a2: i32, a3: i32) -> i32;
+/// Sets the Rust function behind WindowDefProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn WindowDefProcPtr_from(f: WindowDefProcPtrFn) -> WindowDefProcPtr { mrt::mrt_cbset_WindowDefProcPtr(f) as u32 as usize as WindowDefProcPtr }
+pub type DeviceLoopDrawingProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DeviceLoopDrawingProcPtr: integers arrive as i32, records by pointer.
+pub type DeviceLoopDrawingProcPtrFn = unsafe extern "C" fn(a0: i32, a1: i32, a2: GDHandle, a3: i32);
+/// Sets the Rust function behind DeviceLoopDrawingProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DeviceLoopDrawingProcPtr_from(f: DeviceLoopDrawingProcPtrFn) -> DeviceLoopDrawingProcPtr { mrt::mrt_cbset_DeviceLoopDrawingProcPtr(f) as u32 as usize as DeviceLoopDrawingProcPtr }
+pub type ControlActionProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ControlActionProcPtr: integers arrive as i32, records by pointer.
+pub type ControlActionProcPtrFn = unsafe extern "C" fn(a0: ControlHandle, a1: i32);
+/// Sets the Rust function behind ControlActionProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ControlActionProcPtr_from(f: ControlActionProcPtrFn) -> ControlActionProcPtr { mrt::mrt_cbset_ControlActionProcPtr(f) as u32 as usize as ControlActionProcPtr }
+pub type ControlDefProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ControlDefProcPtr: integers arrive as i32, records by pointer.
+pub type ControlDefProcPtrFn = unsafe extern "C" fn(a0: i32, a1: ControlHandle, a2: i32, a3: i32) -> i32;
+/// Sets the Rust function behind ControlDefProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ControlDefProcPtr_from(f: ControlDefProcPtrFn) -> ControlDefProcPtr { mrt::mrt_cbset_ControlDefProcPtr(f) as u32 as usize as ControlDefProcPtr }
+pub type DriverProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DriverProcPtr: integers arrive as i32, records by pointer.
+pub type DriverProcPtrFn = unsafe extern "C" fn(a0: ParmBlkPtr, a1: DCtlPtr) -> i32;
+/// Sets the Rust function behind DriverProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DriverProcPtr_from(f: DriverProcPtrFn) -> DriverProcPtr { mrt::mrt_cbset_DriverProcPtr(f) as u32 as usize as DriverProcPtr }
+pub type SoundProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a SoundProcPtr: integers arrive as i32, records by pointer.
+pub type SoundProcPtrFn = unsafe extern "C" fn(a0: i32);
+/// Sets the Rust function behind SoundProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn SoundProcPtr_from(f: SoundProcPtrFn) -> SoundProcPtr { mrt::mrt_cbset_SoundProcPtr(f) as u32 as usize as SoundProcPtr }
+pub type ModalFilterProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ModalFilterProcPtr: integers arrive as i32, records by pointer.
+pub type ModalFilterProcPtrFn = unsafe extern "C" fn(a0: DialogPtr, a1: *mut EventRecord, a2: *mut INTEGER) -> i32;
+/// Sets the Rust function behind ModalFilterProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ModalFilterProcPtr_from(f: ModalFilterProcPtrFn) -> ModalFilterProcPtr { mrt::mrt_cbset_ModalFilterProcPtr(f) as u32 as usize as ModalFilterProcPtr }
+pub type ModalFilterYDProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ModalFilterYDProcPtr: integers arrive as i32, records by pointer.
+pub type ModalFilterYDProcPtrFn = unsafe extern "C" fn(a0: DialogPtr, a1: *mut EventRecord, a2: *mut INTEGER, a3: *mut c_void) -> i32;
+/// Sets the Rust function behind ModalFilterYDProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ModalFilterYDProcPtr_from(f: ModalFilterYDProcPtrFn) -> ModalFilterYDProcPtr { mrt::mrt_cbset_ModalFilterYDProcPtr(f) as u32 as usize as ModalFilterYDProcPtr }
+pub type UserItemProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a UserItemProcPtr: integers arrive as i32, records by pointer.
+pub type UserItemProcPtrFn = unsafe extern "C" fn(a0: DialogPtr, a1: i32);
+/// Sets the Rust function behind UserItemProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn UserItemProcPtr_from(f: UserItemProcPtrFn) -> UserItemProcPtr { mrt::mrt_cbset_UserItemProcPtr(f) as u32 as usize as UserItemProcPtr }
+pub type DMNotificationProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DMNotificationProcPtr: integers arrive as i32, records by pointer.
+pub type DMNotificationProcPtrFn = unsafe extern "C" fn(a0: *mut AppleEvent);
+/// Sets the Rust function behind DMNotificationProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DMNotificationProcPtr_from(f: DMNotificationProcPtrFn) -> DMNotificationProcPtr { mrt::mrt_cbset_DMNotificationProcPtr(f) as u32 as usize as DMNotificationProcPtr }
+pub type DragTrackingHandlerProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DragTrackingHandlerProcPtr: integers arrive as i32, records by pointer.
+pub type DragTrackingHandlerProcPtrFn = unsafe extern "C" fn(a0: i32, a1: WindowRef, a2: *mut c_void, a3: DragRef) -> i32;
+/// Sets the Rust function behind DragTrackingHandlerProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DragTrackingHandlerProcPtr_from(f: DragTrackingHandlerProcPtrFn) -> DragTrackingHandlerProcPtr { mrt::mrt_cbset_DragTrackingHandlerProcPtr(f) as u32 as usize as DragTrackingHandlerProcPtr }
+pub type DragReceiveHandlerProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DragReceiveHandlerProcPtr: integers arrive as i32, records by pointer.
+pub type DragReceiveHandlerProcPtrFn = unsafe extern "C" fn(a0: WindowRef, a1: *mut c_void, a2: DragRef) -> i32;
+/// Sets the Rust function behind DragReceiveHandlerProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DragReceiveHandlerProcPtr_from(f: DragReceiveHandlerProcPtrFn) -> DragReceiveHandlerProcPtr { mrt::mrt_cbset_DragReceiveHandlerProcPtr(f) as u32 as usize as DragReceiveHandlerProcPtr }
+pub type DragSendDataProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DragSendDataProcPtr: integers arrive as i32, records by pointer.
+pub type DragSendDataProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *mut c_void, a2: i32, a3: DragRef) -> i32;
+/// Sets the Rust function behind DragSendDataProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DragSendDataProcPtr_from(f: DragSendDataProcPtrFn) -> DragSendDataProcPtr { mrt::mrt_cbset_DragSendDataProcPtr(f) as u32 as usize as DragSendDataProcPtr }
+pub type DragInputProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DragInputProcPtr: integers arrive as i32, records by pointer.
+pub type DragInputProcPtrFn = unsafe extern "C" fn(a0: *mut Point, a1: *mut INTEGER, a2: *mut c_void, a3: DragRef) -> i32;
+/// Sets the Rust function behind DragInputProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DragInputProcPtr_from(f: DragInputProcPtrFn) -> DragInputProcPtr { mrt::mrt_cbset_DragInputProcPtr(f) as u32 as usize as DragInputProcPtr }
+pub type DragDrawingProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DragDrawingProcPtr: integers arrive as i32, records by pointer.
+pub type DragDrawingProcPtrFn = unsafe extern "C" fn(a0: i32, a1: RgnHandle, a2: *const Point, a3: RgnHandle, a4: *const Point, a5: *mut c_void, a6: DragRef) -> i32;
+/// Sets the Rust function behind DragDrawingProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DragDrawingProcPtr_from(f: DragDrawingProcPtrFn) -> DragDrawingProcPtr { mrt::mrt_cbset_DragDrawingProcPtr(f) as u32 as usize as DragDrawingProcPtr }
+pub type SndCallbackProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a SndCallbackProcPtr: integers arrive as i32, records by pointer.
+pub type SndCallbackProcPtrFn = unsafe extern "C" fn(a0: *mut SndChannel, a1: *mut SndCommand);
+/// Sets the Rust function behind SndCallbackProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn SndCallbackProcPtr_from(f: SndCallbackProcPtrFn) -> SndCallbackProcPtr { mrt::mrt_cbset_SndCallbackProcPtr(f) as u32 as usize as SndCallbackProcPtr }
+pub type SndDoubleBackProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a SndDoubleBackProcPtr: integers arrive as i32, records by pointer.
+pub type SndDoubleBackProcPtrFn = unsafe extern "C" fn(a0: SndChannelPtr, a1: SndDoubleBufferPtr);
+/// Sets the Rust function behind SndDoubleBackProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn SndDoubleBackProcPtr_from(f: SndDoubleBackProcPtrFn) -> SndDoubleBackProcPtr { mrt::mrt_cbset_SndDoubleBackProcPtr(f) as u32 as usize as SndDoubleBackProcPtr }
+pub type SelectorFunctionProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a SelectorFunctionProcPtr: integers arrive as i32, records by pointer.
+pub type SelectorFunctionProcPtrFn = unsafe extern "C" fn(a0: i32, a1: *mut LONGINT) -> i32;
+/// Sets the Rust function behind SelectorFunctionProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn SelectorFunctionProcPtr_from(f: SelectorFunctionProcPtrFn) -> SelectorFunctionProcPtr { mrt::mrt_cbset_SelectorFunctionProcPtr(f) as u32 as usize as SelectorFunctionProcPtr }
+pub type MenuDefProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a MenuDefProcPtr: integers arrive as i32, records by pointer.
+pub type MenuDefProcPtrFn = unsafe extern "C" fn(a0: i32, a1: MenuRef, a2: *mut Rect, a3: *const Point, a4: *mut INTEGER);
+/// Sets the Rust function behind MenuDefProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn MenuDefProcPtr_from(f: MenuDefProcPtrFn) -> MenuDefProcPtr { mrt::mrt_cbset_MenuDefProcPtr(f) as u32 as usize as MenuDefProcPtr }
+pub type MenuBarDefProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a MenuBarDefProcPtr: integers arrive as i32, records by pointer.
+pub type MenuBarDefProcPtrFn = unsafe extern "C" fn(a0: i32, a1: i32, a2: i32, a3: i32) -> i32;
+/// Sets the Rust function behind MenuBarDefProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn MenuBarDefProcPtr_from(f: MenuBarDefProcPtrFn) -> MenuBarDefProcPtr { mrt::mrt_cbset_MenuBarDefProcPtr(f) as u32 as usize as MenuBarDefProcPtr }
+pub type ListClickLoopProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ListClickLoopProcPtr: integers arrive as i32, records by pointer.
+pub type ListClickLoopProcPtrFn = unsafe extern "C" fn() -> i32;
+/// Sets the Rust function behind ListClickLoopProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ListClickLoopProcPtr_from(f: ListClickLoopProcPtrFn) -> ListClickLoopProcPtr { mrt::mrt_cbset_ListClickLoopProcPtr(f) as u32 as usize as ListClickLoopProcPtr }
+pub type ListDefProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ListDefProcPtr: integers arrive as i32, records by pointer.
+pub type ListDefProcPtrFn = unsafe extern "C" fn(a0: i32, a1: i32, a2: *mut Rect, a3: *const Cell, a4: i32, a5: i32, a6: ListHandle);
+/// Sets the Rust function behind ListDefProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ListDefProcPtr_from(f: ListDefProcPtrFn) -> ListDefProcPtr { mrt::mrt_cbset_ListDefProcPtr(f) as u32 as usize as ListDefProcPtr }
+pub type TCPNotifyProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a TCPNotifyProcPtr: integers arrive as i32, records by pointer.
+pub type TCPNotifyProcPtrFn = unsafe extern "C" fn(a0: StreamPtr, a1: i32, a2: Ptr, a3: i32, a4: *mut ICMPReport);
+/// Sets the Rust function behind TCPNotifyProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn TCPNotifyProcPtr_from(f: TCPNotifyProcPtrFn) -> TCPNotifyProcPtr { mrt::mrt_cbset_TCPNotifyProcPtr(f) as u32 as usize as TCPNotifyProcPtr }
+pub type GrowZoneProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a GrowZoneProcPtr: integers arrive as i32, records by pointer.
+pub type GrowZoneProcPtrFn = unsafe extern "C" fn(a0: i32) -> i32;
+/// Sets the Rust function behind GrowZoneProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn GrowZoneProcPtr_from(f: GrowZoneProcPtrFn) -> GrowZoneProcPtr { mrt::mrt_cbset_GrowZoneProcPtr(f) as u32 as usize as GrowZoneProcPtr }
+pub type NavEventProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a NavEventProcPtr: integers arrive as i32, records by pointer.
+pub type NavEventProcPtrFn = unsafe extern "C" fn(a0: i32, a1: NavCBRecPtr, a2: *mut c_void);
+/// Sets the Rust function behind NavEventProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn NavEventProcPtr_from(f: NavEventProcPtrFn) -> NavEventProcPtr { mrt::mrt_cbset_NavEventProcPtr(f) as u32 as usize as NavEventProcPtr }
+pub type NavPreviewProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a NavPreviewProcPtr: integers arrive as i32, records by pointer.
+pub type NavPreviewProcPtrFn = unsafe extern "C" fn(a0: NavCBRecPtr, a1: *mut c_void);
+/// Sets the Rust function behind NavPreviewProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn NavPreviewProcPtr_from(f: NavPreviewProcPtrFn) -> NavPreviewProcPtr { mrt::mrt_cbset_NavPreviewProcPtr(f) as u32 as usize as NavPreviewProcPtr }
+pub type NavObjectFilterProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a NavObjectFilterProcPtr: integers arrive as i32, records by pointer.
+pub type NavObjectFilterProcPtrFn = unsafe extern "C" fn(a0: *mut AEDesc, a1: *mut c_void, a2: *mut c_void, a3: i32);
+/// Sets the Rust function behind NavObjectFilterProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn NavObjectFilterProcPtr_from(f: NavObjectFilterProcPtrFn) -> NavObjectFilterProcPtr { mrt::mrt_cbset_NavObjectFilterProcPtr(f) as u32 as usize as NavObjectFilterProcPtr }
+pub type GetSpecificFilterProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a GetSpecificFilterProcPtr: integers arrive as i32, records by pointer.
+pub type GetSpecificFilterProcPtrFn = unsafe extern "C" fn(a0: Ptr, a1: HighLevelEventMsgPtr, a2: *mut TargetID) -> i32;
+/// Sets the Rust function behind GetSpecificFilterProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn GetSpecificFilterProcPtr_from(f: GetSpecificFilterProcPtrFn) -> GetSpecificFilterProcPtr { mrt::mrt_cbset_GetSpecificFilterProcPtr(f) as u32 as usize as GetSpecificFilterProcPtr }
+pub type DlgHookProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DlgHookProcPtr: integers arrive as i32, records by pointer.
+pub type DlgHookProcPtrFn = unsafe extern "C" fn(a0: i32, a1: DialogPtr) -> i32;
+/// Sets the Rust function behind DlgHookProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DlgHookProcPtr_from(f: DlgHookProcPtrFn) -> DlgHookProcPtr { mrt::mrt_cbset_DlgHookProcPtr(f) as u32 as usize as DlgHookProcPtr }
+pub type FileFilterProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a FileFilterProcPtr: integers arrive as i32, records by pointer.
+pub type FileFilterProcPtrFn = unsafe extern "C" fn(a0: CInfoPBPtr) -> i32;
+/// Sets the Rust function behind FileFilterProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn FileFilterProcPtr_from(f: FileFilterProcPtrFn) -> FileFilterProcPtr { mrt::mrt_cbset_FileFilterProcPtr(f) as u32 as usize as FileFilterProcPtr }
+pub type DlgHookYDProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a DlgHookYDProcPtr: integers arrive as i32, records by pointer.
+pub type DlgHookYDProcPtrFn = unsafe extern "C" fn(a0: i32, a1: DialogPtr, a2: *mut c_void) -> i32;
+/// Sets the Rust function behind DlgHookYDProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn DlgHookYDProcPtr_from(f: DlgHookYDProcPtrFn) -> DlgHookYDProcPtr { mrt::mrt_cbset_DlgHookYDProcPtr(f) as u32 as usize as DlgHookYDProcPtr }
+pub type FileFilterYDProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a FileFilterYDProcPtr: integers arrive as i32, records by pointer.
+pub type FileFilterYDProcPtrFn = unsafe extern "C" fn(a0: CInfoPBPtr, a1: *mut c_void) -> i32;
+/// Sets the Rust function behind FileFilterYDProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn FileFilterYDProcPtr_from(f: FileFilterYDProcPtrFn) -> FileFilterYDProcPtr { mrt::mrt_cbset_FileFilterYDProcPtr(f) as u32 as usize as FileFilterYDProcPtr }
+pub type ActivateYDProcPtr = ProcPtr;  // a Pascal routine
+/// Rust side of a ActivateYDProcPtr: integers arrive as i32, records by pointer.
+pub type ActivateYDProcPtrFn = unsafe extern "C" fn(a0: DialogPtr, a1: i32, a2: i32, a3: *mut c_void);
+/// Sets the Rust function behind ActivateYDProcPtr and returns the routine to
+/// give the Toolbox (cast it to the UPP type it wants). One at a time.
+#[inline] pub unsafe fn ActivateYDProcPtr_from(f: ActivateYDProcPtrFn) -> ActivateYDProcPtr { mrt::mrt_cbset_ActivateYDProcPtr(f) as u32 as usize as ActivateYDProcPtr }
+
 mod mrt {
     use super::*;
     extern "C" {
@@ -8583,5 +8886,55 @@ mod mrt {
     pub fn mrt_Frac2Fix(a0: i32) -> i32;
     pub fn mrt_R_X2Fix(a0: *mut extended80) -> i32;
     pub fn mrt_R_X2Frac(a0: *mut extended80) -> i32;
+    pub fn mrt_cbset_VoidProcPtr(f: VoidProcPtrFn) -> i32;
+    pub fn mrt_cbset_AEEventHandlerProcPtr(f: AEEventHandlerProcPtrFn) -> i32;
+    pub fn mrt_cbset_AECoercePtrProcPtr(f: AECoercePtrProcPtrFn) -> i32;
+    pub fn mrt_cbset_AECoerceDescProcPtr(f: AECoerceDescProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDTextProcPtr(f: QDTextProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDLineProcPtr(f: QDLineProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDRectProcPtr(f: QDRectProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDRRectProcPtr(f: QDRRectProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDOvalProcPtr(f: QDOvalProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDArcProcPtr(f: QDArcProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDPolyProcPtr(f: QDPolyProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDRgnProcPtr(f: QDRgnProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDBitsProcPtr(f: QDBitsProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDCommentProcPtr(f: QDCommentProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDTexMeasProcPtr(f: QDTexMeasProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDGetPicProcPtr(f: QDGetPicProcPtrFn) -> i32;
+    pub fn mrt_cbset_QDPutPicProcPtr(f: QDPutPicProcPtrFn) -> i32;
+    pub fn mrt_cbset_WindowDefProcPtr(f: WindowDefProcPtrFn) -> i32;
+    pub fn mrt_cbset_DeviceLoopDrawingProcPtr(f: DeviceLoopDrawingProcPtrFn) -> i32;
+    pub fn mrt_cbset_ControlActionProcPtr(f: ControlActionProcPtrFn) -> i32;
+    pub fn mrt_cbset_ControlDefProcPtr(f: ControlDefProcPtrFn) -> i32;
+    pub fn mrt_cbset_DriverProcPtr(f: DriverProcPtrFn) -> i32;
+    pub fn mrt_cbset_SoundProcPtr(f: SoundProcPtrFn) -> i32;
+    pub fn mrt_cbset_ModalFilterProcPtr(f: ModalFilterProcPtrFn) -> i32;
+    pub fn mrt_cbset_ModalFilterYDProcPtr(f: ModalFilterYDProcPtrFn) -> i32;
+    pub fn mrt_cbset_UserItemProcPtr(f: UserItemProcPtrFn) -> i32;
+    pub fn mrt_cbset_DMNotificationProcPtr(f: DMNotificationProcPtrFn) -> i32;
+    pub fn mrt_cbset_DragTrackingHandlerProcPtr(f: DragTrackingHandlerProcPtrFn) -> i32;
+    pub fn mrt_cbset_DragReceiveHandlerProcPtr(f: DragReceiveHandlerProcPtrFn) -> i32;
+    pub fn mrt_cbset_DragSendDataProcPtr(f: DragSendDataProcPtrFn) -> i32;
+    pub fn mrt_cbset_DragInputProcPtr(f: DragInputProcPtrFn) -> i32;
+    pub fn mrt_cbset_DragDrawingProcPtr(f: DragDrawingProcPtrFn) -> i32;
+    pub fn mrt_cbset_SndCallbackProcPtr(f: SndCallbackProcPtrFn) -> i32;
+    pub fn mrt_cbset_SndDoubleBackProcPtr(f: SndDoubleBackProcPtrFn) -> i32;
+    pub fn mrt_cbset_SelectorFunctionProcPtr(f: SelectorFunctionProcPtrFn) -> i32;
+    pub fn mrt_cbset_MenuDefProcPtr(f: MenuDefProcPtrFn) -> i32;
+    pub fn mrt_cbset_MenuBarDefProcPtr(f: MenuBarDefProcPtrFn) -> i32;
+    pub fn mrt_cbset_ListClickLoopProcPtr(f: ListClickLoopProcPtrFn) -> i32;
+    pub fn mrt_cbset_ListDefProcPtr(f: ListDefProcPtrFn) -> i32;
+    pub fn mrt_cbset_TCPNotifyProcPtr(f: TCPNotifyProcPtrFn) -> i32;
+    pub fn mrt_cbset_GrowZoneProcPtr(f: GrowZoneProcPtrFn) -> i32;
+    pub fn mrt_cbset_NavEventProcPtr(f: NavEventProcPtrFn) -> i32;
+    pub fn mrt_cbset_NavPreviewProcPtr(f: NavPreviewProcPtrFn) -> i32;
+    pub fn mrt_cbset_NavObjectFilterProcPtr(f: NavObjectFilterProcPtrFn) -> i32;
+    pub fn mrt_cbset_GetSpecificFilterProcPtr(f: GetSpecificFilterProcPtrFn) -> i32;
+    pub fn mrt_cbset_DlgHookProcPtr(f: DlgHookProcPtrFn) -> i32;
+    pub fn mrt_cbset_FileFilterProcPtr(f: FileFilterProcPtrFn) -> i32;
+    pub fn mrt_cbset_DlgHookYDProcPtr(f: DlgHookYDProcPtrFn) -> i32;
+    pub fn mrt_cbset_FileFilterYDProcPtr(f: FileFilterYDProcPtrFn) -> i32;
+    pub fn mrt_cbset_ActivateYDProcPtr(f: ActivateYDProcPtrFn) -> i32;
     }
 }

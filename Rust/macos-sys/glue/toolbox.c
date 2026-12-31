@@ -6847,3 +6847,555 @@ long mrt_R_X2Frac(extended80 * a0)
 {
     return (long)R_X2Frac(a0);
 }
+
+/* ---- callbacks ---- */
+
+static void (*mrt_cb_VoidProcPtr)(void);
+static pascal void mrt_tramp_VoidProcPtr(void)
+{
+    mrt_cb_VoidProcPtr();
+}
+long mrt_cbset_VoidProcPtr(void (*f)(void))
+{
+    mrt_cb_VoidProcPtr = f;
+    return (long)mrt_tramp_VoidProcPtr;
+}
+
+static long (*mrt_cb_AEEventHandlerProcPtr)(const AppleEvent *, AppleEvent *, long);
+static pascal OSErr mrt_tramp_AEEventHandlerProcPtr(const AppleEvent * a0, AppleEvent * a1, int32_t a2)
+{
+    return (OSErr)mrt_cb_AEEventHandlerProcPtr(a0, a1, (long)a2);
+}
+long mrt_cbset_AEEventHandlerProcPtr(long (*f)(const AppleEvent *, AppleEvent *, long))
+{
+    mrt_cb_AEEventHandlerProcPtr = f;
+    return (long)mrt_tramp_AEEventHandlerProcPtr;
+}
+
+static long (*mrt_cb_AECoercePtrProcPtr)(long, Ptr, long, long, long, AEDesc *);
+static pascal OSErr mrt_tramp_AECoercePtrProcPtr(DescType a0, Ptr a1, Size a2, DescType a3, int32_t a4, AEDesc * a5)
+{
+    return (OSErr)mrt_cb_AECoercePtrProcPtr((long)a0, a1, (long)a2, (long)a3, (long)a4, a5);
+}
+long mrt_cbset_AECoercePtrProcPtr(long (*f)(long, Ptr, long, long, long, AEDesc *))
+{
+    mrt_cb_AECoercePtrProcPtr = f;
+    return (long)mrt_tramp_AECoercePtrProcPtr;
+}
+
+static long (*mrt_cb_AECoerceDescProcPtr)(AEDesc *, long, long, AEDesc *);
+static pascal OSErr mrt_tramp_AECoerceDescProcPtr(AEDesc * a0, DescType a1, int32_t a2, AEDesc * a3)
+{
+    return (OSErr)mrt_cb_AECoerceDescProcPtr(a0, (long)a1, (long)a2, a3);
+}
+long mrt_cbset_AECoerceDescProcPtr(long (*f)(AEDesc *, long, long, AEDesc *))
+{
+    mrt_cb_AECoerceDescProcPtr = f;
+    return (long)mrt_tramp_AECoerceDescProcPtr;
+}
+
+static void (*mrt_cb_QDTextProcPtr)(long, Ptr, const Point *, const Point *);
+static pascal void mrt_tramp_QDTextProcPtr(INTEGER a0, Ptr a1, Point a2, Point a3)
+{
+    mrt_cb_QDTextProcPtr((long)a0, a1, &a2, &a3);
+}
+long mrt_cbset_QDTextProcPtr(void (*f)(long, Ptr, const Point *, const Point *))
+{
+    mrt_cb_QDTextProcPtr = f;
+    return (long)mrt_tramp_QDTextProcPtr;
+}
+
+static void (*mrt_cb_QDLineProcPtr)(const Point *);
+static pascal void mrt_tramp_QDLineProcPtr(Point a0)
+{
+    mrt_cb_QDLineProcPtr(&a0);
+}
+long mrt_cbset_QDLineProcPtr(void (*f)(const Point *))
+{
+    mrt_cb_QDLineProcPtr = f;
+    return (long)mrt_tramp_QDLineProcPtr;
+}
+
+static void (*mrt_cb_QDRectProcPtr)(long, const Rect *);
+static pascal void mrt_tramp_QDRectProcPtr(GrafVerb a0, const Rect * a1)
+{
+    mrt_cb_QDRectProcPtr((long)a0, a1);
+}
+long mrt_cbset_QDRectProcPtr(void (*f)(long, const Rect *))
+{
+    mrt_cb_QDRectProcPtr = f;
+    return (long)mrt_tramp_QDRectProcPtr;
+}
+
+static void (*mrt_cb_QDRRectProcPtr)(long, const Rect *, long, long);
+static pascal void mrt_tramp_QDRRectProcPtr(GrafVerb a0, const Rect * a1, INTEGER a2, INTEGER a3)
+{
+    mrt_cb_QDRRectProcPtr((long)a0, a1, (long)a2, (long)a3);
+}
+long mrt_cbset_QDRRectProcPtr(void (*f)(long, const Rect *, long, long))
+{
+    mrt_cb_QDRRectProcPtr = f;
+    return (long)mrt_tramp_QDRRectProcPtr;
+}
+
+static void (*mrt_cb_QDOvalProcPtr)(long, const Rect *);
+static pascal void mrt_tramp_QDOvalProcPtr(GrafVerb a0, const Rect * a1)
+{
+    mrt_cb_QDOvalProcPtr((long)a0, a1);
+}
+long mrt_cbset_QDOvalProcPtr(void (*f)(long, const Rect *))
+{
+    mrt_cb_QDOvalProcPtr = f;
+    return (long)mrt_tramp_QDOvalProcPtr;
+}
+
+static void (*mrt_cb_QDArcProcPtr)(long, const Rect *, long, long);
+static pascal void mrt_tramp_QDArcProcPtr(GrafVerb a0, const Rect * a1, INTEGER a2, INTEGER a3)
+{
+    mrt_cb_QDArcProcPtr((long)a0, a1, (long)a2, (long)a3);
+}
+long mrt_cbset_QDArcProcPtr(void (*f)(long, const Rect *, long, long))
+{
+    mrt_cb_QDArcProcPtr = f;
+    return (long)mrt_tramp_QDArcProcPtr;
+}
+
+static void (*mrt_cb_QDPolyProcPtr)(long, PolyHandle);
+static pascal void mrt_tramp_QDPolyProcPtr(GrafVerb a0, PolyHandle a1)
+{
+    mrt_cb_QDPolyProcPtr((long)a0, a1);
+}
+long mrt_cbset_QDPolyProcPtr(void (*f)(long, PolyHandle))
+{
+    mrt_cb_QDPolyProcPtr = f;
+    return (long)mrt_tramp_QDPolyProcPtr;
+}
+
+static void (*mrt_cb_QDRgnProcPtr)(long, RgnHandle);
+static pascal void mrt_tramp_QDRgnProcPtr(GrafVerb a0, RgnHandle a1)
+{
+    mrt_cb_QDRgnProcPtr((long)a0, a1);
+}
+long mrt_cbset_QDRgnProcPtr(void (*f)(long, RgnHandle))
+{
+    mrt_cb_QDRgnProcPtr = f;
+    return (long)mrt_tramp_QDRgnProcPtr;
+}
+
+static void (*mrt_cb_QDBitsProcPtr)(const BitMap *, const Rect *, const Rect *, long, RgnHandle);
+static pascal void mrt_tramp_QDBitsProcPtr(const BitMap * a0, const Rect * a1, const Rect * a2, INTEGER a3, RgnHandle a4)
+{
+    mrt_cb_QDBitsProcPtr(a0, a1, a2, (long)a3, a4);
+}
+long mrt_cbset_QDBitsProcPtr(void (*f)(const BitMap *, const Rect *, const Rect *, long, RgnHandle))
+{
+    mrt_cb_QDBitsProcPtr = f;
+    return (long)mrt_tramp_QDBitsProcPtr;
+}
+
+static void (*mrt_cb_QDCommentProcPtr)(long, long, Handle);
+static pascal void mrt_tramp_QDCommentProcPtr(INTEGER a0, INTEGER a1, Handle a2)
+{
+    mrt_cb_QDCommentProcPtr((long)a0, (long)a1, a2);
+}
+long mrt_cbset_QDCommentProcPtr(void (*f)(long, long, Handle))
+{
+    mrt_cb_QDCommentProcPtr = f;
+    return (long)mrt_tramp_QDCommentProcPtr;
+}
+
+static long (*mrt_cb_QDTexMeasProcPtr)(long, Ptr, Point *, Point *, FontInfo *);
+static pascal INTEGER mrt_tramp_QDTexMeasProcPtr(INTEGER a0, Ptr a1, Point * a2, Point * a3, FontInfo * a4)
+{
+    return (INTEGER)mrt_cb_QDTexMeasProcPtr((long)a0, a1, a2, a3, a4);
+}
+long mrt_cbset_QDTexMeasProcPtr(long (*f)(long, Ptr, Point *, Point *, FontInfo *))
+{
+    mrt_cb_QDTexMeasProcPtr = f;
+    return (long)mrt_tramp_QDTexMeasProcPtr;
+}
+
+static void (*mrt_cb_QDGetPicProcPtr)(void *, long);
+static pascal void mrt_tramp_QDGetPicProcPtr(void * a0, INTEGER a1)
+{
+    mrt_cb_QDGetPicProcPtr(a0, (long)a1);
+}
+long mrt_cbset_QDGetPicProcPtr(void (*f)(void *, long))
+{
+    mrt_cb_QDGetPicProcPtr = f;
+    return (long)mrt_tramp_QDGetPicProcPtr;
+}
+
+static void (*mrt_cb_QDPutPicProcPtr)(const void *, long);
+static pascal void mrt_tramp_QDPutPicProcPtr(const void * a0, INTEGER a1)
+{
+    mrt_cb_QDPutPicProcPtr(a0, (long)a1);
+}
+long mrt_cbset_QDPutPicProcPtr(void (*f)(const void *, long))
+{
+    mrt_cb_QDPutPicProcPtr = f;
+    return (long)mrt_tramp_QDPutPicProcPtr;
+}
+
+static long (*mrt_cb_WindowDefProcPtr)(long, WindowPtr, long, long);
+static pascal LONGINT mrt_tramp_WindowDefProcPtr(INTEGER a0, WindowPtr a1, INTEGER a2, LONGINT a3)
+{
+    return (LONGINT)mrt_cb_WindowDefProcPtr((long)a0, a1, (long)a2, (long)a3);
+}
+long mrt_cbset_WindowDefProcPtr(long (*f)(long, WindowPtr, long, long))
+{
+    mrt_cb_WindowDefProcPtr = f;
+    return (long)mrt_tramp_WindowDefProcPtr;
+}
+
+static void (*mrt_cb_DeviceLoopDrawingProcPtr)(long, long, GDHandle, long);
+static pascal void mrt_tramp_DeviceLoopDrawingProcPtr(INTEGER a0, INTEGER a1, GDHandle a2, LONGINT a3)
+{
+    mrt_cb_DeviceLoopDrawingProcPtr((long)a0, (long)a1, a2, (long)a3);
+}
+long mrt_cbset_DeviceLoopDrawingProcPtr(void (*f)(long, long, GDHandle, long))
+{
+    mrt_cb_DeviceLoopDrawingProcPtr = f;
+    return (long)mrt_tramp_DeviceLoopDrawingProcPtr;
+}
+
+static void (*mrt_cb_ControlActionProcPtr)(ControlHandle, long);
+static pascal void mrt_tramp_ControlActionProcPtr(ControlHandle a0, int16_t a1)
+{
+    mrt_cb_ControlActionProcPtr(a0, (long)a1);
+}
+long mrt_cbset_ControlActionProcPtr(void (*f)(ControlHandle, long))
+{
+    mrt_cb_ControlActionProcPtr = f;
+    return (long)mrt_tramp_ControlActionProcPtr;
+}
+
+static long (*mrt_cb_ControlDefProcPtr)(long, ControlHandle, long, long);
+static pascal LONGINT mrt_tramp_ControlDefProcPtr(INTEGER a0, ControlHandle a1, INTEGER a2, LONGINT a3)
+{
+    return (LONGINT)mrt_cb_ControlDefProcPtr((long)a0, a1, (long)a2, (long)a3);
+}
+long mrt_cbset_ControlDefProcPtr(long (*f)(long, ControlHandle, long, long))
+{
+    mrt_cb_ControlDefProcPtr = f;
+    return (long)mrt_tramp_ControlDefProcPtr;
+}
+
+static long (*mrt_cb_DriverProcPtr)(ParmBlkPtr, DCtlPtr);
+static pascal OSErr mrt_tramp_DriverProcPtr(ParmBlkPtr a0, DCtlPtr a1)
+{
+    return (OSErr)mrt_cb_DriverProcPtr(a0, a1);
+}
+long mrt_cbset_DriverProcPtr(long (*f)(ParmBlkPtr, DCtlPtr))
+{
+    mrt_cb_DriverProcPtr = f;
+    return (long)mrt_tramp_DriverProcPtr;
+}
+
+static void (*mrt_cb_SoundProcPtr)(long);
+static pascal void mrt_tramp_SoundProcPtr(INTEGER a0)
+{
+    mrt_cb_SoundProcPtr((long)a0);
+}
+long mrt_cbset_SoundProcPtr(void (*f)(long))
+{
+    mrt_cb_SoundProcPtr = f;
+    return (long)mrt_tramp_SoundProcPtr;
+}
+
+static long (*mrt_cb_ModalFilterProcPtr)(DialogPtr, EventRecord *, INTEGER *);
+static pascal Boolean mrt_tramp_ModalFilterProcPtr(DialogPtr a0, EventRecord * a1, INTEGER * a2)
+{
+    return (Boolean)mrt_cb_ModalFilterProcPtr(a0, a1, a2);
+}
+long mrt_cbset_ModalFilterProcPtr(long (*f)(DialogPtr, EventRecord *, INTEGER *))
+{
+    mrt_cb_ModalFilterProcPtr = f;
+    return (long)mrt_tramp_ModalFilterProcPtr;
+}
+
+static long (*mrt_cb_ModalFilterYDProcPtr)(DialogPtr, EventRecord *, INTEGER *, void *);
+static pascal Boolean mrt_tramp_ModalFilterYDProcPtr(DialogPtr a0, EventRecord * a1, INTEGER * a2, void * a3)
+{
+    return (Boolean)mrt_cb_ModalFilterYDProcPtr(a0, a1, a2, a3);
+}
+long mrt_cbset_ModalFilterYDProcPtr(long (*f)(DialogPtr, EventRecord *, INTEGER *, void *))
+{
+    mrt_cb_ModalFilterYDProcPtr = f;
+    return (long)mrt_tramp_ModalFilterYDProcPtr;
+}
+
+static void (*mrt_cb_UserItemProcPtr)(DialogPtr, long);
+static pascal void mrt_tramp_UserItemProcPtr(DialogPtr a0, INTEGER a1)
+{
+    mrt_cb_UserItemProcPtr(a0, (long)a1);
+}
+long mrt_cbset_UserItemProcPtr(void (*f)(DialogPtr, long))
+{
+    mrt_cb_UserItemProcPtr = f;
+    return (long)mrt_tramp_UserItemProcPtr;
+}
+
+static void (*mrt_cb_DMNotificationProcPtr)(AppleEvent *);
+static pascal void mrt_tramp_DMNotificationProcPtr(AppleEvent * a0)
+{
+    mrt_cb_DMNotificationProcPtr(a0);
+}
+long mrt_cbset_DMNotificationProcPtr(void (*f)(AppleEvent *))
+{
+    mrt_cb_DMNotificationProcPtr = f;
+    return (long)mrt_tramp_DMNotificationProcPtr;
+}
+
+static long (*mrt_cb_DragTrackingHandlerProcPtr)(long, WindowRef, void *, DragRef);
+static pascal OSErr mrt_tramp_DragTrackingHandlerProcPtr(DragTrackingMessage a0, WindowRef a1, void * a2, DragRef a3)
+{
+    return (OSErr)mrt_cb_DragTrackingHandlerProcPtr((long)a0, a1, a2, a3);
+}
+long mrt_cbset_DragTrackingHandlerProcPtr(long (*f)(long, WindowRef, void *, DragRef))
+{
+    mrt_cb_DragTrackingHandlerProcPtr = f;
+    return (long)mrt_tramp_DragTrackingHandlerProcPtr;
+}
+
+static long (*mrt_cb_DragReceiveHandlerProcPtr)(WindowRef, void *, DragRef);
+static pascal OSErr mrt_tramp_DragReceiveHandlerProcPtr(WindowRef a0, void * a1, DragRef a2)
+{
+    return (OSErr)mrt_cb_DragReceiveHandlerProcPtr(a0, a1, a2);
+}
+long mrt_cbset_DragReceiveHandlerProcPtr(long (*f)(WindowRef, void *, DragRef))
+{
+    mrt_cb_DragReceiveHandlerProcPtr = f;
+    return (long)mrt_tramp_DragReceiveHandlerProcPtr;
+}
+
+static long (*mrt_cb_DragSendDataProcPtr)(long, void *, long, DragRef);
+static pascal OSErr mrt_tramp_DragSendDataProcPtr(FlavorType a0, void * a1, DragItemRef a2, DragRef a3)
+{
+    return (OSErr)mrt_cb_DragSendDataProcPtr((long)a0, a1, (long)a2, a3);
+}
+long mrt_cbset_DragSendDataProcPtr(long (*f)(long, void *, long, DragRef))
+{
+    mrt_cb_DragSendDataProcPtr = f;
+    return (long)mrt_tramp_DragSendDataProcPtr;
+}
+
+static long (*mrt_cb_DragInputProcPtr)(Point *, INTEGER *, void *, DragRef);
+static pascal OSErr mrt_tramp_DragInputProcPtr(Point * a0, INTEGER * a1, void * a2, DragRef a3)
+{
+    return (OSErr)mrt_cb_DragInputProcPtr(a0, a1, a2, a3);
+}
+long mrt_cbset_DragInputProcPtr(long (*f)(Point *, INTEGER *, void *, DragRef))
+{
+    mrt_cb_DragInputProcPtr = f;
+    return (long)mrt_tramp_DragInputProcPtr;
+}
+
+static long (*mrt_cb_DragDrawingProcPtr)(long, RgnHandle, const Point *, RgnHandle, const Point *, void *, DragRef);
+static pascal OSErr mrt_tramp_DragDrawingProcPtr(DragRegionMessage a0, RgnHandle a1, Point a2, RgnHandle a3, Point a4, void * a5, DragRef a6)
+{
+    return (OSErr)mrt_cb_DragDrawingProcPtr((long)a0, a1, &a2, a3, &a4, a5, a6);
+}
+long mrt_cbset_DragDrawingProcPtr(long (*f)(long, RgnHandle, const Point *, RgnHandle, const Point *, void *, DragRef))
+{
+    mrt_cb_DragDrawingProcPtr = f;
+    return (long)mrt_tramp_DragDrawingProcPtr;
+}
+
+static void (*mrt_cb_SndCallbackProcPtr)(SndChannel*, SndCommand*);
+static pascal void mrt_tramp_SndCallbackProcPtr(SndChannel* a0, SndCommand* a1)
+{
+    mrt_cb_SndCallbackProcPtr(a0, a1);
+}
+long mrt_cbset_SndCallbackProcPtr(void (*f)(SndChannel*, SndCommand*))
+{
+    mrt_cb_SndCallbackProcPtr = f;
+    return (long)mrt_tramp_SndCallbackProcPtr;
+}
+
+static void (*mrt_cb_SndDoubleBackProcPtr)(SndChannelPtr, SndDoubleBufferPtr);
+static pascal void mrt_tramp_SndDoubleBackProcPtr(SndChannelPtr a0, SndDoubleBufferPtr a1)
+{
+    mrt_cb_SndDoubleBackProcPtr(a0, a1);
+}
+long mrt_cbset_SndDoubleBackProcPtr(void (*f)(SndChannelPtr, SndDoubleBufferPtr))
+{
+    mrt_cb_SndDoubleBackProcPtr = f;
+    return (long)mrt_tramp_SndDoubleBackProcPtr;
+}
+
+static long (*mrt_cb_SelectorFunctionProcPtr)(long, LONGINT*);
+static pascal OSErr mrt_tramp_SelectorFunctionProcPtr(OSType a0, LONGINT* a1)
+{
+    return (OSErr)mrt_cb_SelectorFunctionProcPtr((long)a0, a1);
+}
+long mrt_cbset_SelectorFunctionProcPtr(long (*f)(long, LONGINT*))
+{
+    mrt_cb_SelectorFunctionProcPtr = f;
+    return (long)mrt_tramp_SelectorFunctionProcPtr;
+}
+
+static void (*mrt_cb_MenuDefProcPtr)(long, MenuRef, Rect *, const Point *, INTEGER *);
+static pascal void mrt_tramp_MenuDefProcPtr(INTEGER a0, MenuRef a1, Rect * a2, Point a3, INTEGER * a4)
+{
+    mrt_cb_MenuDefProcPtr((long)a0, a1, a2, &a3, a4);
+}
+long mrt_cbset_MenuDefProcPtr(void (*f)(long, MenuRef, Rect *, const Point *, INTEGER *))
+{
+    mrt_cb_MenuDefProcPtr = f;
+    return (long)mrt_tramp_MenuDefProcPtr;
+}
+
+static long (*mrt_cb_MenuBarDefProcPtr)(long, long, long, long);
+static pascal LONGINT mrt_tramp_MenuBarDefProcPtr(INTEGER a0, INTEGER a1, INTEGER a2, LONGINT a3)
+{
+    return (LONGINT)mrt_cb_MenuBarDefProcPtr((long)a0, (long)a1, (long)a2, (long)a3);
+}
+long mrt_cbset_MenuBarDefProcPtr(long (*f)(long, long, long, long))
+{
+    mrt_cb_MenuBarDefProcPtr = f;
+    return (long)mrt_tramp_MenuBarDefProcPtr;
+}
+
+static long (*mrt_cb_ListClickLoopProcPtr)(void);
+static pascal Boolean mrt_tramp_ListClickLoopProcPtr(void)
+{
+    return (Boolean)mrt_cb_ListClickLoopProcPtr();
+}
+long mrt_cbset_ListClickLoopProcPtr(long (*f)(void))
+{
+    mrt_cb_ListClickLoopProcPtr = f;
+    return (long)mrt_tramp_ListClickLoopProcPtr;
+}
+
+static void (*mrt_cb_ListDefProcPtr)(long, long, Rect *, const Cell *, long, long, ListHandle);
+static pascal void mrt_tramp_ListDefProcPtr(INTEGER a0, Boolean a1, Rect * a2, Cell a3, INTEGER a4, INTEGER a5, ListHandle a6)
+{
+    mrt_cb_ListDefProcPtr((long)a0, (long)a1, a2, &a3, (long)a4, (long)a5, a6);
+}
+long mrt_cbset_ListDefProcPtr(void (*f)(long, long, Rect *, const Cell *, long, long, ListHandle))
+{
+    mrt_cb_ListDefProcPtr = f;
+    return (long)mrt_tramp_ListDefProcPtr;
+}
+
+static void (*mrt_cb_TCPNotifyProcPtr)(StreamPtr, long, Ptr, long, ICMPReport *);
+static pascal void mrt_tramp_TCPNotifyProcPtr(StreamPtr a0, uint16_t a1, Ptr a2, uint16_t a3, ICMPReport * a4)
+{
+    mrt_cb_TCPNotifyProcPtr(a0, (long)a1, a2, (long)a3, a4);
+}
+long mrt_cbset_TCPNotifyProcPtr(void (*f)(StreamPtr, long, Ptr, long, ICMPReport *))
+{
+    mrt_cb_TCPNotifyProcPtr = f;
+    return (long)mrt_tramp_TCPNotifyProcPtr;
+}
+
+static long (*mrt_cb_GrowZoneProcPtr)(long);
+static pascal LONGINT mrt_tramp_GrowZoneProcPtr(Size a0)
+{
+    return (LONGINT)mrt_cb_GrowZoneProcPtr((long)a0);
+}
+long mrt_cbset_GrowZoneProcPtr(long (*f)(long))
+{
+    mrt_cb_GrowZoneProcPtr = f;
+    return (long)mrt_tramp_GrowZoneProcPtr;
+}
+
+static void (*mrt_cb_NavEventProcPtr)(long, NavCBRecPtr, void *);
+static pascal void mrt_tramp_NavEventProcPtr(NavEventCallbackMessage a0, NavCBRecPtr a1, void * a2)
+{
+    mrt_cb_NavEventProcPtr((long)a0, a1, a2);
+}
+long mrt_cbset_NavEventProcPtr(void (*f)(long, NavCBRecPtr, void *))
+{
+    mrt_cb_NavEventProcPtr = f;
+    return (long)mrt_tramp_NavEventProcPtr;
+}
+
+static void (*mrt_cb_NavPreviewProcPtr)(NavCBRecPtr, void *);
+static pascal void mrt_tramp_NavPreviewProcPtr(NavCBRecPtr a0, void * a1)
+{
+    mrt_cb_NavPreviewProcPtr(a0, a1);
+}
+long mrt_cbset_NavPreviewProcPtr(void (*f)(NavCBRecPtr, void *))
+{
+    mrt_cb_NavPreviewProcPtr = f;
+    return (long)mrt_tramp_NavPreviewProcPtr;
+}
+
+static void (*mrt_cb_NavObjectFilterProcPtr)(AEDesc *, void *, void *, long);
+static pascal void mrt_tramp_NavObjectFilterProcPtr(AEDesc * a0, void * a1, void * a2, NavFilterModes a3)
+{
+    mrt_cb_NavObjectFilterProcPtr(a0, a1, a2, (long)a3);
+}
+long mrt_cbset_NavObjectFilterProcPtr(void (*f)(AEDesc *, void *, void *, long))
+{
+    mrt_cb_NavObjectFilterProcPtr = f;
+    return (long)mrt_tramp_NavObjectFilterProcPtr;
+}
+
+static long (*mrt_cb_GetSpecificFilterProcPtr)(Ptr, HighLevelEventMsgPtr, TargetID*);
+static pascal Boolean mrt_tramp_GetSpecificFilterProcPtr(Ptr a0, HighLevelEventMsgPtr a1, TargetID* a2)
+{
+    return (Boolean)mrt_cb_GetSpecificFilterProcPtr(a0, a1, a2);
+}
+long mrt_cbset_GetSpecificFilterProcPtr(long (*f)(Ptr, HighLevelEventMsgPtr, TargetID*))
+{
+    mrt_cb_GetSpecificFilterProcPtr = f;
+    return (long)mrt_tramp_GetSpecificFilterProcPtr;
+}
+
+static long (*mrt_cb_DlgHookProcPtr)(long, DialogPtr);
+static pascal INTEGER mrt_tramp_DlgHookProcPtr(INTEGER a0, DialogPtr a1)
+{
+    return (INTEGER)mrt_cb_DlgHookProcPtr((long)a0, a1);
+}
+long mrt_cbset_DlgHookProcPtr(long (*f)(long, DialogPtr))
+{
+    mrt_cb_DlgHookProcPtr = f;
+    return (long)mrt_tramp_DlgHookProcPtr;
+}
+
+static long (*mrt_cb_FileFilterProcPtr)(CInfoPBPtr);
+static pascal Boolean mrt_tramp_FileFilterProcPtr(CInfoPBPtr a0)
+{
+    return (Boolean)mrt_cb_FileFilterProcPtr(a0);
+}
+long mrt_cbset_FileFilterProcPtr(long (*f)(CInfoPBPtr))
+{
+    mrt_cb_FileFilterProcPtr = f;
+    return (long)mrt_tramp_FileFilterProcPtr;
+}
+
+static long (*mrt_cb_DlgHookYDProcPtr)(long, DialogPtr, void *);
+static pascal INTEGER mrt_tramp_DlgHookYDProcPtr(INTEGER a0, DialogPtr a1, void * a2)
+{
+    return (INTEGER)mrt_cb_DlgHookYDProcPtr((long)a0, a1, a2);
+}
+long mrt_cbset_DlgHookYDProcPtr(long (*f)(long, DialogPtr, void *))
+{
+    mrt_cb_DlgHookYDProcPtr = f;
+    return (long)mrt_tramp_DlgHookYDProcPtr;
+}
+
+static long (*mrt_cb_FileFilterYDProcPtr)(CInfoPBPtr, void *);
+static pascal Boolean mrt_tramp_FileFilterYDProcPtr(CInfoPBPtr a0, void * a1)
+{
+    return (Boolean)mrt_cb_FileFilterYDProcPtr(a0, a1);
+}
+long mrt_cbset_FileFilterYDProcPtr(long (*f)(CInfoPBPtr, void *))
+{
+    mrt_cb_FileFilterYDProcPtr = f;
+    return (long)mrt_tramp_FileFilterYDProcPtr;
+}
+
+static void (*mrt_cb_ActivateYDProcPtr)(DialogPtr, long, long, void *);
+static pascal void mrt_tramp_ActivateYDProcPtr(DialogPtr a0, INTEGER a1, Boolean a2, void * a3)
+{
+    mrt_cb_ActivateYDProcPtr(a0, (long)a1, (long)a2, a3);
+}
+long mrt_cbset_ActivateYDProcPtr(void (*f)(DialogPtr, long, long, void *))
+{
+    mrt_cb_ActivateYDProcPtr = f;
+    return (long)mrt_tramp_ActivateYDProcPtr;
+}

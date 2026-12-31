@@ -15,6 +15,7 @@ What is in it:
 - low-memory globals: `LMGetX()` / `LMSetX()`
 - all 1369 trap calls in Multiverse.h, as `unsafe fn` with the Toolbox
   names
+- Pascal callbacks (see Limits)
 - `qd`, QuickDraw's globals, and `pstr!(b"...")` for Pascal strings
 
 How a call works: the Rust function calls a C function in
@@ -27,9 +28,12 @@ in D0. --gc-sections drops the calls a program does not use.
 
 Limits:
 
-- Routines the Toolbox calls back (ProcPtr/UPP arguments) must use the
-  Pascal calling convention, which Rust cannot declare yet. Pass null
-  where the Toolbox allows it.
+- Callbacks: for each of the 50 Pascal callback types (filters, action
+  procs, QuickDraw bottlenecks...) `XProcPtr_from(f)` takes an
+  `unsafe extern "C" fn` and returns the routine to give the Toolbox
+  (cast it to the UPP type). The glue's Pascal trampoline calls `f`;
+  integers arrive as i32, records by pointer. One function per type at
+  a time. Register-based and interrupt-time callbacks are not covered.
 - Floating point (SANE) calls are left out.
 - 68k only. PowerPC needs CFM calls into InterfaceLib instead.
 - Calls that are not traps (library routines) are not covered yet.

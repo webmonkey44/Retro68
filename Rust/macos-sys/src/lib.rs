@@ -13,9 +13,9 @@
 //! Limits:
 //! - Constants are i32 (u32 for four-character codes): cast as needed.
 //! - Records passed by value in C (Point) are passed by value here too.
-//! - Routines the Toolbox calls back (filter procs, ProcPtr/UPP
-//!   arguments) must use the Pascal calling convention, which Rust
-//!   cannot declare yet. Pass null where the Toolbox allows it.
+//! - Callbacks: `XProcPtr_from(f)` wraps an `unsafe extern "C" fn` in a
+//!   Pascal trampoline for the Toolbox. Integers arrive as i32, records
+//!   by pointer; one function per callback type at a time.
 //! - Floating point calls (SANE) are left out.
 #![no_std]
 
