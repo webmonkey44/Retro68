@@ -5,6 +5,7 @@
 install(FILES cmake/RustRetro68.cmake DESTINATION cmake)
 install(DIRECTORY macos-rt DESTINATION rust PATTERN target EXCLUDE)
 install(PROGRAMS hide-builtins.sh DESTINATION rust)
+install(DIRECTORY rt DESTINATION rust)
 
 option(RETRO68_BUILD_RUST_SAMPLES
     "Build Samples/HelloRust (needs a nightly Rust with rust-src)" OFF)

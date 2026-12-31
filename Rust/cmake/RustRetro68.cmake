@@ -27,7 +27,9 @@ elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
     # Absolute addresses (large code model), as Retro68's GCC makes: its
     # startup code relocates them. LLVM's small model reaches data
     # PC-relative with 16-bit offsets, too short for an application.
-    set(RUST_FLAGS "-Ctarget-cpu=M68000 -Crelocation-model=static -Ccode-model=large")
+    # A5 belongs to the Toolbox (QuickDraw globals) during every trap;
+    # GCC never touches it, LLVM uses it as a spare register unless told.
+    set(RUST_FLAGS "-Ctarget-cpu=M68000 -Ctarget-feature=+reserve-a5 -Crelocation-model=static -Ccode-model=large")
 else()
     message(FATAL_ERROR "RustRetro68: not a Retro68 toolchain (${CMAKE_SYSTEM_NAME})")
 endif()
@@ -73,6 +75,9 @@ endfunction()
 function(rust_link app name)
     target_link_libraries(${app} ${name}_rust)
     if(CMAKE_SYSTEM_NAME MATCHES Retro68)
+        # LLVM emits the 68020 MULU.L/MULS.L for checked multiplies even
+        # for a 68000; this runs them there (see rt/m68000-mul.c).
+        target_sources(${app} PRIVATE ${RUST_RETRO68_DIR}/rt/m68000-mul.c)
         target_link_options(${app} PRIVATE -Wl,--mac-single -Wl,--gc-sections)
     else()
         target_link_options(${app} PRIVATE -Wl,--gc-sections)

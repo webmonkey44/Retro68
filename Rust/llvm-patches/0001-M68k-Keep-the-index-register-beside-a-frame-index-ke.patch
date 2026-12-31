@@ -1,0 +1,768 @@
+From 8ed46fbd1307219edfc9c7a8c38728c2613d62e6 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 20:55:49 +0800
+Subject: [PATCH] [M68k] Keep the index register beside a frame index; keep CCR
+ across copies
+
+Two silent miscompiles, on every 68k CPU:
+
+1. "stack slot + register + constant" lost the register. hasIndexReg()
+   was false whenever the base was a frame index, so SelectARID took the
+   frame index and dropped the index. hasIndexReg() now looks only at the
+   index; matchAddressBase does not add an index beside a frame index;
+   SelectARID rejects an index before taking the frame index; SelectARII
+   leaves frame index + large constant to ARID.
+
+2. A COPY placed between a compare and its branch became MOVE, which sets
+   N/Z and clears V/C. When CCR is live, copy with MOVEM through the stack
+   instead: it leaves the flags alone and, unlike MOVE from SR, works in
+   user mode on 68010+. MOVEA (address register destination) is left as
+   it was.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kISelDAGToDAG.cpp     |  23 +++-
+ llvm/lib/Target/M68k/M68kInstrInfo.cpp        |  58 +++++++++-
+ llvm/test/CodeGen/M68k/Atomics/rmw.ll         |  54 ++++++---
+ .../M68k/CodeModel/Large/Atomics/rmw.ll       | 108 ++++++++++++------
+ .../M68k/Regression/frame-index-reg-offset.ll |  53 +++++++++
+ 5 files changed, 235 insertions(+), 61 deletions(-)
+ create mode 100644 llvm/test/CodeGen/M68k/Regression/frame-index-reg-offset.ll
+
+diff --git a/llvm/lib/Target/M68k/M68kISelDAGToDAG.cpp b/llvm/lib/Target/M68k/M68kISelDAGToDAG.cpp
+index e32fa8a23..0347fa51a 100644
+--- a/llvm/lib/Target/M68k/M68kISelDAGToDAG.cpp
++++ b/llvm/lib/Target/M68k/M68kISelDAGToDAG.cpp
+@@ -100,9 +100,7 @@ struct M68kISelAddressMode {
+     return BaseType == Base::RegBase && BaseReg.getNode() != nullptr;
+   }
+ 
+-  bool hasIndexReg() const {
+-    return BaseType == Base::RegBase && IndexReg.getNode() != nullptr;
+-  }
++  bool hasIndexReg() const { return IndexReg.getNode() != nullptr; }
+ 
+   /// True if address mode type supports displacement
+   bool isDispAddrType() const {
+@@ -500,6 +498,11 @@ bool M68kDAGToDAGISel::foldOffsetIntoAddress(uint64_t Offset,
+ bool M68kDAGToDAGISel::matchAddressBase(SDValue N, M68kISelAddressMode &AM) {
+   // Is the base register already occupied?
+   if (AM.hasBase()) {
++    // A frame index base becomes (d16,SP) or (d16,FP) later; there is no
++    // room for an index register beside it, so do not add one.
++    if (AM.hasFrameIndex())
++      return false;
++
+     // If so, check to see if the scale index register is set.
+     if (!AM.hasIndexReg()) {
+       AM.IndexReg = N;
+@@ -823,6 +826,11 @@ bool M68kDAGToDAGISel::SelectARID(SDNode *Parent, SDValue N, SDValue &Disp,
+     return false;
+   }
+ 
++  if (AM.hasIndexReg()) {
++    LLVM_DEBUG(dbgs() << "REJECT: Cannot match Index\n");
++    return false;
++  }
++
+   // If this is a frame index, grab it
+   if (getFrameIndexAddress(AM, SDLoc(N), Disp, Base)) {
+     LLVM_DEBUG(dbgs() << "SUCCESS matched FI\n");
+@@ -913,6 +921,15 @@ bool M68kDAGToDAGISel::SelectARII(SDNode *Parent, SDValue N, SDValue &Disp,
+     return false;
+   }
+ 
++  // Frame index plus a constant too big for the 8-bit displacement: leave
++  // it to AddrType::ARID, which folds both into (d16,SP).
++  auto IsFI = [](SDValue V) { return V.getOpcode() == ISD::FrameIndex; };
++  if ((IsFI(AM.BaseReg) && isa<ConstantSDNode>(AM.IndexReg)) ||
++      (IsFI(AM.IndexReg) && isa<ConstantSDNode>(AM.BaseReg))) {
++    LLVM_DEBUG(dbgs() << "REJECT: Frame index and constant\n");
++    return false;
++  }
++
+   if (!isAddressBase(AM.BaseReg) && isAddressBase(AM.IndexReg)) {
+     Base = AM.IndexReg;
+     Index = AM.BaseReg;
+diff --git a/llvm/lib/Target/M68k/M68kInstrInfo.cpp b/llvm/lib/Target/M68k/M68kInstrInfo.cpp
+index 0c4708eb9..dffb23cb1 100644
+--- a/llvm/lib/Target/M68k/M68kInstrInfo.cpp
++++ b/llvm/lib/Target/M68k/M68kInstrInfo.cpp
+@@ -21,6 +21,7 @@
+ #include "llvm/ADT/STLExtras.h"
+ #include "llvm/ADT/ScopeExit.h"
+ #include "llvm/CodeGen/LivePhysRegs.h"
++#include "llvm/CodeGen/LiveRegUnits.h"
+ #include "llvm/CodeGen/LiveVariables.h"
+ #include "llvm/CodeGen/MachineInstrBuilder.h"
+ #include "llvm/CodeGen/MachineOperand.h"
+@@ -683,6 +684,55 @@ bool M68kInstrInfo::isPCRelRegisterOperandLegal(
+   return false;
+ }
+ 
++// A MOVE into a data register sets N and Z and clears V and C. COPYs can be
++// placed between a compare and its branch (PHI elimination, live range
++// splits), so a plain MOVE there silently changes the branch. When CCR is
++// live across the copy, copy with MOVEM instead. MOVEA (address register
++// destination) leaves the flags alone and needs nothing special.
++static void emitFlagSafeCopy(const M68kInstrInfo &TII,
++                             const M68kRegisterInfo &RI, MachineBasicBlock &MBB,
++                             MachineBasicBlock::iterator MI, const DebugLoc &DL,
++                             unsigned Opc, Register DstReg, Register SrcReg,
++                             bool KillSrc) {
++  auto Emit = [&]() {
++    BuildMI(MBB, MI, DL, TII.get(Opc), DstReg)
++        .addReg(SrcReg, getKillRegState(KillSrc));
++  };
++  if (M68k::AR32RegClass.contains(DstReg) ||
++      M68k::AR16RegClass.contains(DstReg))
++    return Emit();
++
++  LiveRegUnits Used(RI);
++  Used.addLiveOuts(MBB);
++  for (auto I = MBB.end(); I != MI;)
++    Used.stepBackward(*--I);
++  if (Used.available(M68k::CCR))
++    return Emit();
++
++  // MOVEM leaves the flags alone and, unlike reading SR on 68010+, works in
++  // user mode. Copy the whole 32-bit registers through the stack. The 8-,
++  // 16- and 32-bit views of a register share one register unit, so nothing
++  // else lives in the upper bits that this would clobber.
++  auto Super32 = [&](Register R) -> Register {
++    if (M68k::XR32RegClass.contains(R))
++      return R;
++    for (MCPhysReg S : RI.superregs(R))
++      if (M68k::XR32RegClass.contains(S))
++        return S;
++    llvm_unreachable("M68k: no 32-bit register for copy");
++  };
++  Register Src32 = Super32(SrcReg), Dst32 = Super32(DstReg);
++  Register SP = RI.getStackRegister();
++  BuildMI(MBB, MI, DL, TII.get(M68k::MOVM32em))
++      .addReg(SP)
++      .addImm(1 << RI.getSpillRegisterOrder(Src32))
++      .addReg(SrcReg, RegState::Implicit | getKillRegState(KillSrc));
++  BuildMI(MBB, MI, DL, TII.get(M68k::MOVM32mo))
++      .addImm(1 << RI.getSpillRegisterOrder(Dst32))
++      .addReg(SP)
++      .addReg(DstReg, RegState::ImplicitDefine);
++}
++
+ void M68kInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
+                                 MachineBasicBlock::iterator MI,
+                                 const DebugLoc &DL, Register DstReg,
+@@ -700,8 +750,8 @@ void M68kInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
+     Opc = M68k::MOV8dd;
+ 
+   if (Opc) {
+-    BuildMI(MBB, MI, DL, get(Opc), DstReg)
+-        .addReg(SrcReg, getKillRegState(KillSrc));
++    emitFlagSafeCopy(*this, RI, MBB, MI, DL, Opc, DstReg, SrcReg,
++                     KillSrc);
+     return;
+   }
+ 
+@@ -722,8 +772,8 @@ void M68kInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
+     Opc = M68k::MOVXd32d16;
+ 
+   if (Opc) {
+-    BuildMI(MBB, MI, DL, get(Opc), DstReg)
+-        .addReg(SrcReg, getKillRegState(KillSrc));
++    emitFlagSafeCopy(*this, RI, MBB, MI, DL, Opc, DstReg, SrcReg,
++                     KillSrc);
+     return;
+   }
+ 
+diff --git a/llvm/test/CodeGen/M68k/Atomics/rmw.ll b/llvm/test/CodeGen/M68k/Atomics/rmw.ll
+index 854952483..a346ae95c 100644
+--- a/llvm/test/CodeGen/M68k/Atomics/rmw.ll
++++ b/llvm/test/CodeGen/M68k/Atomics/rmw.ll
+@@ -40,7 +40,8 @@ define i8 @atomicrmw_add_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB0_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -85,7 +86,8 @@ define i16 @atomicrmw_sub_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB1_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -129,7 +131,8 @@ define i32 @atomicrmw_and_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB2_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -210,7 +213,8 @@ define i8 @atomicrmw_or_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB4_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -260,7 +264,8 @@ define i16 @atmoicrmw_nand_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d1, %d2
++; ATOMIC-NEXT:    movem.l %d1, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB5_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -303,13 +308,15 @@ define i32 @atomicrmw_min_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB6_4
+ ; ATOMIC-NEXT:  .LBB6_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.l %d2, %d0
+ ; ATOMIC-NEXT:    sub.l %d1, %d0
+-; ATOMIC-NEXT:    move.l %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    ble .LBB6_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB6_1 Depth=1
+@@ -358,7 +365,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; NO-ATOMIC-NEXT:    move.l %a2, (4,%sp)
+ ; NO-ATOMIC-NEXT:    move.l %d4, %d2
+ ; NO-ATOMIC-NEXT:    sub.l %d1, %d2
+-; NO-ATOMIC-NEXT:    move.l %d5, %d2
++; NO-ATOMIC-NEXT:    movem.l %d5, -(%sp)
++; NO-ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; NO-ATOMIC-NEXT:    subx.l %d0, %d2
+ ; NO-ATOMIC-NEXT:    slt %d2
+ ; NO-ATOMIC-NEXT:    cmpi.b #0, %d2
+@@ -407,7 +415,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    move.l %a2, (4,%sp)
+ ; ATOMIC-NEXT:    move.l %d4, %d2
+ ; ATOMIC-NEXT:    sub.l %d1, %d2
+-; ATOMIC-NEXT:    move.l %d5, %d2
++; ATOMIC-NEXT:    movem.l %d5, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    subx.l %d0, %d2
+ ; ATOMIC-NEXT:    slt %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+@@ -459,13 +468,15 @@ define i8 @atomicrmw_i8_umin(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB8_4
+ ; ATOMIC-NEXT:  .LBB8_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.b %d2, %d0
+ ; ATOMIC-NEXT:    sub.b %d1, %d0
+-; ATOMIC-NEXT:    move.b %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    bls .LBB8_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB8_1 Depth=1
+@@ -513,13 +524,15 @@ define i16 @atomicrmw_umax_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB9_4
+ ; ATOMIC-NEXT:  .LBB9_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.w %d2, %d0
+ ; ATOMIC-NEXT:    sub.w %d1, %d0
+-; ATOMIC-NEXT:    move.w %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    bhi .LBB9_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB9_1 Depth=1
+@@ -566,7 +579,8 @@ define i16 @atomicrmw_xchg_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB10_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -609,7 +623,8 @@ define i32 @atomicrmw_xchg_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB11_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -655,7 +670,8 @@ define i8 @atomicrmw_sub_i8_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.b %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB12_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -703,7 +719,8 @@ define i16 @atomicrmw_sub_i16_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.w %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB13_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -751,7 +768,8 @@ define i32 @atomicrmw_sub_i32_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.l %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB14_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+diff --git a/llvm/test/CodeGen/M68k/CodeModel/Large/Atomics/rmw.ll b/llvm/test/CodeGen/M68k/CodeModel/Large/Atomics/rmw.ll
+index 9009d5a53..68c8d8277 100644
+--- a/llvm/test/CodeGen/M68k/CodeModel/Large/Atomics/rmw.ll
++++ b/llvm/test/CodeGen/M68k/CodeModel/Large/Atomics/rmw.ll
+@@ -59,7 +59,8 @@ define i8 @atomicrmw_add_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB0_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -86,7 +87,8 @@ define i8 @atomicrmw_add_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.b %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB0_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -145,7 +147,8 @@ define i16 @atomicrmw_sub_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB1_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -172,7 +175,8 @@ define i16 @atomicrmw_sub_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.w %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB1_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -229,7 +233,8 @@ define i32 @atomicrmw_and_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB2_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -256,7 +261,8 @@ define i32 @atomicrmw_and_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.l %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB2_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -383,7 +389,8 @@ define i8 @atomicrmw_or_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB4_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -410,7 +417,8 @@ define i8 @atomicrmw_or_i8(i8 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.b %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB4_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -478,7 +486,8 @@ define i16 @atmoicrmw_nand_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d1, %d2
++; ATOMIC-NEXT:    movem.l %d1, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB5_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -506,7 +515,8 @@ define i16 @atmoicrmw_nand_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.w %d1, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d1, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB5_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -562,13 +572,15 @@ define i32 @atomicrmw_min_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB6_4
+ ; ATOMIC-NEXT:  .LBB6_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.l %d2, %d0
+ ; ATOMIC-NEXT:    sub.l %d1, %d0
+-; ATOMIC-NEXT:    move.l %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    ble .LBB6_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB6_1 Depth=1
+@@ -598,13 +610,15 @@ define i32 @atomicrmw_min_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.l %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    bne .LBB6_4
+ ; ATOMIC-PIC-NEXT:  .LBB6_1: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-PIC-NEXT:    move.l %d2, %d0
+ ; ATOMIC-PIC-NEXT:    sub.l %d1, %d0
+-; ATOMIC-PIC-NEXT:    move.l %d2, %d3
++; ATOMIC-PIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-PIC-NEXT:    ble .LBB6_3
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; in Loop: Header=BB6_1 Depth=1
+@@ -653,7 +667,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; NO-ATOMIC-NEXT:    move.l %a2, (4,%sp)
+ ; NO-ATOMIC-NEXT:    move.l %d4, %d2
+ ; NO-ATOMIC-NEXT:    sub.l %d1, %d2
+-; NO-ATOMIC-NEXT:    move.l %d5, %d2
++; NO-ATOMIC-NEXT:    movem.l %d5, -(%sp)
++; NO-ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; NO-ATOMIC-NEXT:    subx.l %d0, %d2
+ ; NO-ATOMIC-NEXT:    slt %d2
+ ; NO-ATOMIC-NEXT:    cmpi.b #0, %d2
+@@ -702,7 +717,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; NO-ATOMIC-PIC-NEXT:    move.l %a2, (4,%sp)
+ ; NO-ATOMIC-PIC-NEXT:    move.l %d4, %d2
+ ; NO-ATOMIC-PIC-NEXT:    sub.l %d1, %d2
+-; NO-ATOMIC-PIC-NEXT:    move.l %d5, %d2
++; NO-ATOMIC-PIC-NEXT:    movem.l %d5, -(%sp)
++; NO-ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; NO-ATOMIC-PIC-NEXT:    subx.l %d0, %d2
+ ; NO-ATOMIC-PIC-NEXT:    slt %d2
+ ; NO-ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+@@ -751,7 +767,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    move.l %a2, (4,%sp)
+ ; ATOMIC-NEXT:    move.l %d4, %d2
+ ; ATOMIC-NEXT:    sub.l %d1, %d2
+-; ATOMIC-NEXT:    move.l %d5, %d2
++; ATOMIC-NEXT:    movem.l %d5, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    subx.l %d0, %d2
+ ; ATOMIC-NEXT:    slt %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+@@ -800,7 +817,8 @@ define i64 @atomicrmw_max_i64(i64 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    move.l %a2, (4,%sp)
+ ; ATOMIC-PIC-NEXT:    move.l %d4, %d2
+ ; ATOMIC-PIC-NEXT:    sub.l %d1, %d2
+-; ATOMIC-PIC-NEXT:    move.l %d5, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d5, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    subx.l %d0, %d2
+ ; ATOMIC-PIC-NEXT:    slt %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+@@ -866,13 +884,15 @@ define i8 @atomicrmw_i8_umin(i8 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.b %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB8_4
+ ; ATOMIC-NEXT:  .LBB8_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.b %d2, %d0
+ ; ATOMIC-NEXT:    sub.b %d1, %d0
+-; ATOMIC-NEXT:    move.b %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    bls .LBB8_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB8_1 Depth=1
+@@ -902,13 +922,15 @@ define i8 @atomicrmw_i8_umin(i8 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.b %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    bne .LBB8_4
+ ; ATOMIC-PIC-NEXT:  .LBB8_1: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-PIC-NEXT:    move.b %d2, %d0
+ ; ATOMIC-PIC-NEXT:    sub.b %d1, %d0
+-; ATOMIC-PIC-NEXT:    move.b %d2, %d3
++; ATOMIC-PIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-PIC-NEXT:    bls .LBB8_3
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; in Loop: Header=BB8_1 Depth=1
+@@ -970,13 +992,15 @@ define i16 @atomicrmw_umax_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    bne .LBB9_4
+ ; ATOMIC-NEXT:  .LBB9_1: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-NEXT:    move.w %d2, %d0
+ ; ATOMIC-NEXT:    sub.w %d1, %d0
+-; ATOMIC-NEXT:    move.w %d2, %d3
++; ATOMIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-NEXT:    bhi .LBB9_3
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-NEXT:    ; in Loop: Header=BB9_1 Depth=1
+@@ -1006,13 +1030,15 @@ define i16 @atomicrmw_umax_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.w %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    bne .LBB9_4
+ ; ATOMIC-PIC-NEXT:  .LBB9_1: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; =>This Inner Loop Header: Depth=1
+ ; ATOMIC-PIC-NEXT:    move.w %d2, %d0
+ ; ATOMIC-PIC-NEXT:    sub.w %d1, %d0
+-; ATOMIC-PIC-NEXT:    move.w %d2, %d3
++; ATOMIC-PIC-NEXT:    movem.l %d2, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d3
+ ; ATOMIC-PIC-NEXT:    bhi .LBB9_3
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.start
+ ; ATOMIC-PIC-NEXT:    ; in Loop: Header=BB9_1 Depth=1
+@@ -1073,7 +1099,8 @@ define i16 @atomicrmw_xchg_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.w %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB10_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -1098,7 +1125,8 @@ define i16 @atomicrmw_xchg_i16(i16 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.w %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB10_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -1154,7 +1182,8 @@ define i32 @atomicrmw_xchg_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-NEXT:    seq %d2
+ ; ATOMIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-NEXT:    move.l %d0, %d2
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-NEXT:    beq .LBB11_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -1179,7 +1208,8 @@ define i32 @atomicrmw_xchg_i32(i32 %val, ptr %ptr) {
+ ; ATOMIC-PIC-NEXT:    seq %d2
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d2
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d2
+-; ATOMIC-PIC-NEXT:    move.l %d0, %d2
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d2
+ ; ATOMIC-PIC-NEXT:    beq .LBB11_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2-%d3 ; 12-byte Folded Reload
+@@ -1239,7 +1269,8 @@ define i8 @atomicrmw_sub_i8_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.b %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB12_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -1266,7 +1297,8 @@ define i8 @atomicrmw_sub_i8_arid(ptr align 2 %self) {
+ ; ATOMIC-PIC-NEXT:    seq %d1
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-PIC-NEXT:    move.b %d0, %d1
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-PIC-NEXT:    beq .LBB12_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -1328,7 +1360,8 @@ define i16 @atomicrmw_sub_i16_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.w %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB13_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -1355,7 +1388,8 @@ define i16 @atomicrmw_sub_i16_arid(ptr align 2 %self) {
+ ; ATOMIC-PIC-NEXT:    seq %d1
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-PIC-NEXT:    move.w %d0, %d1
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-PIC-NEXT:    beq .LBB13_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -1417,7 +1451,8 @@ define i32 @atomicrmw_sub_i32_arid(ptr align 2 %self) {
+ ; ATOMIC-NEXT:    seq %d1
+ ; ATOMIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-NEXT:    move.l %d0, %d1
++; ATOMIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-NEXT:    beq .LBB14_1
+ ; ATOMIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+@@ -1444,7 +1479,8 @@ define i32 @atomicrmw_sub_i32_arid(ptr align 2 %self) {
+ ; ATOMIC-PIC-NEXT:    seq %d1
+ ; ATOMIC-PIC-NEXT:    and.b #1, %d1
+ ; ATOMIC-PIC-NEXT:    cmpi.b #0, %d1
+-; ATOMIC-PIC-NEXT:    move.l %d0, %d1
++; ATOMIC-PIC-NEXT:    movem.l %d0, -(%sp)
++; ATOMIC-PIC-NEXT:    movem.l (%sp)+, %d1
+ ; ATOMIC-PIC-NEXT:    beq .LBB14_1
+ ; ATOMIC-PIC-NEXT:  ; %bb.2: ; %atomicrmw.end
+ ; ATOMIC-PIC-NEXT:    movem.l (0,%sp), %d2 ; 8-byte Folded Reload
+diff --git a/llvm/test/CodeGen/M68k/Regression/frame-index-reg-offset.ll b/llvm/test/CodeGen/M68k/Regression/frame-index-reg-offset.ll
+new file mode 100644
+index 000000000..2e1f476da
+--- /dev/null
++++ b/llvm/test/CodeGen/M68k/Regression/frame-index-reg-offset.ll
+@@ -0,0 +1,53 @@
++; NOTE: Assertions have been autogenerated by utils/update_llc_test_checks.py
++; RUN: llc < %s -mtriple=m68k -mcpu=M68000 | FileCheck %s
++
++; A store to stack slot + register + constant must keep the register.
++; It used to be dropped: both stores went to fixed offsets.
++
++declare void @use(ptr)
++
++define void @fi_reg(i32 %n, i8 %x, i8 %y) {
++; CHECK-LABEL: fi_reg:
++; CHECK:         .cfi_startproc
++; CHECK-NEXT:  ; %bb.0:
++; CHECK-NEXT:    suba.l #44, %sp
++; CHECK-NEXT:    .cfi_def_cfa_offset -48
++; CHECK-NEXT:    lea (4,%sp), %a0
++; CHECK-NEXT:    move.l (48,%sp), %a1
++; CHECK-NEXT:    move.b (59,%sp), (3,%a1,%a0)
++; CHECK-NEXT:    move.b (55,%sp), (0,%a1,%a0)
++; CHECK-NEXT:    move.l %a0, (%sp)
++; CHECK-NEXT:    jsr use
++; CHECK-NEXT:    adda.l #44, %sp
++; CHECK-NEXT:    rts
++  %buf = alloca [40 x i8], align 1
++  %p = getelementptr inbounds nuw i8, ptr %buf, i32 %n
++  store i8 %x, ptr %p
++  %q = getelementptr inbounds nuw i8, ptr %p, i32 3
++  store i8 %y, ptr %q
++  call void @use(ptr %buf)
++  ret void
++}
++
++define i8 @fi_reg_load(i32 %n) {
++; CHECK-LABEL: fi_reg_load:
++; CHECK:         .cfi_startproc
++; CHECK-NEXT:  ; %bb.0:
++; CHECK-NEXT:    suba.l #52, %sp
++; CHECK-NEXT:    .cfi_def_cfa_offset -56
++; CHECK-NEXT:    movem.l %a2, (48,%sp) ; 8-byte Folded Spill
++; CHECK-NEXT:    lea (8,%sp), %a2
++; CHECK-NEXT:    move.l %a2, (%sp)
++; CHECK-NEXT:    jsr use
++; CHECK-NEXT:    move.l (56,%sp), %a0
++; CHECK-NEXT:    move.b (5,%a0,%a2), %d0
++; CHECK-NEXT:    movem.l (48,%sp), %a2 ; 8-byte Folded Reload
++; CHECK-NEXT:    adda.l #52, %sp
++; CHECK-NEXT:    rts
++  %buf = alloca [40 x i8], align 1
++  call void @use(ptr %buf)
++  %p = getelementptr inbounds nuw i8, ptr %buf, i32 %n
++  %q = getelementptr inbounds nuw i8, ptr %p, i32 5
++  %v = load i8, ptr %q
++  ret i8 %v
++}
+-- 
+2.53.0
+

@@ -1,0 +1,19 @@
+LLVM m68k fixes needed for Rust on the 68k
+
+Against LLVM 23.1.7 (the version in the nightly rustc we use). Not sent
+upstream yet; the frame index bug is still in LLVM main (2026-12-31).
+
+Build an llc with them (M68k only, about 20 minutes):
+
+  git clone --depth 1 --branch llvmorg-23.1.7 \
+      https://github.com/llvm/llvm-project
+  cd llvm-project && git am .../Rust/llvm-patches/*.patch
+  cmake -G Ninja -S llvm -B build -DCMAKE_BUILD_TYPE=Release \
+      -DLLVM_TARGETS_TO_BUILD= -DLLVM_EXPERIMENTAL_TARGETS_TO_BUILD=M68k
+  ninja -C build llc
+
+Use it: have rustc emit LLVM IR or bitcode (--emit=llvm-ir, or
+-Clinker-plugin-lto for build-std crates too), then compile each module
+with build/bin/llc -mcpu=M68000 -mattr=+reserve-a5
+-relocation-model=static -code-model=large -filetype=obj and link the
+objects as usual. Doing this inside RustRetro68.cmake is the next step.

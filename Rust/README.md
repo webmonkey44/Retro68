@@ -9,10 +9,26 @@ Status (2026-12-31): 68k only, and not working yet.
 
 - The sample builds and starts on a Mac Plus, a Mac II and the 68k
   emulator of Mac OS 9. Rust code runs: calls, the heap, plain output.
-- It then crashes, at a different place on each machine (a Mac Plus
-  in the first println!, a Mac II in a Vec loop, Mac OS 9 later). Not
-  the stack, not misaligned accesses, not 68020-only instructions. The
-  next step is a debugger (QEMU q800 with its gdb stub).
+- Five LLVM m68k backend bugs found so far (LLVM 23.1.7):
+  1. A5 is used as a spare register; the Toolbox needs it during
+     every trap. Fixed with -Ctarget-feature=+reserve-a5.
+  2. Checked 32-bit multiplies become MULU.L/MULS.L (68020) even for
+     -Ctarget-cpu=M68000. rt/m68000-mul.c emulates them on a 68000.
+  3. An access to "stack slot + index register" drops the index:
+     every b[n] = x writes b[0]. Silent, on every CPU. Breaks
+     from_utf8, format! and more. Fixed by llvm-patches/.
+  4. compiler_builtins' C-named entry points jump on with BRA.L
+     (68020). Harmless today (unused ones are dropped at link time).
+  5. A register copy placed between a compare and its branch is a
+     MOVE, which changes the flags the branch tests. Silent, on every
+     CPU. Fixed by llvm-patches/ (LLVM main has a partial workaround
+     that reads SR, which traps in user mode on a 68010 or later).
+- With llvm-patches/ applied to LLVM 23.1.7 and the Rust code compiled
+  by that llc, the qemu test (heap, String, format!) passes on the
+  68000, 68020 and 68040. RustRetro68.cmake does not use a patched llc
+  yet; see llvm-patches/README.
+- Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
+  Note qemu's m68000 model accepts some 68020-only code.
 - PowerPC is not started. The plan: a target JSON for 32-bit XCOFF
   (llvm-target powerpc-ibm-aix, which is the PowerOpen ABI Mac OS
   uses), linked with Retro68's PowerPC ld and MakePEF.
