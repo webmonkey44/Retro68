@@ -42,7 +42,7 @@ BUILD_68K=true
 BUILD_PPC=true
 BUILD_CARBON=true
 CLEAN_AFTER_BUILD=false
-BUILD_RUST_LLC=false
+BUILD_RUST=true
 HOST_CMAKE_FLAGS=()
 CMAKE_GENERATOR=
 
@@ -62,7 +62,7 @@ function usage()
 	echo "    --ninja                   use ninja for cmake builds"
     echo "    --universal               use Apple's universal interfaces (default: autodetect)"
     echo "    --multiversal             use the open-source multiversal interfaces (default: autodetect)"
-	echo "    --rust                    also build the patched m68k llc Rust needs (Rust/README.md)"
+	echo "    --no-rust                 leave out Rust (the pinned nightly, the m68k llc, the Rust samples)"
 	echo "    --help                    show this help message"
 }
 
@@ -105,7 +105,10 @@ for ARG in $*; do
             INTERFACES_KIND=multiversal
             ;;
 		--rust)
-			BUILD_RUST_LLC=true
+			BUILD_RUST=true	# the default; kept for old scripts
+			;;
+		--no-rust)
+			BUILD_RUST=false
 			;;
 		--help)
 			usage
@@ -159,6 +162,23 @@ if [ $SKIP_THIRDPARTY != false ]; then
 		echo "Not all third-party components have been built yet, ignoring --skip-thirdparty."
 		SKIP_THIRDPARTY=false
 	fi
+fi
+
+##################### Rust: the pinned nightly (Rust/rust-toolchain), checked before the long build
+
+if [ $BUILD_RUST != false ]; then
+	RUST_PIN=`cat "$SRC/Rust/rust-toolchain"`
+	if ! command -v rustup >/dev/null 2>&1; then
+		echo "**** Rust support needs rustup (https://rustup.rs), which is not installed."
+		echo "**** Install it, or build without Rust: $0 --no-rust"
+		exit 1
+	fi
+	if ! command -v cmake >/dev/null 2>&1; then
+		echo "**** Rust support needs cmake (for the m68k llc)."
+		exit 1
+	fi
+	echo "Installing the Rust toolchain $RUST_PIN with rust-src (rustup)..."
+	rustup toolchain install "$RUST_PIN" --profile minimal --component rust-src || exit 1
 fi
 
 ### Running on a Power Mac (tested with 10.4 Tiger)
@@ -351,7 +371,7 @@ cmake --build build-host --target install
 
 ##################### Rust: Retro68's own m68k llc (LLVM with our fixes)
 
-if [ $BUILD_RUST_LLC != false ] && [ $BUILD_68K != false ]; then
+if [ $BUILD_RUST != false ] && [ $BUILD_68K != false ]; then
 	echo "Building the m68k llc for Rust..."
 	BUILD_JOBS=$BUILD_JOBS "$SRC/Rust/build-llc.sh" "$SRC" llvm-m68k "$PREFIX"
 	if [ $CLEAN_AFTER_BUILD != false ]; then
@@ -383,6 +403,7 @@ if [ $BUILD_68K != false ]; then
 	cmake ${SRC} -DCMAKE_TOOLCHAIN_FILE=../build-host/cmake/intree.toolchain.cmake \
 				 -DCMAKE_BUILD_TYPE=Release \
 				 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+				 -DRETRO68_BUILD_RUST_SAMPLES=$BUILD_RUST \
 				 ${CMAKE_GENERATOR}
 	cd ..
 	cmake --build build-target --target install
@@ -398,6 +419,7 @@ if [ $BUILD_PPC != false ]; then
 	cmake ${SRC} -DCMAKE_TOOLCHAIN_FILE=../build-host/cmake/intreeppc.toolchain.cmake \
 				 -DCMAKE_BUILD_TYPE=Release \
 				 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+				 -DRETRO68_BUILD_RUST_SAMPLES=$BUILD_RUST \
 				 ${CMAKE_GENERATOR}
 	cd ..
 	cmake --build build-target-ppc --target install
@@ -413,6 +435,7 @@ if [ $BUILD_CARBON != false ]; then
 	cmake ${SRC} -DCMAKE_TOOLCHAIN_FILE=../build-host/cmake/intreecarbon.toolchain.cmake \
 				 -DCMAKE_BUILD_TYPE=Release \
 				 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+				 -DRETRO68_BUILD_RUST_SAMPLES=$BUILD_RUST \
 				 ${CMAKE_GENERATOR}
 	cd ..
 	cmake --build build-target-carbon --target install

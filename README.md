@@ -47,9 +47,11 @@ To get the latest changes, use
     git submodule update
 
 
-Rust (optional, 68K and PowerPC, experimental): install the nightly toolchain with
-rust-src and add `--rust` to build-toolchain.bash, which also builds the
-m68k llc with our LLVM fixes (LLVM-PATCHES.md). See Rust/README.md.
+Rust (68K, PowerPC and Carbon, experimental) is part of the normal build:
+build-toolchain.bash installs the pinned nightly with rust-src through
+rustup, builds the m68k llc with our LLVM fixes (LLVM-PATCHES.md) and
+builds the Rust samples as a check. It needs rustup (see Prerequisites);
+`--no-rust` leaves Rust out. See Rust/README.md.
 
 Note: the Nix and Docker sections below come from the original project.
 `github:autc04/Retro68` and `ghcr.io/autc04/retro68` are the original
@@ -69,6 +71,7 @@ Note: There is now experimental support for the [Nix Package Manager](www.nixos.
 - ruby version 2.1 or later
 - flex
 - texinfo
+- rustup (https://rustup.rs), for Rust; ninja is used when installed
 - Recommended: Apple Universal Interfaces (version 3.x; version 3.4 is tested)
 - An ancient Mac and/or an emulator.
 

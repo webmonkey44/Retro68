@@ -86,4 +86,5 @@ add_test(NAME ${prefix}Rust.Torture
         "-DLAUNCH_FLAGS=${launch_flags}" -DAPP=TortureRust.bin
         -DHOST=${CMAKE_CURRENT_SOURCE_DIR}/torture/host
         -DWORK=${CMAKE_CURRENT_BINARY_DIR}/torture-host
+        -DRUST_TOOLCHAIN=${RUST_TOOLCHAIN}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/torture.cmake)

@@ -8,7 +8,9 @@
 # Experimental, 68k, PowerPC and Carbon: see Rust/README.md.
 # cargo runs every build (it is quick when nothing changed). core and
 # alloc are built from source for the Mac target (-Zbuild-std), so a
-# nightly toolchain with rust-src is needed.
+# nightly toolchain with rust-src is needed: the one named in
+# rust-toolchain, whose LLVM matches our m68k llc (build-toolchain.bash
+# installs it).
 
 # In the source tree this file is Rust/cmake/; installed, it is
 # <toolchain>/<triple>/cmake/ and the rest is in ../rust/.
@@ -17,6 +19,11 @@ if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/../macos-rt)
 else()
     set(RUST_RETRO68_DIR ${CMAKE_CURRENT_LIST_DIR}/../rust)
 endif()
+
+# The pinned nightly: rustc hands LLVM bitcode to our llc, which reads
+# only its own LLVM version's.
+file(STRINGS ${RUST_RETRO68_DIR}/rust-toolchain rust_pin LIMIT_COUNT 1)
+set(RUST_TOOLCHAIN ${rust_pin} CACHE STRING "rustup toolchain for the Mac builds (pinned in rust-toolchain)")
 
 if(CMAKE_SYSTEM_NAME MATCHES "RetroPPC|RetroCarbon")
     # 32-bit XCOFF with the AIX (PowerOpen) calling convention, which is
@@ -60,7 +67,7 @@ execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
     OUTPUT_VARIABLE RUST_LIBRETRO OUTPUT_STRIP_TRAILING_WHITESPACE)
 
 # Retro68's own llc: LLVM 23.1.7 with our m68k fixes (LLVM-PATCHES.md),
-# built by build-toolchain.bash --rust. With it, cargo emits bitcode and
+# built by build-toolchain.bash (unless --no-rust). With it, cargo emits bitcode and
 # rust-llc.sh makes the machine code. Without it rustc's own LLVM is
 # used, which miscompiles (wrong stack addresses, flags, 68020 code on a
 # 68000); that path is only kept for trying things out.
@@ -75,7 +82,7 @@ if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
         message(WARNING "RustRetro68: no m68k-apple-macos-llc in ${RUST_TC_BIN};"
             " using rustc's own LLVM, which has known m68k miscompiles"
             " (calls into C can lose values: programs may crash)."
-            " Build the toolchain with --rust to get it.")
+            " Build the toolchain without --no-rust to get it.")
     endif()
 endif()
 
@@ -191,7 +198,7 @@ function(rust_staticlib name dir)
             CARGO_TARGET_DIR=${tdir}
             "RUSTFLAGS=${RUST_FLAGS}"
             ${RUST_EXTRA_ENV} ${env}
-            cargo +nightly build --release
+            cargo +${RUST_TOOLCHAIN} build --release
                 --target ${RUST_TARGET}
                 -Zbuild-std=core,alloc
                 -Zjson-target-spec

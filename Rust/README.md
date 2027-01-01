@@ -14,7 +14,7 @@ HISTORY.md tells how it was built and tested, step by step.
 - With the patched llc the sample runs to the end on the 68k emulator
   of Mac OS 9 (2026-12-31): heap, format!, output, Toolbox calls.
 - LLVM m68k backend bugs found so far (LLVM 23.1.7; all silent unless
-  noted). Retro68's own llc (build-toolchain.bash --rust) has the fixes
+  noted). Retro68's own llc (built by build-toolchain.bash) has the fixes
   in llvm-patches/; rustc's own LLVM does not.
   1. A5 used as a spare register; the Toolbox needs it during every
      trap. -Ctarget-feature=+reserve-a5 (both paths).
@@ -130,11 +130,14 @@ Carbon:
 
 ## Needs
 
-    rustup toolchain install nightly
-    rustup component add rust-src --toolchain nightly
-
-and a toolchain built with `build-toolchain.bash --rust`, which adds
+rustup, and a toolchain built with build-toolchain.bash (Rust is on
+unless `--no-rust`). The script installs the nightly named in
+Rust/rust-toolchain with rust-src, and adds
 toolchain/bin/m68k-apple-macos-llc (LLVM 23.1.7 with our m68k fixes).
+The nightly is pinned because rustc hands LLVM bitcode to that llc,
+which reads only its own LLVM version's: change the pin only together
+with llvm-project/. The builds call `cargo +<pin>`; the default rustup
+toolchain is not touched.
 Without it RustRetro68.cmake warns and falls back to rustc's own LLVM,
 whose m68k bugs are listed above. Bug 7 has no workaround there: any
 Rust code that calls C may lose a value. Use the fallback only to try
@@ -274,7 +277,8 @@ Everything Rust is in Rust/ and the Samples/Rust* and HelloRust
 folders. The ports reuse the C samples' .r files. Outside them:
 
 - add_subdirectory(Rust) in the top CMakeLists.txt.
-- build-toolchain.bash --rust (builds the patched llc).
+- build-toolchain.bash: Rust on by default (`--no-rust`): installs the
+  pinned nightly, builds the patched llc and the Rust samples.
 - llvm-project/ (pristine LLVM, like gcc/ and binutils/), with our
   changes as patches in Rust/llvm-patches/ and LLVM-PATCHES.md, and
   its line in .gitattributes.

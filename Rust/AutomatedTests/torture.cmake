@@ -2,7 +2,7 @@
 # host, compare.
 #   cmake -DLAUNCH_APPL=... -DLAUNCH_FLAGS=... -DAPP=... -DHOST=... -DWORK=... -P torture.cmake
 execute_process(COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${WORK}
-        cargo +nightly run -q --release
+        cargo +${RUST_TOOLCHAIN} run -q --release
     WORKING_DIRECTORY ${HOST}
     OUTPUT_VARIABLE want RESULT_VARIABLE rc)
 if(rc)

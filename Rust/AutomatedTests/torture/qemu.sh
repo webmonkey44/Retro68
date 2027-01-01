@@ -19,14 +19,15 @@ shift 2 || { echo "usage: $0 TOOLCHAIN_DIR OUT_DIR [OPT_LEVEL...]" >&2; exit 2; 
 [ $# -gt 0 ] || set -- 0 1 2 3 s z
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-(cd "$here/host" && CARGO_TARGET_DIR="$out/host" cargo +nightly run -q --release) > "$out/host.txt"
+pin=$(cat "$here/../../rust-toolchain")
+(cd "$here/host" && CARGO_TARGET_DIR="$out/host" cargo +"$pin" run -q --release) > "$out/host.txt"
 bad=0
 for lvl; do
 for code in 68000 68020; do
 	t=$out/o$lvl-$code
 	(cd "$here/qemu" && CARGO_TARGET_DIR="$t" CARGO_PROFILE_RELEASE_OPT_LEVEL=$lvl \
 		RUSTFLAGS="-Ctarget-cpu=M$code -Ctarget-feature=+reserve-a5 -Crelocation-model=static -Ccode-model=large -Clinker-plugin-lto --emit=llvm-bc,link" \
-		cargo +nightly build -q --release --target m68k-unknown-none-elf -Zbuild-std=core,alloc 2>"$t.log") \
+		cargo +"$pin" build -q --release --target m68k-unknown-none-elf -Zbuild-std=core,alloc 2>"$t.log") \
 		|| { echo "o$lvl $code: build failed, see $t.log"; bad=$((bad + 1)); continue; }
 	case $lvl in [0-3]) O=-O$lvl ;; *) O=-O2 ;; esac
 	"$here/../../rust-llc.sh" "$tc/bin/m68k-apple-macos-llc" "$tc/bin/m68k-apple-macos-ar" \

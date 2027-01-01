@@ -5,6 +5,7 @@
 install(FILES cmake/RustRetro68.cmake DESTINATION cmake)
 install(DIRECTORY macos-rt macos-sys DESTINATION rust PATTERN target EXCLUDE)
 install(PROGRAMS hide-builtins.sh rust-llc.sh DESTINATION rust)
+install(FILES rust-toolchain DESTINATION rust)
 install(DIRECTORY rt targets DESTINATION rust)
 # the free definitions, for gen_apple.py at build time (MIT, see COPYING)
 install(DIRECTORY ../multiversal/defs DESTINATION rust/multiversal)
