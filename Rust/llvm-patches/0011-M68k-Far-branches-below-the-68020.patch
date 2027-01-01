@@ -1,0 +1,212 @@
+From 9eec387d733e3f771b025538fda50341e11743f7 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 16:01:07 +0800
+Subject: [PATCH] [M68k] Far branches below the 68020
+
+A branch that a 16-bit displacement does not reach stopped the
+assembler with "Cannot relax the instruction, value does not fit" on
+CPUs without Bcc.L/BRA.L. Functions over 32 KB (an interpreter loop in
+Rust) have such branches.
+
+Relax them to far forms instead: BRA becomes jmp (target).l, Bcc an
+opposite short branch over that JMP. Absolute, so for static code
+(R_68K_32); 68020 and up keep the 32-bit displacement.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kInstrControl.td      | 32 +++++++++++
+ .../M68k/MCTargetDesc/M68kAsmBackend.cpp      | 53 ++++++++++++++++---
+ .../MC/M68k/Relaxations/branch-far-68000.s    | 40 ++++++++++++++
+ 3 files changed, 119 insertions(+), 6 deletions(-)
+ create mode 100644 llvm/test/MC/M68k/Relaxations/branch-far-68000.s
+
+diff --git a/llvm/lib/Target/M68k/M68kInstrControl.td b/llvm/lib/Target/M68k/M68kInstrControl.td
+index cfa3721f5..1b6e62431 100644
+--- a/llvm/lib/Target/M68k/M68kInstrControl.td
++++ b/llvm/lib/Target/M68k/M68kInstrControl.td
+@@ -205,6 +205,28 @@ foreach cc = [ "cc", "ls", "lt", "eq", "mi", "ne", "ge",
+             (operand "$dst", 32, (encoder "encodePCRelImm<32>"))>;
+ }
+ 
++// Far conditional branches for CPUs without Bcc.L (below the 68020):
++// made only by branch relaxation in the assembler, when a Bcc.W does
++// not reach. The opposite condition branches over an absolute JMP:
++//   b!cc.s *+8 ; jmp (target).l
++// Absolute, so for static code only (the relocation is R_68K_32).
++let isBranch = 1, isTerminator = 1, Uses = [CCR], isCodeGenOnly = 1 in
++class MxBccFar<string cc, string inv>
++    : MxInst<(outs), (ins MxBrTarget32:$dst), "b"#cc#"\t$dst ; far", []> {
++  let Inst =
++      (ascend
++        (descend 0b0110, !cast<MxEncCondOp>("MxCC"#inv).Value, 0b00000110),
++        (descend 0b0100, 0b1110, 0b1111, 0b1001),
++        (operand "$dst", 32, (encoder "encodeRelocImm<32>"))
++      );
++}
++
++foreach p = [["cc", "cs"], ["cs", "cc"], ["ls", "hi"], ["hi", "ls"],
++             ["lt", "ge"], ["ge", "lt"], ["eq", "ne"], ["ne", "eq"],
++             ["mi", "pl"], ["pl", "mi"], ["gt", "le"], ["le", "gt"],
++             ["vc", "vs"], ["vs", "vc"]] in
++  def B#p[0]#"far" : MxBccFar<p[0], p[1]>;
++
+ foreach cc = [ "cc", "ls", "lt", "eq", "mi", "ne", "ge",
+                "cs", "pl", "gt", "hi", "vc", "le", "vs"] in {
+ def : Pat<(MxBrCond bb:$target, !cast<PatLeaf>("MxCOND"#cc), CCR),
+@@ -242,6 +264,16 @@ def BRA32 : MxBra<MxBrTarget32, (descend 0b1111, 0b1111),
+                   (operand "$dst", 32, (encoder "encodePCRelImm<32>"),
+                                        (decoder "DecodeImm32"))>;
+ 
++// Far BRA below the 68020: jmp (target).l, made only by relaxation.
++let isBranch = 1, isTerminator = 1, isBarrier = 1, isCodeGenOnly = 1 in
++def BRAfar : MxInst<(outs), (ins MxBrTarget32:$dst), "bra\t$dst ; far", []> {
++  let Inst =
++    (ascend
++      (descend 0b0100, 0b1110, 0b1111, 0b1001),
++      (operand "$dst", 32, (encoder "encodeRelocImm<32>"))
++    );
++}
++
+ def : Pat<(br bb:$target), (BRA8 MxBrTarget8:$target)>;
+ 
+ /// -------------------------------------------------
+diff --git a/llvm/lib/Target/M68k/MCTargetDesc/M68kAsmBackend.cpp b/llvm/lib/Target/M68k/MCTargetDesc/M68kAsmBackend.cpp
+index e4cd9e2d2..825cc1e6b 100644
+--- a/llvm/lib/Target/M68k/MCTargetDesc/M68kAsmBackend.cpp
++++ b/llvm/lib/Target/M68k/MCTargetDesc/M68kAsmBackend.cpp
+@@ -105,7 +105,48 @@ void M68kAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
+ /// MI—Minus            VC—Overflow clear
+ ///                     LE—Less than or equal
+ /// NE—Not equal        VS—Overflow set
+-static unsigned getRelaxedOpcodeBranch(unsigned Op) {
++// 16-bit branches below the 68020 (no Bcc.L): the far forms, an
++// opposite short branch over an absolute JMP.
++static unsigned getFarBranch(unsigned Op) {
++  switch (Op) {
++  default:
++    return Op;
++  case M68k::BRA16:
++    return M68k::BRAfar;
++  case M68k::Bcc16:
++    return M68k::Bccfar;
++  case M68k::Bls16:
++    return M68k::Blsfar;
++  case M68k::Blt16:
++    return M68k::Bltfar;
++  case M68k::Beq16:
++    return M68k::Beqfar;
++  case M68k::Bmi16:
++    return M68k::Bmifar;
++  case M68k::Bne16:
++    return M68k::Bnefar;
++  case M68k::Bge16:
++    return M68k::Bgefar;
++  case M68k::Bcs16:
++    return M68k::Bcsfar;
++  case M68k::Bpl16:
++    return M68k::Bplfar;
++  case M68k::Bgt16:
++    return M68k::Bgtfar;
++  case M68k::Bhi16:
++    return M68k::Bhifar;
++  case M68k::Bvc16:
++    return M68k::Bvcfar;
++  case M68k::Ble16:
++    return M68k::Blefar;
++  case M68k::Bvs16:
++    return M68k::Bvsfar;
++  }
++}
++
++static unsigned getRelaxedOpcodeBranch(unsigned Op, bool Allows32BitBranch) {
++  if (!Allows32BitBranch && getFarBranch(Op) != Op)
++    return getFarBranch(Op);
+   switch (Op) {
+   default:
+     return Op;
+@@ -176,15 +217,15 @@ static unsigned getRelaxedOpcodeBranch(unsigned Op) {
+   }
+ }
+ 
+-static unsigned getRelaxedOpcode(unsigned Opcode) {
++static unsigned getRelaxedOpcode(unsigned Opcode, bool Allows32BitBranch) {
+   // NOTE there will be some relaxations for PCD and ARD mem for x20
+-  return getRelaxedOpcodeBranch(Opcode);
++  return getRelaxedOpcodeBranch(Opcode, Allows32BitBranch);
+ }
+ 
+ bool M68kAsmBackend::mayNeedRelaxation(unsigned Opcode, ArrayRef<MCOperand>,
+                                        const MCSubtargetInfo &STI) const {
+   // Branches can always be relaxed in either mode.
+-  return getRelaxedOpcode(Opcode) != Opcode;
++  return getRelaxedOpcode(Opcode, Allows32BitBranch) != Opcode;
+ 
+   // NOTE will change for x20 mem
+ }
+@@ -198,7 +239,7 @@ bool M68kAsmBackend::fixupNeedsRelaxationAdvanced(const MCFragment &,
+     return true;
+   int64_t Value = static_cast<int64_t>(UnsignedValue);
+ 
+-  if (!isInt<32>(Value) || (!Allows32BitBranch && !isInt<16>(Value)))
++  if (!isInt<32>(Value))
+     llvm_unreachable("Cannot relax the instruction, value does not fit");
+ 
+   // Relax if the value is too big for a (signed) i8
+@@ -224,7 +265,7 @@ bool M68kAsmBackend::fixupNeedsRelaxationAdvanced(const MCFragment &,
+ // we can relax?
+ void M68kAsmBackend::relaxInstruction(MCInst &Inst,
+                                       const MCSubtargetInfo &STI) const {
+-  unsigned RelaxedOp = getRelaxedOpcode(Inst.getOpcode());
++  unsigned RelaxedOp = getRelaxedOpcode(Inst.getOpcode(), Allows32BitBranch);
+   assert(RelaxedOp != Inst.getOpcode());
+   Inst.setOpcode(RelaxedOp);
+ }
+diff --git a/llvm/test/MC/M68k/Relaxations/branch-far-68000.s b/llvm/test/MC/M68k/Relaxations/branch-far-68000.s
+new file mode 100644
+index 000000000..b22c80b82
+--- /dev/null
++++ b/llvm/test/MC/M68k/Relaxations/branch-far-68000.s
+@@ -0,0 +1,40 @@
++; RUN: llvm-mc -triple=m68k --mcpu=M68000 -filetype=obj < %s \
++; RUN:     | llvm-objdump -dr - | FileCheck %s
++; RUN: llvm-mc -triple=m68k --mcpu=M68020 -filetype=obj < %s \
++; RUN:     | llvm-objdump -d - | FileCheck %s --check-prefix=M68020
++
++; The 68000 has no Bcc.L or BRA.L. A branch that a 16-bit displacement
++; does not reach becomes an opposite short branch over an absolute JMP
++; (Bcc), or the JMP alone (BRA). It stopped llc with "Cannot relax the
++; instruction, value does not fit" before.
++
++; CHECK-LABEL: <FAR>:
++; CHECK:       0: 67 06 beq $6
++; CHECK-NEXT:  2: 4e f9
++; CHECK-NEXT:  4: 00 00
++; CHECK-NEXT:  R_68K_32 .text+0x9c4e
++; CHECK:       8: 4e f9
++; CHECK-NEXT:  a: 00 00
++; CHECK-NEXT:  R_68K_32 .text+0x9c50
++; M68020-LABEL: <FAR>:
++; M68020:      bne $ff
++; M68020:      bra $ff
++FAR:
++	bne	.LFAR1
++	bra	.LFAR2
++	.space	40000
++.LFAR1:
++	rts
++.LFAR2:
++	rts
++
++; Within reach, the 16-bit form is kept.
++; CHECK-LABEL: <NEAR>:
++; CHECK:       66 00 75 36 bne $7536
++; CHECK:       60 00 75 32 bra $7532
++NEAR:
++	bne	.LNEAR1
++	bra	.LNEAR1
++	.space	30000
++.LNEAR1:
++	rts
+-- 
+2.53.0
+

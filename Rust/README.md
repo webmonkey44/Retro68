@@ -178,6 +178,10 @@ link to. See Samples/HelloRust; build it in the tree with
   including startup code that runs before relocation: the program
   exits before main. hide-builtins.sh makes them local, so the C
   versions are used.
+- libretrocrt has __sync_* helpers (atomic.c) that take 1- and
+  2-byte values as GCC passes them. LLVM passes 4 bytes, so Rust
+  needs rt/m68k-sync.c, which rust_link adds. An old installed
+  RustRetro68.cmake does not: reinstall Rust/ after pulling.
 - Except soft float. libgcc's m68k soft float (lb1sf68.S) is not
   IEEE: x/0 gives NaN instead of infinity, inf*NaN gives infinity,
   -3.5f - -3.5f gives -0, and some products, quotients and underflows
@@ -243,6 +247,22 @@ By hand, not in ctest:
   9500 ROM; the 7300-9600 ROM is too new for 7.6). The AppImage's
   SheepShaver-lowmem binary needs no root (MACEMU_MMAP_MODE=patched).
 
+## Real programs (dogfooding)
+
+Big Rust programs built with this, to find what the small tests miss:
+
+- [jazz1-rs-classicmacos](https://github.com/webmonkey44/jazz1-rs-classicmacos):
+  the Jazz Jackrabbit 1 Rust port (about 50,000 lines) for Mac OS 7 to
+  9, 68k, PowerPC and Carbon, with a Toolbox front end in place of
+  SDL2. Its behaviour is known to the frame from the desktop build, so
+  a compiler or runtime fault shows at once. It also has macstd, a
+  stand-in for the part of std it needs, over core, alloc, macos-rt
+  and macos-sys (files, time, one-thread sync). It runs on 68k in
+  Basilisk II (68040, Mac OS 7.6) through the intro and menus, but
+  slowly. It found three bugs so far (HISTORY.md, part 10).
+- jazz2-extended-rs-classicmacos (to come): the Jazz Jackrabbit 2
+  Rust port for Mac OS 8 and 9 with plenty of memory.
+
 ## Merging
 
 Everything Rust is in Rust/ and the Samples/Rust* and HelloRust
@@ -257,6 +277,8 @@ folders. The ports reuse the C samples' .r files. Outside them:
 - Four C fixes MacShell needed, each also on a branch of its own
   (makepef-page-align, console-skip-reinit, console-menu-events,
   open-read-permission).
+- Elf2Mac: pad each section to its link address in flat code (data
+  aligned past the end of .text); branch elf2mac-flat-align.
 
 Nothing is built unless RETRO68_BUILD_RUST_SAMPLES or
 RETRO68_BUILD_RUST_TESTS is on; installing adds RustRetro68.cmake and

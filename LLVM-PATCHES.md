@@ -33,6 +33,9 @@ Current patches (see each patch's message for details):
   memory to memory MOVE, with no extension.
 - 0010: DIVS.L/DIVU.L (68020+) were encoded with Dr = D0, which made
   them DIVSL/DIVUL: the remainder overwrote D0.
+- 0011: far branches below the 68020. A 16-bit branch out of range had
+  nothing to relax to (no Bcc.L on the 68000). It becomes an opposite
+  short branch over an absolute JMP.
 
 The m68k backend is still experimental upstream. More fixes will follow
 as Rust code finds them; each comes with an LLVM lit test and a run of the

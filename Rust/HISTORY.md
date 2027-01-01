@@ -436,6 +436,48 @@ Quitting works: under Xvfb (kwin's headless session drops XTest
 input), RustWindow quits on q, RustDialog on its Quit button and
 HelloRust on Return, each back to the Finder without a bomb.
 
+## 10. A real program: Jazz Jackrabbit (2027-01-01)
+
+The Jazz Jackrabbit 1 Rust port (jazz1-rs-classicmacos, about 50,000
+lines) got a Toolbox front end in place of SDL2 and a small std
+stand-in (macstd). It is the first big program built with this. It
+runs in Basilisk II (Quadra 650 ROM, 68040, Mac OS 7.6) through the
+intro and menus, with keys, in 4 MB of game memory. Three bugs came
+out of it:
+
+- llc stopped with "Cannot relax the instruction" on a branch over
+  32 KB. The 68000 has no Bcc.L, and the relaxation had nothing to
+  turn a 16-bit branch into. Patch 0011: below the 68020 a far branch
+  is an opposite short branch over an absolute JMP. Only the
+  assertions in our llc caught it; a release llc would have written
+  a wrapped offset.
+
+- Some builds quit at once with error type 3 (illegal instruction),
+  before main. A build one line different ran. No debugger was at
+  hand, so a launcher app hooked the illegal-instruction, bus and
+  address error vectors, started the game and saved the PC, the code
+  around it and the stack. The crash was in Retro68Relocate: the
+  relocations were read 4 bytes off. Elf2Mac wrote .data straight
+  after .text, but the link put it at its alignment: Rust data needs
+  8 bytes, so when .text was not a multiple of 8 every .data byte
+  and the relocation table moved. Retro68's own C never has data
+  aligned to more than 4. Elf2Mac now pads each section to its link
+  address (Elf2Mac/Object.cc).
+
+- The game's log was rewritten at each flush and most key presses
+  were lost. AtomicBool::swap stored 0. The build had used an old
+  installed RustRetro68.cmake, from before rt/m68k-sync.c, so the
+  __sync_* helpers came from libretrocrt instead (upstream's new
+  atomic.c). Those take 1- and 2-byte values as GCC passes them;
+  LLVM passes 4 bytes, so they read the wrong byte. rust_link links
+  m68k-sync.c, whose versions win. Reinstalling fixed it: rebuild
+  the toolchain's Rust/ part after pulling.
+
+Speed is the open problem: the emulated 68040 runs the game at a
+third of real time in the intro and much slower in busy screens. On
+the build host the same game runs 30 to 100 times faster than real
+time, all in Rust.
+
 ## Layout
 
 All of this is kept so that merging it upstream later stays simple:
@@ -455,5 +497,6 @@ own as well.
 - More call test cases, toward every safe call.
 - Test on a real 68k Mac.
 - Keep finding and fixing LLVM m68k bugs, each with a lit test and a
-  qemu run. Open now: far branches, the missing assembler forms.
+  qemu run. Open now: the missing assembler forms.
+- Make Jazz Jackrabbit run at full speed on a 68040.
 - File the lb1sf68.S report with GCC (Bugzilla needs an account).

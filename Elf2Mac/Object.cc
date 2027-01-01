@@ -132,14 +132,29 @@ Object::Object(string input)
 
 void Object::FlatCode(std::ostream& out)
 {
+    // Each section goes at its link address: .data can be aligned past
+    // the end of .text (Rust data with 8-byte alignment), and the
+    // runtime finds the relocations at _edata - _stext.
+    uint32_t pos = codeSections.empty() ? 0 : codeSections.front()->shdr.sh_addr;
+    auto put = [&](shared_ptr<Section> sec) {
+        if(sec->shdr.sh_addr < pos)
+        {
+            std::cerr << "section " << sec->name << " overlaps the one before\n";
+            exit(1);
+        }
+        out << std::string(sec->shdr.sh_addr - pos, '\0');
+        out << sec->GetData();
+        pos = sec->shdr.sh_addr + sec->GetSize();
+    };
+
     for(auto sec : codeSections)
     {
         sec->FixRelocs(true);
-        out << sec->GetData();
+        put(sec);
     }
-        
+
     dataSection->FixRelocs(true);
-    out << dataSection->GetData();
+    put(dataSection);
 
     std::vector<RuntimeReloc> relocs;
     for(auto sec : codeSections)
