@@ -17,7 +17,12 @@ void shim_beep(void) { SysBeep(10); }
 
 int main(void)
 {
-    long rc = rust_main();
+    long rc;
+
+#if !TARGET_API_MAC_CARBON
+    MaxApplZone();      /* grow the heap first, or FreeMem shows ~4 KB */
+#endif
+    rc = rust_main();
     printf("\n(rust_main returned %ld; press Return to quit)\n", rc);
     getchar();
     return (int)rc;

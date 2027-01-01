@@ -415,6 +415,26 @@ boot included, takes about two seconds. TortureRust matched the host,
 and the PowerPC opt-level matrix gave 24 equal programs. Carbon needs
 Mac OS 8.1 or later, so it is not tested on 7.6.
 
+Then every PowerPC sample ran on 7.6, with screenshots: HelloRust,
+RustWindow, RustDialog, RustRaytracer, RustLauncher and RustLibApp
+all draw what they should. Edge cases:
+
+- A Carbon build on 7.6 without CarbonLib: the Finder says CarbonLib
+  is missing. A clean refusal.
+- RustLibApp without RustLibrary: the Finder names the missing
+  library. With the library in Extensions it works.
+- 16 MB of RAM: the raytracer runs as before.
+- HelloRust showed "free memory: 4000 bytes". That is right for a
+  heap that has not grown yet. The sample now calls MaxApplZone first
+  and shows about 940 KB.
+
+One run with the library in Extensions, launched from Startup Items,
+failed with "an unexpected error". The C SharedLibrary sample failed
+the same way once ("not found"), and both worked on a second run. It
+looks like a startup-time race in the system, not our code.
+Quitting through key and mouse input is not tested yet: the headless
+X session does not pass XTest input through.
+
 ## Layout
 
 All of this is kept so that merging it upstream later stays simple:
