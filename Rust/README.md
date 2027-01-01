@@ -239,6 +239,9 @@ By hand, not in ctest:
   ignores SIGTERM). Run it on a virtual display (kwin_wayland
   --virtual): SDL waits for the window to be shown, which never
   happens on a locked screen.
+- The same way in SheepShaver for PowerPC on Mac OS 7.6 (Power Mac
+  9500 ROM; the 7300-9600 ROM is too new for 7.6). The AppImage's
+  SheepShaver-lowmem binary needs no root (MACEMU_MMAP_MODE=patched).
 
 ## Merging
 

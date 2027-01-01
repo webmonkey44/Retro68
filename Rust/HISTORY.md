@@ -407,6 +407,14 @@ match the host in Basilisk II. The 12-way opt-level matrix also runs
 there now (RUST_M68K_CPU picks the CPU; optlevels.sh passes CMake
 arguments through): 24 programs, all equal.
 
+PowerPC on System 7 came next, in SheepShaver: Mac OS 7.6 boots with
+the Power Mac 9500 ROM (the 7300-9600 ROM is newer than 7.6 and is
+refused). The lowmem binary of the SheepShaver AppImage runs without
+root, so no sysctl change is needed. With the JIT a test run,
+boot included, takes about two seconds. TortureRust matched the host,
+and the PowerPC opt-level matrix gave 24 equal programs. Carbon needs
+Mac OS 8.1 or later, so it is not tested on 7.6.
+
 ## Layout
 
 All of this is kept so that merging it upstream later stays simple:
