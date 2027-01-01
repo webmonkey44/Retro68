@@ -377,6 +377,21 @@ Two findings:
   its bare link has no libgcc. The soft-float helpers now stay global.
   Plain C programs still use libgcc's.
 
+  The causes, found in lb1sf68.S (the same file as GCC master):
+  - __divdf3: finite / 0 gave NaN when the dividend's low mantissa
+    word was not zero (1e300 / 0). Ldivdf$b$0 tests that word for NaN
+    without first checking for an infinite high word.
+  - __muldf3: inf * NaN gave inf. Lmuldf$a$nf returns overflow
+    without looking at b.
+  - __subsf3: x - x gave -0 for negative x. Lsubsf$0 keeps a's sign
+    for a zero result.
+  - Some products, quotients and a denormal tie are not correctly
+    rounded (up to 0.75 ulp; the tie rounds away, not to even). Not
+    tracked down.
+  A fix for the first three was tested on qemu-m68k (ColdFire builds
+  assemble too). It goes to GCC with a bug report, not into this
+  tree.
+
 - 68020 code failed as under qemu. A split of the program by function
   (68010 code for one half, 68020 for the other) found Grisu's float
   formatter. Called alone from an IR driver under qemu, it gave wrong
@@ -412,4 +427,4 @@ own as well.
 - Test on a real 68k Mac.
 - Keep finding and fixing LLVM m68k bugs, each with a lit test and a
   qemu run. Open now: far branches, the missing assembler forms.
-- Report lb1sf68.S's soft-float results to GCC (ask first).
+- File the lb1sf68.S report with GCC (Bugzilla needs an account).
