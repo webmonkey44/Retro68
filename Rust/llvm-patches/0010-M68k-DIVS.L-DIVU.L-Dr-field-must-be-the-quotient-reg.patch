@@ -1,0 +1,73 @@
+From 0c7e8bae5de3f98da66520fdab2a581380961ac4 Mon Sep 17 00:00:00 2001
+From: webmonkey44 <4488434+webmonkey44@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 13:11:48 +0800
+Subject: [PATCH 10/10] [M68k] DIVS.L/DIVU.L: Dr field must be the quotient
+ register
+
+The 32-bit DIVS.L/DIVU.L encoding left the Dr field of the extension
+word at 0. With Dr != Dq the 68020 runs DIVSL.L/DIVUL.L and writes the
+remainder to Dr, so "divs.l %d2, %d1" also overwrote %d0. Only 68020+
+code is affected (the 68000 calls __divsi3); it broke Rust's float
+formatting and 32-bit arithmetic whenever D0 was live across a divide.
+The test used %d0 as the destination, where the bug does not show.
+
+Encode Dr = Dq for the divides. MULS.L/MULU.L keep 0 (unused field,
+as GNU as writes it).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ llvm/lib/Target/M68k/M68kInstrArithmetic.td |  5 ++++-
+ llvm/test/MC/M68k/Arith/Classes/MxDiMu.s    | 10 ++++++++++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/llvm/lib/Target/M68k/M68kInstrArithmetic.td b/llvm/lib/Target/M68k/M68kInstrArithmetic.td
+index 56b71db2d..48e307327 100644
+--- a/llvm/lib/Target/M68k/M68kInstrArithmetic.td
++++ b/llvm/lib/Target/M68k/M68kInstrArithmetic.td
+@@ -590,6 +590,9 @@ class MxDiMuOp_DD<string MN, bits<4> CMD, bit SIGNED = false,
+ }
+ 
+ // $dreg <- $dreg op $dreg
++// A 32-bit quotient needs Dr = Dq: any other Dr is DIVSL/DIVUL, which
++// also writes the remainder to Dr. For a 32-bit product the field is
++// unused (0, as GNU as writes it).
+ class MxDiMuOp_DD_Long<string MN, SDNode NODE, bits<10> CMD, bit SIGNED = false>
+     : MxInst<(outs MxDRD32:$dst), (ins MxDRD32:$src, MxDRD32:$opd), MN#"\t$opd, $dst",
+              [(set i32:$dst, CCR, (NODE i32:$src, i32:$opd))]> {
+@@ -602,7 +605,7 @@ class MxDiMuOp_DD_Long<string MN, SDNode NODE, bits<10> CMD, bit SIGNED = false>
+       !if(SIGNED, 0b1, 0b0),
+       /*SIZE*/0b0, 0b0000000,
+       // Dr REGISTER
+-      0b000)
++      !if(!eq(CMD, 0x131), (operand "$dst", 3), (descend 0b000)))
+   );
+ }
+ 
+diff --git a/llvm/test/MC/M68k/Arith/Classes/MxDiMu.s b/llvm/test/MC/M68k/Arith/Classes/MxDiMu.s
+index 964dbfcc1..34231d075 100644
+--- a/llvm/test/MC/M68k/Arith/Classes/MxDiMu.s
++++ b/llvm/test/MC/M68k/Arith/Classes/MxDiMu.s
+@@ -18,6 +18,13 @@ divs.l	%d1, %d0
+ ; CHECK:	divu.l	%d1, %d0
+ ; CHECK-SAME:	encoding: [0x4c,0x41,0x00,0x00]
+ divu.l	%d1, %d0
++; Dr must be the quotient register, or it gets the remainder.
++; CHECK:	divs.l	%d2, %d1
++; CHECK-SAME:	encoding: [0x4c,0x42,0x18,0x01]
++divs.l	%d2, %d1
++; CHECK:	divu.l	%d4, %d6
++; CHECK-SAME:	encoding: [0x4c,0x44,0x60,0x06]
++divu.l	%d4, %d6
+ ; CHECK:      muls  %d1, %d0
+ ; CHECK-SAME: encoding: [0xc1,0xc1]
+ muls	%d1, %d0
+@@ -36,3 +43,6 @@ muls.l	%d1, %d0
+ ; CHECK:      mulu.l  %d1, %d0
+ ; CHECK-SAME: encoding: [0x4c,0x01,0x00,0x00]
+ mulu.l	%d1, %d0
++; CHECK:	muls.l	%d1, %d3
++; CHECK-SAME:	encoding: [0x4c,0x01,0x38,0x00]
++muls.l	%d1, %d3
+-- 
+2.53.0
+

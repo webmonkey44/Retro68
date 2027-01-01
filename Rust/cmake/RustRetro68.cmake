@@ -39,7 +39,10 @@ elseif(CMAKE_SYSTEM_NAME MATCHES Retro68)
     # PC-relative with 16-bit offsets, too short for an application.
     # A5 belongs to the Toolbox (QuickDraw globals) during every trap;
     # GCC never touches it, LLVM uses it as a spare register unless told.
-    set(RUST_FLAGS "-Ctarget-cpu=M68000 -Ctarget-feature=+reserve-a5 -Crelocation-model=static -Ccode-model=large")
+    # RUST_M68K_CPU picks another CPU for the Rust code (M68020 and up:
+    # experimental, see README).
+    set(RUST_M68K_CPU M68000 CACHE STRING "CPU for Rust code: M68000, M68010, M68020, M68030, M68040")
+    set(RUST_FLAGS "-Ctarget-cpu=${RUST_M68K_CPU} -Ctarget-feature=+reserve-a5 -Crelocation-model=static -Ccode-model=large")
 else()
     message(FATAL_ERROR "RustRetro68: not a Retro68 toolchain (${CMAKE_SYSTEM_NAME})")
 endif()
@@ -64,7 +67,7 @@ execute_process(COMMAND ${CMAKE_C_COMPILER} -print-file-name=libretrocrt.a
 if(CMAKE_SYSTEM_NAME MATCHES "^Retro68$")
     find_program(RUST_LLC m68k-apple-macos-llc HINTS ${RUST_TC_BIN} NO_DEFAULT_PATH)
     if(RUST_LLC)
-        set(RUST_LLC_FLAGS -mcpu=M68000 -mattr=+reserve-a5
+        set(RUST_LLC_FLAGS -mcpu=${RUST_M68K_CPU} -mattr=+reserve-a5
             -relocation-model=static -code-model=large
             -function-sections -data-sections)
         string(APPEND RUST_FLAGS " -Clinker-plugin-lto --emit=llvm-bc,link")

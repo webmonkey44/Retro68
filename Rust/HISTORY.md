@@ -351,6 +351,47 @@ Encoder check. encoder-check.sh compiles each module of a program
 both straight to an object and through GNU as, and compares the
 instructions. This is how bugs 8 and 9 were first seen.
 
+## 9. A 68020 Mac in Basilisk II, and soft float (2027-01-01)
+
+qemu's user mode is not a Mac, so the torture test also became a Mac
+application (torture/mac, ctest Rust.Torture). It first ran on Mac OS
+9.1 on PowerPC and matched the host.
+
+For 68k the test needed a 68020, which Mini vMac does not have.
+Basilisk II does: a IIci ROM, CPU 68020 with FPU, Mac OS 7.6. It runs
+headless on a virtual kwin_wayland display (SDL blocks until its
+window is shown, which never happens on a locked screen). The test
+program becomes the boot shell: the Finder name in the boot blocks is
+changed to its name. Built with RETRO68_TEST_SHUTDOWN=ON it calls
+ShutDwnPower when done; hfsutils copies "out" back. A run takes
+seconds.
+
+Two findings:
+
+- 68000 code matched the host except the two float lines. Rust's
+  soft float came from libgcc, not compiler_builtins:
+  hide-builtins.sh made every clashing compiler_builtins symbol local,
+  floats included. libgcc's m68k soft float (lb1sf68.S) is not IEEE.
+  A C test against x86 showed x/0 = NaN, inf*NaN = inf,
+  -3.5f - -3.5f = -0, and results one ulp off. qemu never saw this:
+  its bare link has no libgcc. The soft-float helpers now stay global.
+  Plain C programs still use libgcc's.
+
+- 68020 code failed as under qemu. A split of the program by function
+  (68010 code for one half, 68020 for the other) found Grisu's float
+  formatter. Called alone from an IR driver under qemu, it gave wrong
+  digits. llvm-reduce (with a check that rejects loads through
+  poison) cut it to one sdiv. GNU objdump showed the cause: DIVS.L
+  and DIVU.L were encoded with Dr = D0, which is DIVSL/DIVUL, so every
+  32-bit divide also wrote its remainder to D0. Patch 0010. The lit
+  test used D0 as the destination, which hid it.
+
+After the fix the torture test passes at every opt-level as 68000
+code and as 68020 code (68020 to 68060) under qemu, and both builds
+match the host in Basilisk II. The 12-way opt-level matrix also runs
+there now (RUST_M68K_CPU picks the CPU; optlevels.sh passes CMake
+arguments through): 24 programs, all equal.
+
 ## Layout
 
 All of this is kept so that merging it upstream later stays simple:
@@ -370,7 +411,5 @@ own as well.
 - More call test cases, toward every safe call.
 - Test on a real 68k Mac.
 - Keep finding and fixing LLVM m68k bugs, each with a lit test and a
-  qemu run. Open now: 68020 code at -O1 and up, far branches, the
-  missing assembler forms, SR read on the 68010 and up.
-- Run the torture test on a Mac (needs a bigger stack for its 40 KB
-  frame) and in ctest.
+  qemu run. Open now: far branches, the missing assembler forms.
+- Report lb1sf68.S's soft-float results to GCC (ask first).

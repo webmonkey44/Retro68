@@ -1,7 +1,7 @@
 #!/bin/sh
 # optlevels.sh -- the call tests at every optimization level.
 #
-#   optlevels.sh build TOOLCHAIN_FILE OUT_DIR
+#   optlevels.sh build TOOLCHAIN_FILE OUT_DIR [CMAKE ARGS...]
 #   optlevels.sh run OUT_DIR [RUNNER]
 #
 # build: the C and Rust call tests (cases/*.txt) in 12 variants: Rust
@@ -20,7 +20,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 case $1 in
 build)
 	tc=$2 out=$3
-	[ -n "$tc" ] && [ -n "$out" ] || { echo "usage: $0 build TOOLCHAIN_FILE OUT_DIR" >&2; exit 2; }
+	[ -n "$tc" ] && [ -n "$out" ] || { echo "usage: $0 build TOOLCHAIN_FILE OUT_DIR [CMAKE ARGS]" >&2; exit 2; }
+	shift 3
 	mkdir -p "$out/src"
 	cat > "$out/src/CMakeLists.txt" <<-EOF
 	cmake_minimum_required(VERSION 3.13)
@@ -36,7 +37,7 @@ build)
 			i=$((i + 1))
 			cmake -S "$out/src" -B "$out/$v" -DCMAKE_TOOLCHAIN_FILE="$tc" \
 				-DCMAKE_BUILD_TYPE= -DCMAKE_C_FLAGS=-$c \
-				-DRUST_OPT_LEVEL=$lvl -DRUST_LTO=$lto >"$out/$v.log" 2>&1
+				-DRUST_OPT_LEVEL=$lvl -DRUST_LTO=$lto "$@" >"$out/$v.log" 2>&1
 			if make -C "$out/$v" >>"$out/$v.log" 2>&1; then
 				printf "%-18s C %7d  Rust %7d\n" $v \
 					$(wc -c < "$out/$v/tests/ApiCallsC.bin") \

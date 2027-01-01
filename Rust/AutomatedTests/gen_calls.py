@@ -342,7 +342,9 @@ def main():
                 "    if (!out)\n        return 1;\n")
         for name, body in cases:
             f.write("    fprintf(out, \"== %s\\n\");\n    case_%s();\n    fflush(out);\n" % (name, name))
-        f.write("    fprintf(out, \"== end\\n\");\n    fclose(out);\n    return 0;\n}\n")
+        f.write("    fprintf(out, \"== end\\n\");\n    fclose(out);\n"
+                "#if defined(TEST_SHUTDOWN) && !TARGET_API_MAC_CARBON\n"
+                "    ShutDwnPower();\n#endif\n    return 0;\n}\n")
 
     with open(os.path.join(outdir, "rust", "src", "lib.rs"), "w") as f:
         f.write(RUST_PRE)

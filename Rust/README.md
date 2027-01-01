@@ -44,12 +44,15 @@ HISTORY.md tells how it was built and tested, step by step.
   12. An extending load stored straight to memory became one wide
      memory to memory MOVE, with no extension (`b as char`). Patch
      0009.
+  13. DIVS.L/DIVU.L (68020 code) were encoded as DIVSL/DIVUL with
+     D0 as remainder register: every 32-bit divide also overwrote D0
+     (float formatting, 32-bit arithmetic). Patch 0010.
 - With the patches, Rust's core, alloc and compiler_builtins compile to
   68000 code with no 68020 instructions. The torture test (below)
   passes on a 68000 at every opt-level.
-- 68020 code (-Ctarget-cpu=M68020) is still wrong in places at -O1
-  and up: 32-bit arithmetic, float formatting, a crash. Use the
-  default 68000 code.
+- 68020 code (RUST_M68K_CPU=M68020) passes the torture test at every
+  opt-level too, under qemu (68020 to 68060) and in Basilisk II (a
+  IIci with a 68020). It has had far less use than 68000 code.
 - Atomics: LLVM calls __sync_* routines for them. rust_link adds
   rt/m68k-sync.c, which masks interrupts around each one.
 - Fast test loop: a bare m68k ELF under qemu-m68k (no Mac needed).
@@ -175,6 +178,12 @@ link to. See Samples/HelloRust; build it in the tree with
   including startup code that runs before relocation: the program
   exits before main. hide-builtins.sh makes them local, so the C
   versions are used.
+- Except soft float. libgcc's m68k soft float (lb1sf68.S) is not
+  IEEE: x/0 gives NaN instead of infinity, inf*NaN gives infinity,
+  -3.5f - -3.5f gives -0, and some products, quotients and underflows
+  are one ulp off. compiler_builtins' versions stay global, so a Rust
+  program (and the C code linked into it) uses those. Plain C
+  programs still get libgcc's.
 
 ## Optimization
 
@@ -182,6 +191,9 @@ A crate's [profile.release] opt-level and lto are used for both cargo
 and, on 68k, llc (-O0 to -O3; s and z give -O2). The cache variables
 RUST_OPT_LEVEL (0 1 2 3 s z) and RUST_LTO (ON or OFF) override them
 for a whole build.
+
+RUST_M68K_CPU (default M68000) sets the CPU for the Rust code on 68k
+(M68000, M68010, M68020, M68030, M68040). C code keeps its own -m flag.
 
 ## Tests
 
@@ -216,6 +228,17 @@ By hand, not in ctest:
   with LLVM and with GNU as and compares, and checks long branches.
 - torture/encoder-check.sh compiles a program's bitcode with llc
   both straight to an object and through GNU as, and compares.
+- Rust.Torture (ctest) runs torture/ as a Mac application
+  (torture/mac) and compares it with the build host.
+- RETRO68_TEST_SHUTDOWN=ON makes the test programs power the Mac off
+  when done. With it they run in Basilisk II, which quits then: make
+  the program the boot shell (the "Finder" name in the boot blocks),
+  boot, read "out" back with hfsutils. This is how 68020 Macs were
+  tested (IIci ROM, CPU 68020, Mac OS 7.6). Mac OS 7.6 may stop at
+  its "switch off now" screen instead: kill the emulator then (it
+  ignores SIGTERM). Run it on a virtual display (kwin_wayland
+  --virtual): SDL waits for the window to be shown, which never
+  happens on a locked screen.
 
 ## Merging
 

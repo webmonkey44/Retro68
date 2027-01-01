@@ -31,6 +31,8 @@ Current patches (see each patch's message for details):
   passed in A0, overwriting a word of the caller's frame.
 - 0009: an extending load stored straight to memory became one wide
   memory to memory MOVE, with no extension.
+- 0010: DIVS.L/DIVU.L (68020+) were encoded with Dr = D0, which made
+  them DIVSL/DIVUL: the remainder overwrote D0.
 
 The m68k backend is still experimental upstream. More fixes will follow
 as Rust code finds them; each comes with an LLVM lit test and a run of the

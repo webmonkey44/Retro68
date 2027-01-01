@@ -6,6 +6,9 @@
 #   Rust.ApiCalls   the same Toolbox calls from C and from Rust
 #                   (gen_calls.py, cases/*.txt); both run on the Mac
 #                   through LaunchAPPL and must print the same.
+#   Rust.Torture    torture/, aimed at the weak spots of the code
+#                   generator, on the Mac against the same code built
+#                   for the build host (torture/mac, torture/host).
 #
 # Needs a nightly Rust with rust-src, and Python 3 with PyYAML.
 
@@ -63,3 +66,24 @@ add_test(NAME ${prefix}Rust.ApiCalls
         "-DLAUNCH_FLAGS=${launch_flags}"
         -DC_APP=ApiCallsC.bin -DRUST_APP=ApiCallsRust.bin
         -P ${CMAKE_CURRENT_SOURCE_DIR}/compare.cmake)
+
+# The torture tests on the Mac, against the build host.
+rust_staticlib(torture_mac ${CMAKE_CURRENT_SOURCE_DIR}/torture/mac)
+add_application(TortureRust torture/mac/main.c torture/mac/torture.r)
+rust_link(TortureRust torture_mac)
+
+# RETRO68_TEST_SHUTDOWN=ON: the test programs power the Mac off when
+# done, for runs in an emulator that quits on shutdown (Basilisk II).
+# Not for Carbon.
+if(RETRO68_TEST_SHUTDOWN AND NOT CMAKE_SYSTEM_NAME MATCHES "RetroCarbon")
+    target_compile_definitions(ApiCallsC PRIVATE TEST_SHUTDOWN)
+    target_compile_definitions(ApiCallsRust PRIVATE TEST_SHUTDOWN)
+    target_compile_definitions(TortureRust PRIVATE TEST_SHUTDOWN)
+endif()
+
+add_test(NAME ${prefix}Rust.Torture
+    COMMAND ${CMAKE_COMMAND} -DLAUNCH_APPL=${LAUNCH_APPL}
+        "-DLAUNCH_FLAGS=${launch_flags}" -DAPP=TortureRust.bin
+        -DHOST=${CMAKE_CURRENT_SOURCE_DIR}/torture/host
+        -DWORK=${CMAKE_CURRENT_BINARY_DIR}/torture-host
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/torture.cmake)
