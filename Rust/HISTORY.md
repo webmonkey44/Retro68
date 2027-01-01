@@ -491,6 +491,37 @@ WaitNextEvent every 15 ms. With those fixed the intro keeps up on a
 port keeps the original's emulated PC memory and VGA, which costs
 more than a 68040 has.
 
+## 11. Jazz Jackrabbit 2 (2027-01-01)
+
+The second real program: the Jazz Jackrabbit 2 Rust port (about
+120,000 lines: the game logic, an AngelScript engine, a module player,
+the menus and a software renderer in f32). The game's own main.rs is
+built as the Mac library with a feature that leaves out SDL and the
+network; a Toolbox front end takes their place. It compiled for
+PowerPC with eleven small gaps in macstd (float functions,
+thread::scope, a few file calls) and none in the compiler.
+
+On the first run under SheepShaver, a 600-frame trace of a level
+(positions, speeds and states of everything, each frame) matched the
+desktop build line for line, and two rendered frames matched byte for
+byte.
+
+Carbon quit without a message while loading the level. The cause was
+the stack: the classic build grows it with SetApplLimit, which Carbon
+does not have, and the game's call chains overflow the default one. A
+Carbon program that needs a big stack has to run on a Thread Manager
+thread with its own stack (NewThread with a stack size, the main
+thread yielding until it ends). With that, the Carbon trace under QEMU
+(Mac OS 9.1) matched too.
+
+Other things a real Mac program needs, found on the way: HFS names are
+at most 31 bytes (even on HFS+ through the FSSpec calls), so long file
+names need a fixed short form; and the Quit Apple Event has to be
+handled, or the Finder's Shut Down cannot end the program.
+
+Both builds are slow for now (a few frames a second): the renderer
+draws a 720x405 frame in f32 every frame.
+
 ## Layout
 
 All of this is kept so that merging it upstream later stays simple:
@@ -512,4 +543,8 @@ own as well.
 - Keep finding and fixing LLVM m68k bugs, each with a lit test and a
   qemu run. Open now: the missing assembler forms.
 - Jazz Jackrabbit: sound (Sound Manager), and 68k speed.
+- Jazz Jackrabbit 2: speed, sound, and a 68k build for fast
+  emulators (QEMU q800) as a test.
+- One install: build-toolchain.bash alone gives a working Rust
+  toolchain, proven by a clean build from a fresh clone.
 - File the lb1sf68.S report with GCC (Bugzilla needs an account).
