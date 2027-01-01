@@ -473,10 +473,23 @@ out of it:
   m68k-sync.c, whose versions win. Reinstalling fixed it: rebuild
   the toolchain's Rust/ part after pulling.
 
-Speed is the open problem: the emulated 68040 runs the game at a
-third of real time in the intro and much slower in busy screens. On
-the build host the same game runs 30 to 100 times faster than real
-time, all in Rust.
+Then the check that matters: the game has a test mode that writes a
+hash of every frame, as the desktop build does. With the same start
+and clock, every build matched the desktop frame for frame: 68k in
+Basilisk II (4550 frames), PowerPC in SheepShaver on 7.6 (7349) and
+Carbon in QEMU on Mac OS 9.1 (7000). The PowerPC and Carbon builds
+came from the same code with no change and run at full speed. The
+one fault on the way was the game's own front end (it blanked the
+320x199 gameplay picture).
+
+68k speed is the open problem. A sampling profiler (a Time Manager
+task that finds the interrupted PC in the exception frame) showed
+where the time went: a multiply call per pixel, memcpy calls for 2-
+and 4-byte copies, strings formatted on every call, and
+WaitNextEvent every 15 ms. With those fixed the intro keeps up on a
+68040, but menus and gameplay still run at a tenth of real time: the
+port keeps the original's emulated PC memory and VGA, which costs
+more than a 68040 has.
 
 ## Layout
 
@@ -498,5 +511,5 @@ own as well.
 - Test on a real 68k Mac.
 - Keep finding and fixing LLVM m68k bugs, each with a lit test and a
   qemu run. Open now: the missing assembler forms.
-- Make Jazz Jackrabbit run at full speed on a 68040.
+- Jazz Jackrabbit: sound (Sound Manager), and 68k speed.
 - File the lb1sf68.S report with GCC (Bugzilla needs an account).

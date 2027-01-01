@@ -257,9 +257,11 @@ Big Rust programs built with this, to find what the small tests miss:
   SDL2. Its behaviour is known to the frame from the desktop build, so
   a compiler or runtime fault shows at once. It also has macstd, a
   stand-in for the part of std it needs, over core, alloc, macos-rt
-  and macos-sys (files, time, one-thread sync). It runs on 68k in
-  Basilisk II (68040, Mac OS 7.6) through the intro and menus, but
-  slowly. It found three bugs so far (HISTORY.md, part 10).
+  and macos-sys (files, time, one-thread sync). The 68k, PowerPC and
+  Carbon builds all match the desktop build frame for frame (Basilisk
+  II on 7.6, SheepShaver on 7.6, QEMU on 9.1). PowerPC and Carbon run
+  at full speed; 68k is too slow to play. It found three bugs so far
+  (HISTORY.md, part 10).
 - jazz2-extended-rs-classicmacos (to come): the Jazz Jackrabbit 2
   Rust port for Mac OS 8 and 9 with plenty of memory.
 
