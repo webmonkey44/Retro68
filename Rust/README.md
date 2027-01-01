@@ -138,6 +138,17 @@ The nightly is pinned because rustc hands LLVM bitcode to that llc,
 which reads only its own LLVM version's: change the pin only together
 with llvm-project/. The builds call `cargo +<pin>`; the default rustup
 toolchain is not touched.
+
+How the machine code is made:
+
+- 68k: rustc emits LLVM bitcode; m68k-apple-macos-llc (our LLVM,
+  built for the M68k target only) turns it into code. rustc's own m68k
+  backend is not used: it has the bugs listed above.
+- PowerPC and Carbon: rustc's own LLVM makes the code (its PowerPC
+  backend is mature); our llc is not involved. The PowerPC sources are
+  in llvm-project/ too, so PowerPC could be added to build-llc.sh if a
+  PowerPC miscompile is ever found.
+
 Without it RustRetro68.cmake warns and falls back to rustc's own LLVM,
 whose m68k bugs are listed above. Bug 7 has no workaround there: any
 Rust code that calls C may lose a value. Use the fallback only to try
