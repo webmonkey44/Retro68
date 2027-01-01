@@ -432,8 +432,9 @@ One run with the library in Extensions, launched from Startup Items,
 failed with "an unexpected error". The C SharedLibrary sample failed
 the same way once ("not found"), and both worked on a second run. It
 looks like a startup-time race in the system, not our code.
-Quitting through key and mouse input is not tested yet: the headless
-X session does not pass XTest input through.
+Quitting works: under Xvfb (kwin's headless session drops XTest
+input), RustWindow quits on q, RustDialog on its Quit button and
+HelloRust on Return, each back to the Finder without a bomb.
 
 ## Layout
 
