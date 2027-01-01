@@ -263,7 +263,7 @@ Big Rust programs built with this, to find what the small tests miss:
   at full speed; 68k is too slow to play. It found three bugs so far
   (HISTORY.md, part 10).
 - jazz2-extended-rs-classicmacos (not published yet): the Jazz
-  Jackrabbit 2 Rust port (about 120,000 lines) for Mac OS 8 and 9,
+  Jackrabbit 2 Rust port (about 100,000 lines) for Mac OS 8 and 9,
   PowerPC and Carbon, with plenty of memory. A level's 600-frame
   trace matches the desktop build on both (SheepShaver on 7.6, QEMU
   on 9.1); slow for now. HISTORY.md, part 11.

@@ -494,7 +494,7 @@ more than a 68040 has.
 ## 11. Jazz Jackrabbit 2 (2027-01-01)
 
 The second real program: the Jazz Jackrabbit 2 Rust port (about
-120,000 lines: the game logic, an AngelScript engine, a module player,
+100,000 lines: the game logic, an AngelScript engine, a module player,
 the menus and a software renderer in f32). The game's own main.rs is
 built as the Mac library with a feature that leaves out SDL and the
 network; a Toolbox front end takes their place. It compiled for
